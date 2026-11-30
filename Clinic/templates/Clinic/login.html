@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · {{ website_settings.clinic_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{--teal:{{ website_settings.primary_color }};--mist:{{ website_settings.secondary_color }};--ink:#2b4664;--muted:#71849a;--line:#dbe5ee}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.25rem;background:#d9e5ee;color:var(--ink);font-family:'Manrope',sans-serif}
+    .login-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,540px);min-height:690px;padding:3rem clamp(1.4rem,7vw,3.5rem);border:1px solid rgba(255,255,255,.85);border-radius:10px;background:linear-gradient(160deg,#fff 0%,#f9fcfe 67%,#f2f9fb 100%);box-shadow:0 24px 60px rgba(44,74,100,.2)}
+    .wave{position:absolute;z-index:-1;left:-12%;width:124%;height:90px;pointer-events:none;background:color-mix(in srgb,var(--mist) 74%,white);opacity:.62;border-radius:50%}
+    .wave.top{top:150px;transform:rotate(-4deg)}.wave.top::after,.wave.bottom::after{content:"";position:absolute;left:15%;top:24px;width:75%;height:65px;border-radius:50%;background:#c9edf2;opacity:.8}
+    .wave.bottom{bottom:85px;transform:rotate(4deg);opacity:.48}
+    .auth-brand{display:flex;justify-content:center;align-items:center;gap:.55rem;margin:0 auto 1.5rem;font-size:.85rem;font-weight:750;color:#52708a}
+    .auth-brand img{width:48px;height:48px;object-fit:contain;border-radius:50%;padding:4px;background:#fff;border:1px solid var(--line)}.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--teal);color:#fff}
+    .auth-heading{text-align:center;margin:0 0 2rem}.auth-heading h1{margin:0;font-size:1.8rem;font-weight:800}.auth-heading p{margin:.45rem 0 0;color:var(--muted);font-size:.9rem}
+    .field{margin:0 0 .85rem}.field-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .input-shell{position:relative}.input-shell i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#7891a7}.input-shell input{width:100%;height:48px;padding:.7rem 3rem .7rem 3rem;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.91);color:var(--ink);font:inherit;font-size:.88rem;outline:none}.input-shell input:focus{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 17%,transparent)}.password-toggle{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#607f98;padding:.4rem;cursor:pointer}
+    .forgot-link-row{display:flex;justify-content:flex-end;margin:.4rem 0 0}.forgot-link-row a,.auth-footer a{color:#1e6f5c;font-size:.82rem;font-weight:750;text-decoration:none}.forgot-link-row a:hover,.auth-footer a:hover{text-decoration:underline}.forgot-link-row a:focus-visible{outline:3px solid color-mix(in srgb,#1e6f5c 35%,white);outline-offset:3px;border-radius:4px}
+    .remember-row{display:flex;align-items:center;gap:.65rem;margin:1.25rem 0 1.45rem;color:var(--muted);font-size:.82rem;cursor:pointer}.remember-row input{appearance:none;width:38px;height:22px;margin:0;border:0;border-radius:20px;background:#c8d3dc;position:relative;cursor:pointer;transition:background .18s}.remember-row input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #526a7b55;transition:transform .18s}.remember-row input:checked{background:var(--teal)}.remember-row input:checked::after{transform:translateX(16px)}.remember-row input:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 35%,white);outline-offset:2px}
+    .submit-button{width:100%;min-height:50px;border:0;border-radius:26px;background:var(--teal);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 9px 19px color-mix(in srgb,var(--teal) 25%,transparent)}.submit-button:hover{filter:brightness(.94)}.submit-button:focus-visible{outline:3px solid #4a9eae;outline-offset:3px}
+    .auth-errors{padding:.7rem .8rem;border-left:3px solid #c4535b;background:#fff2f1;color:#a53c43;font-size:.82rem;margin-bottom:1rem}.field-errors{margin:.35rem 0 0;color:#a53c43;font-size:.76rem}
+    .auth-footer{position:absolute;bottom:3.4rem;left:1rem;right:1rem;text-align:center;color:var(--muted);font-size:.83rem}
+    @media(max-width:560px){body{padding:.65rem}.login-card{min-height:min(690px,calc(100dvh - 1.3rem));padding:2.5rem 1.25rem}.auth-footer{bottom:2rem}.wave.top{top:142px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+  </style>
+  <link rel="stylesheet" href="{% static 'Clinic/theme.css' %}">
+</head>
+<body>
+  <main class="login-card">
+    <div class="wave top" aria-hidden="true"></div><div class="wave bottom" aria-hidden="true"></div>
+    <div class="auth-brand">{% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="">{% else %}<span class="brand-mark"><i class="fa-solid fa-brain"></i></span>{% endif %}<span>{{ website_settings.clinic_name }}</span></div>
+    <header class="auth-heading"><h1>Welcome Back</h1><p>Log in to your account.</p></header>
+    {% if form.non_field_errors %}<div class="auth-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% if messages %}{% for message in messages %}<div class="auth-errors" role="status">{{ message }}</div>{% endfor %}{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="field"><label class="field-label" for="id_username">Email address</label><div class="input-shell"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ form.username }}</div>{% if form.username.errors %}<p class="field-errors">{{ form.username.errors|striptags }}</p>{% endif %}</div>
+      <div class="field"><label class="field-label" for="id_password">Password</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password }}<button class="password-toggle" type="button" data-password-toggle="id_password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div><div class="forgot-link-row"><a href="{% url 'password_reset' %}">Forgot Password?</a></div>{% if form.password.errors %}<p class="field-errors">{{ form.password.errors|striptags }}</p>{% endif %}</div>
+      <label class="remember-row">{{ form.remember_me }} <span>Remember Me</span></label>
+      <button class="submit-button" type="submit">Login</button>
+    </form>
+    <footer class="auth-footer">New here? <a href="{% url 'register' %}">Sign Up</a></footer>
+  </main>
+<script src="{% static 'Clinic/password-toggle.js' %}" defer></script>
+</body>
+</html>

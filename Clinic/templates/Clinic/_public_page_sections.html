@@ -1,0 +1,40 @@
+{% if public_forms %}
+<section class="alt" id="public-forms"><div class="w"><h2>Available forms</h2><p class="sub">Quick, secure forms shared by the clinic.</p><div class="g3">
+  {% for public_form in public_forms %}<article class="card"><span class="pill" style="margin-top:0">{{ public_form.get_category_display }}</span><h3 style="margin-top:.7rem">{{ public_form.title }}</h3><p>{{ public_form.description|default:'Complete this form to share more details with your care team.' }}</p><a class="btn o" style="margin-top:1rem" href="{% url 'login' %}?next={% url 'submit_clinic_form' public_form.id %}">Open form</a></article>{% endfor %}
+</div></div></section>
+{% endif %}
+{% for section in public_sections %}
+  {% if section.key != 'hero' and section.published_items %}
+  <section id="{% if section.key == 'care' %}services{% elif section.key == 'wellbeing' %}assessments{% elif section.key == 'steps' %}how{% elif section.key == 'clinicians' %}team{% elif section.key == 'resources' %}resources{% elif section.key == 'faqs' %}faq{% else %}testimonials{% endif %}" class="{% if section.key == 'wellbeing' or section.key == 'clinicians' or section.key == 'testimonials' %}alt{% endif %}">
+    <div class="w {% if section.key == 'faqs' %}public-faq-width{% endif %}">
+      <h2>{{ section.heading }}</h2>
+      {% if section.description %}<p class="sub">{{ section.description }}</p>{% endif %}
+      {% if section.key == 'steps' %}
+        <div class="steps">{% for item in section.published_items %}<article class="step">
+          {% if item.image %}<img class="step-image" src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}
+          <div class="step-content"><span class="public-step-number">{{ forloop.counter|stringformat:'02d' }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></div>
+        </article>{% endfor %}</div>
+      {% elif section.key == 'faqs' %}
+        {% for item in section.published_items %}<details class="public-faq"><summary>{{ item.title }}</summary><div>{{ item.body|linebreaks }}</div>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'More information' }}</a>{% endif %}</details>{% endfor %}
+      {% elif section.key == 'clinicians' %}
+        <div class="g3">{% for item in section.published_items %}<article class="card dr">
+          {% if item.image %}<img class="public-clinician-image" src="{{ item.image.url }}" alt="Photo of {{ item.title }}">{% endif %}<h3>{{ item.title|default:item.display_name }}</h3><small>{{ item.subtitle }}</small>{% if item.body %}<p>{{ item.body|truncatechars:240 }}</p>{% endif %}{% if item.url %}<a class="pill" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'View profile' }}</a>{% endif %}
+        </article>{% endfor %}</div>
+      {% elif section.key == 'resources' %}
+        <div class="g3">{% for item in section.published_items %}<article class="card public-resource">
+          {% if item.image %}<img class="public-item-image" src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}{% if item.publication_date %}<small>{{ item.publication_date|date:'F j, Y' }}</small>{% endif %}{% if item.category %}<span class="pill">{{ item.category }}</span>{% endif %}<h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.body %}<p>{{ item.body|truncatechars:260 }}</p>{% endif %}{% if item.url %}<a class="portal-button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Read resource' }}</a>{% endif %}
+        </article>{% endfor %}</div>
+      {% elif section.key == 'testimonials' %}
+        <div class="g3">{% for item in section.published_items %}<article class="card q">{% if item.image %}<img class="public-testimonial-image" src="{{ item.image.url }}" alt="">{% endif %}<blockquote>{{ item.body|linebreaks }}</blockquote><small>{{ item.display_name|default:'A MindCare client' }}</small></article>{% endfor %}</div>
+      {% else %}
+        <div class="g3">{% for item in section.published_items %}<article class="card">
+          {% if item.image %}<img class="public-item-image" src="{{ item.image.url }}" alt="">{% endif %}{% if item.category %}<span class="pill">{{ item.category }}</span>{% endif %}<h3>{{ item.title }}</h3>{% if item.subtitle %}<strong>{{ item.subtitle }}</strong>{% endif %}<p>{{ item.description }}</p>{% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}{% if item.url %}<a class="btn o" style="margin-top:1rem" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Learn more' }}</a>{% endif %}
+        </article>{% endfor %}</div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+<style>
+.public-faq-width{max-width:760px}.public-faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:.7rem}.public-faq summary{font-weight:700}.public-faq div{color:var(--mut);margin-top:.65rem}.public-item-image{width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:.75rem}.public-clinician-image{width:96px;height:96px;object-fit:cover;border-radius:50%;margin:0 auto 1rem}.public-testimonial-image{width:52px;height:52px;object-fit:cover;border-radius:50%}.steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px}.step{padding:0;overflow:hidden;border-radius:10px;background:var(--card);border:1px solid var(--line)}.step-image{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--tint)}.step-content{padding:20px}.public-step-number{display:block;color:var(--teal-d);font-size:.8rem;font-weight:700;margin-bottom:10px}.step h3{font-size:1.12rem}.step p{margin:.45rem 0 0}.public-resource small{display:block;color:var(--mut)}
+</style>

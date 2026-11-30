@@ -1,0 +1,62 @@
+﻿{% extends 'Clinic/portal_shell.html' %}
+{% load static %}
+{% block title %}Client forms · {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'Clinic/form-builder.css' %}">
+<style>
+  .form-actions,.form-row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+  .form-row{padding:1rem 0;border-bottom:1px solid #e7eeeb}
+  .form-row:last-child{border-bottom:0}
+  .form-row h3{margin:.2rem 0;font-size:1rem;color:#294866}
+  .form-row p{margin:.35rem 0;color:#65798c;font-size:.84rem}
+  .form-row-actions form{display:inline-flex;margin:0}
+  .form-status{display:inline-flex;padding:.25rem .55rem;border-radius:999px;background:#fff3db;color:#946117;font-size:.72rem;font-weight:700}
+  .form-status.published{background:#e5f4ef;color:#247568}
+  .danger-button{background:#a9434b!important}
+  @media(max-width:780px){.portal-grid{grid-template-columns:1fr!important}}
+</style>
+{% endblock %}
+{% block portal_content %}
+<main class="portal">
+  <header class="portal-header"><div><h1>Client forms</h1><p class="text-muted">Choose specific clients for a private form, or leave the client list empty to share it with everyone. Publishing makes it available on their dashboards.</p></div></header>
+  
+  {% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  <div class="portal-grid" style="grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr)">
+    <section class="portal-section">
+      <h2>{% if editing_form %}Edit form{% else %}Create a form{% endif %}</h2>
+      <form method="post" enctype="multipart/form-data" class="clinic-form-builder" novalidate>{% csrf_token %}{% if editing_form %}<input type="hidden" name="form_id" value="{{ editing_form.id }}">{% endif %}
+        {% for field in form %}{% if field.name == 'questions_json' %}{{ field }}{% else %}
+          <p>{{ field.label_tag }} {{ field }}
+            {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="field-errors" role="alert">{{ error }}</small>{% endfor %}
+          </p>
+        {% endif %}{% endfor %}
+        <section class="form-question-builder"><header class="form-builder-heading"><div><h3>Questions</h3><p>Choose an answer format for each question. Add choices when using dropdown or choice answers.</p></div><button class="portal-button" id="add-form-question" type="button"><i class="fa-solid fa-plus"></i> Add question</button></header><div id="form-question-list" class="form-question-list"></div>{% for error in form.questions_json.errors %}<small class="field-errors" role="alert">{{ error }}</small>{% endfor %}</section>
+        {% for error in form.non_field_errors %}<p class="field-errors" role="alert">{{ error }}</p>{% endfor %}
+        <div class="form-actions"><button type="submit" name="action" value="publish">Publish form</button><button type="submit" name="action" value="save_draft">Save as draft</button>{% if editing_form %}<a class="button-link" href="{% url 'admin_forms' %}">Cancel</a>{% endif %}</div>
+      </form>
+    </section>
+    <section class="portal-section">
+      <h2>Published forms and responses</h2>
+      {% for clinic_form in clinic_forms %}
+        <article class="form-row">
+          <h3>{{ clinic_form.title }} <span class="form-status {% if clinic_form.is_published %}published{% endif %}">{% if clinic_form.is_published %}Published{% else %}Draft{% endif %}</span> {% if clinic_form.category %}<span class="text-muted" style="font-size:.7rem;">{{ clinic_form.get_category_display }}</span>{% endif %}</h3>
+          {% if clinic_form.description %}<p>{{ clinic_form.description|linebreaksbr }}</p>{% endif %}
+          {% if clinic_form.attachment %}<p>Client file: <a href="{{ clinic_form.attachment.url }}" target="_blank" rel="noopener">{{ clinic_form.attachment.name|cut:'clinic/forms/' }}</a></p>{% endif %}
+          <p>{{ clinic_form.fields.count }} questions · {{ clinic_form.responses.count }} responses · {% if not clinic_form.is_published %}Not visible until published{% elif clinic_form.assigned_users.exists %}Shared with {{ clinic_form.assigned_users.count }} selected client{{ clinic_form.assigned_users.count|pluralize }}{% else %}Available to all active clients{% endif %}</p>
+          <div class="form-row-actions">
+            <a class="button-link" href="{% url 'admin_forms' %}?edit={{ clinic_form.id }}">Edit</a>
+            <a class="button-link" href="{% url 'admin_form_preview' clinic_form.id %}">Preview</a>
+            <a class="button-link" href="{% url 'admin_form_responses' clinic_form.id %}">Review responses ({{ clinic_form.responses.count }})</a>
+            <form method="post">{% csrf_token %}<input type="hidden" name="form_id" value="{{ clinic_form.id }}"><input type="hidden" name="action" value="{% if clinic_form.is_published %}unpublish{% else %}share{% endif %}"><button type="submit">{% if clinic_form.is_published %}Unpublish{% else %}Publish form{% endif %}</button></form>
+            <form method="post" onsubmit="return confirm('Delete this form and its submitted responses?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="form_id" value="{{ clinic_form.id }}"><button type="submit" class="danger-button">Delete</button></form>
+          </div>
+        </article>
+      {% empty %}<p class="text-muted">No forms yet. Create a form and add questions to begin.</p>{% endfor %}
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}{{ block.super }}<script src="{% static 'Clinic/form-builder.js' %}" defer></script>{% endblock %}
+

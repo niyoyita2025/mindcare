@@ -1,0 +1,44 @@
+{% extends 'Clinic/base.html' %}
+{% block title %}About {{ website_settings.clinic_name }}{% endblock %}
+{% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.public-page{background:#f7f7f0;color:#263a30}.public-hero{padding:64px 0 34px;background:linear-gradient(135deg,#e3f0e5,#faf0e5)}.public-wrap{width:min(1120px,calc(100% - 2rem));margin:0 auto}.public-hero h1{margin:0 0 .75rem;font-size:clamp(2rem,5vw,3.6rem);line-height:1.05}.public-hero p{max-width:690px;color:#687a6f;font-size:1.05rem}.public-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:2rem 0}.public-card{background:#fff;border:1px solid #dce7dc;border-radius:8px;padding:1.25rem;box-shadow:0 12px 32px rgba(20,105,122,.08)}.public-card h2,.public-card h3{margin:.1rem 0 .45rem}.public-card p{margin:.35rem 0;color:#687a6f}.clinician-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.clinician-card img{width:88px;height:88px;border-radius:50%;object-fit:cover}.public-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}.public-button{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:.75rem 1rem;font-weight:750;background:#1e6f5c;color:#fff}.public-button.secondary{background:#fff;color:#1e6f5c;border:1px solid #dce7dc}@media(max-width:800px){.public-grid,.clinician-list{grid-template-columns:1fr}.public-hero{padding-top:42px}}
+</style>{% endblock %}
+{% block content %}
+<main class="public-page">
+  <section class="public-hero">
+    <div class="public-wrap">
+      <h1>About {{ website_settings.clinic_name }}</h1>
+      <p>MindCare Haven brings confidential, clinician-led support into a secure online space where clients can book sessions, complete assessments, receive resources, and stay connected with their care team.</p>
+      <div class="public-actions"><a class="public-button" href="{% url 'register' %}">Book a session</a><a class="public-button secondary" href="{% url 'public_services' %}">View services</a></div>
+    </div>
+  </section>
+  <section class="public-wrap" style="padding:2rem 0 3rem">
+    <div class="public-grid">
+      {% for title, body in portal_points %}
+        <article class="public-card"><h2>{{ title }}</h2><p>{{ body }}</p></article>
+      {% endfor %}
+    </div>
+    <div class="public-card">
+      <h2>{% if clinician_section %}{{ clinician_section.heading }}{% else %}Meet your clinician{% endif %}</h2>
+      {% if clinician_section and clinician_section.description %}<p>{{ clinician_section.description }}</p>{% endif %}
+      <div class="clinician-list" style="margin-top:1rem">
+        {% if clinician_section %}
+          {% for item in clinician_section.published_items %}
+            <article class="clinician-card">
+              {% if item.image %}<img src="{{ item.image.url }}" alt="Photo of {{ item.title }}">{% endif %}
+              <h3>{{ item.title|default:item.display_name }}</h3>
+              {% if item.subtitle %}<p><strong>{{ item.subtitle }}</strong></p>{% endif %}
+              {% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}
+            </article>
+          {% empty %}
+            <p>Clinician profiles will appear here after the administrator publishes them.</p>
+          {% endfor %}
+        {% else %}
+          <p>Clinician profiles will appear here after the administrator publishes them.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

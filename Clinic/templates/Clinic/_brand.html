@@ -1,0 +1,11 @@
+<div class="site-brand-strip">
+  <a class="site-brand-strip-link" href="{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% elif request.user.is_staff %}{% url 'admin_messages' %}{% elif request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'startpage' %}{% endif %}">
+    {% if website_settings.logo %}
+      <img class="site-brand-strip-logo" src="{{ website_settings.logo.url }}" alt="{{ website_settings.website_name|default:website_settings.clinic_name }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <span class="site-brand-strip-fallback" hidden aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+    {% else %}
+      <span class="site-brand-strip-fallback" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+    {% endif %}
+    <strong>{{ website_settings.website_name|default:website_settings.clinic_name }}</strong>
+  </a>
+</div>

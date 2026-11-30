@@ -1,0 +1,225 @@
+{% extends 'Clinic/base.html' %}
+{% load static %}
+
+{% block title %}Chat with {{ other_user.get_full_name|default:other_user.username }} - MindCare Haven{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-2 d-none d-md-block bg-light sidebar">
+            <div class="sidebar-sticky">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Admin Panel</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_users' %}">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_announcements' %}">
+                            <i class="fas fa-bullhorn"></i> Announcements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'admin_messages' %}">
+                            <i class="fas fa-envelope"></i> Messages
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main content -->
+        <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-comments"></i> Chat with {{ other_user.get_full_name|default:other_user.username }}
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'admin_messages' %}" class="btn btn-outline-secondary mr-2">
+                        <i class="fas fa-arrow-left"></i> Back to Messages
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Chat Messages -->
+                <div class="col-md-8">
+                    <div class="glass-card chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            {% for message in conversation %}
+                            <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                                <div class="message-header">
+                                    <strong>{{ message.sender.get_full_name|default:message.sender.username }}</strong>
+                                    <small class="text-muted">{{ message.created_at|date:"M d, H:i" }}</small>
+                                </div>
+                                <div class="message-content">
+                                    {{ message.content|linebreaks }}
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-comments fa-3x mb-3"></i>
+                                <p>No messages in this conversation yet</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Send Message Form -->
+                <div class="col-md-4">
+                    <div class="glass-card">
+                        <h5 class="card-title">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </h5>
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="glass-card mt-3">
+                        <h6 class="card-title">
+                            <i class="fas fa-user"></i> User Information
+                        </h6>
+                        <div class="user-info">
+                            <p><strong>Name:</strong> {{ other_user.get_full_name|default:other_user.username }}</p>
+                            <p><strong>Email:</strong> {{ other_user.email }}</p>
+                            <p><strong>Joined:</strong> {{ other_user.date_joined|date:"M d, Y" }}</p>
+                            <p><strong>Appointments:</strong> {{ other_user.appointment_set.count }}</p>
+                            <p><strong>Assessments:</strong> {{ other_user.assessment_set.count }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<style>
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 48px 0 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+}
+
+.sidebar-sticky {
+    position: relative;
+    top: 0;
+    height: calc(100vh - 48px);
+    padding-top: .5rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.sidebar .nav-link {
+    font-weight: 500;
+    color: #333;
+    padding: .75rem 1.5rem;
+}
+
+.sidebar .nav-link.active {
+    color: #007bff;
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+.chat-container {
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.message {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    max-width: 80%;
+}
+
+.message.sent {
+    background-color: #007bff;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 0;
+}
+
+.message.received {
+    background-color: #f8f9fa;
+    color: #333;
+    margin-right: auto;
+    border-bottom-left-radius: 0;
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.message.sent .message-header {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.message.sent .message-header small {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.message-subject {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.message.sent .message-subject {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.message-content {
+    line-height: 1.4;
+}
+
+.user-info p {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.user-info strong {
+    color: #495057;
+}
+</style>
+
+<script>
+// Auto scroll to bottom of chat
+document.addEventListener('DOMContentLoaded', function() {
+    const chatMessages = document.getElementById('chatMessages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Preview {{ clinic_form.title }} · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<main class="portal">
+  <header class="portal-header"><div><h1>Preview form: {{ clinic_form.title }}</h1><p class="text-muted">{{ clinic_form.description|default:"Review the questions as clients will see them. This preview cannot submit responses." }}</p></div><a class="button-link" href="{% url 'admin_forms' %}?edit={{ clinic_form.id }}">Back to editor</a></header>
+  <section class="portal-section">
+    <h2>{{ clinic_form.title }}</h2>
+    {% for field in form %}
+      {% ifchanged field.field.section %}{% if field.field.section %}<h3>{{ field.field.section }}</h3>{% endif %}{% endifchanged %}
+      <p>{% if field.field.is_link %}<a href="{{ field.field.link_url }}" target="_blank" rel="noopener noreferrer">{{ field.label }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% else %}<strong>{{ field.label }}</strong>{% if field.field.required %} <span class="text-muted">Required</span>{% endif %}<br>{{ field }}{% endif %}</p>
+    {% empty %}
+      <p>No questions have been added.</p>
+    {% endfor %}
+    <button type="button" disabled>Preview only</button>
+  </section>
+</main>
+{% endblock %}

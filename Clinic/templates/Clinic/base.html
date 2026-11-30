@@ -1,0 +1,274 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>
+        (() => {
+            try {
+                const theme = localStorage.getItem('mindcare-theme');
+                document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+            } catch (_) { document.documentElement.dataset.theme = 'light'; }
+        })();
+    </script>
+    <title>{% block title %}{{ website_settings.clinic_name }}{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: #f6f7f1;
+            color: #263a30;
+            overflow-x: hidden;
+        }
+        *, *::before, *::after { box-sizing:border-box; }
+        html[data-theme="dark"] .page-shell { filter:invert(.9) hue-rotate(180deg); }
+        html[data-theme="dark"] .page-shell img, html[data-theme="dark"] .page-shell video, html[data-theme="dark"] .page-shell iframe { filter:invert(1) hue-rotate(180deg); }
+        .site-preferences { position:fixed; z-index:1000; right:1rem; bottom:1rem; display:flex; align-items:center; gap:.45rem; padding:.5rem; border:1px solid #dce8e4; border-radius:10px; background:#fff; box-shadow:0 4px 18px rgba(15,23,42,.18); }
+        .site-preferences button,.site-preferences select { min-height:36px; padding:.4rem .55rem; border:1px solid #cbd8d3; border-radius:6px; background:#fff; color:#1f3d3a; font:inherit; font-size:.8rem; }
+        .site-preferences button { cursor:pointer; }
+        .site-preferences .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+        #google_translate_element { display:none; }
+        html[data-theme="dark"] .site-preferences { background:#202a29; border-color:#485653; }
+        html[data-theme="dark"] .site-preferences button, html[data-theme="dark"] .site-preferences select { background:#293634; color:#f1f5f4; border-color:#64736f; }
+        img, picture, video, canvas, svg, iframe { max-width:100%; }
+        img, video { height:auto; }
+        input, select, textarea, button { max-width:100%; font:inherit; }
+        input:not([type=checkbox]):not([type=radio]), select, textarea { min-width:0; }
+        .page-content, .portal, .portal-app, .portal-workspace, .portal-content, .portal-panel, .portal-section { min-width:0; }
+        [class*="grid"] > * { min-width:0; }
+        .page-content table { display:block; max-width:100%; overflow-x:auto; }
+        pre { max-width:100%; overflow-x:auto; }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .page-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #f6f7f1;
+        }
+        .page-content {
+            flex: 1;
+            width: 100%;
+        }
+        .site-footer { margin-top:auto; background:#123b40; color:#d5e5e3; }
+        .site-footer-main { width:min(1180px,calc(100% - 2rem)); margin:0 auto; padding:3rem 0 2.25rem; display:grid; grid-template-columns:minmax(220px,1.5fr) minmax(180px,1fr); gap:2rem; }
+        .site-footer-brand { display:flex; align-items:center; gap:.75rem; margin-bottom:.9rem; color:#fff; font-size:1.05rem; font-weight:700; }
+        .site-footer-logo,.site-footer-mark { width:42px; height:42px; flex:0 0 42px; border:1px solid rgba(255,255,255,.25); border-radius:50%; object-fit:contain; padding:3px; background:#fff; }
+        .site-footer-mark { display:grid; place-items:center; color:#fff; background:var(--clinic-primary,#1e6f5c); }
+        .site-footer-intro { max-width:330px; margin:0; color:#b9cfcd; font-size:.88rem; line-height:1.7; }
+        .site-footer h2 { margin:0 0 .9rem; color:#fff; font-size:.88rem; font-weight:700; letter-spacing:.04em; }
+        .site-footer-contact { display:grid; align-content:start; gap:.65rem; }
+        .site-footer-contact a,.site-footer-contact span { display:flex; align-items:flex-start; gap:.55rem; color:#c4d8d6; font-size:.84rem; line-height:1.5; overflow-wrap:anywhere; }
+        .site-footer-contact a:hover { color:#fff; }
+        .site-footer-contact i { width:16px; margin-top:.15rem; color:#8dd3c1; text-align:center; }
+        .site-footer-bottom { border-top:1px solid rgba(255,255,255,.14); }
+        .site-footer-bottom-inner { width:min(1180px,calc(100% - 2rem)); min-height:58px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; color:#abc3c1; font-size:.77rem; }
+        .site-footer-bottom-inner p { margin:0; }
+        .site-footer-legal { display:flex; flex-wrap:wrap; gap:1rem; }
+        .site-footer-legal a:hover { color:#fff; }
+        .site-header { background:rgba(255,255,255,.9); border-bottom:1px solid #e1eaf0; }
+        .site-header-inner { width:min(1180px,calc(100% - 2rem)); min-height:72px; margin:0 auto; display:flex; align-items:center; gap:1rem; }
+        .site-brand { display:flex; align-items:center; gap:.7rem; min-width:0; color:var(--clinic-primary,#1e6f5c); text-decoration:none; }
+        .site-logo,.site-logo-fallback { width:46px; height:46px; flex:0 0 46px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid #e0e9ee; padding:4px; }
+        .site-logo-fallback { display:grid; place-items:center; background:var(--clinic-primary,#1e6f5c); color:#fff; }
+        .site-logo-fallback[hidden] { display:none; }
+        .site-brand-copy { display:grid; gap:.1rem; }
+        .site-brand-copy strong { font-size:.95rem; }
+        .site-brand-copy small { color:#667b89; font-size:.72rem; }
+        .site-header-nav { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.35rem; margin-left:auto; }
+        .site-header-nav a { padding:.55rem .7rem; border-radius:999px; color:#38546a; font-size:.82rem; font-weight:600; text-decoration:none; }
+        .site-header-nav a:hover { background:#edf5f6; }
+        .site-header-nav a.site-nav-primary { background:var(--clinic-primary,#1e6f5c); color:#fff; }
+        .site-brand-strip { min-height:58px; display:flex; align-items:center; padding:0 max(1rem,calc((100% - 1180px)/2)); background:#fff; border-bottom:1px solid #e1eaf0; }
+        .site-brand-strip-link { display:flex; align-items:center; gap:.65rem; color:var(--clinic-primary,#1e6f5c); font-weight:700; }
+        .site-brand-strip-logo,.site-brand-strip-fallback { width:38px; height:38px; flex:0 0 38px; object-fit:contain; border-radius:50%; padding:3px; background:#fff; border:1px solid #e0e9ee; }
+        .site-brand-strip-fallback { display:grid; place-items:center; color:#fff; background:var(--clinic-primary,#1e6f5c); }
+        .site-brand-strip-fallback[hidden] { display:none; }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 999px;
+            padding: 0.85rem 1.5rem;
+            background: var(--clinic-primary, #1e6f5c);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .btn-primary:hover {
+            background: var(--clinic-primary, #165a4a);
+            transform: translateY(-1px);
+        }
+        .glass-card {
+            background: rgba(255,255,255,0.82);
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+            border-radius: 24px;
+        }
+        .text-muted {
+            color: #64748b;
+        }
+        .portal { width: min(1180px, calc(100% - 2rem)); margin: 2rem auto; }
+        .portal-header { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+        .portal-nav { display:flex; gap:.4rem; flex-wrap:wrap; border-bottom:1px solid #dce8e4; padding-bottom:.8rem; margin-bottom:1.5rem; }
+        .portal-nav a, .button-link { display:inline-flex; align-items:center; gap:.4rem; padding:.6rem .85rem; border:1px solid #dce8e4; border-radius:6px; background:#fff; color:#1e6f5c; font-weight:600; }
+        .portal-section { background:#fff; border:1px solid #e3ece8; border-radius:8px; padding:1.25rem; margin-bottom:1rem; }
+        .portal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+        .portal form p { margin:.75rem 0; }
+        .portal input:not([type=checkbox]):not([type=radio]):not([type=file]), .portal select, .portal textarea { box-sizing:border-box; width:100%; padding:.7rem; border:1px solid #cbd8d3; border-radius:5px; font:inherit; }
+        .portal input[type=checkbox], .portal input[type=radio] { width:auto; }
+        .portal button, .portal .button-primary { display:inline-flex; justify-content:center; border:0; border-radius:5px; padding:.7rem 1rem; background:var(--clinic-primary, #1e6f5c); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+        .portal table { width:100%; border-collapse:collapse; }
+        .portal th, .portal td { text-align:left; border-bottom:1px solid #e7eeeb; padding:.7rem; vertical-align:top; }
+        .portal .messages { padding:.7rem 1rem; background:#edf8f2; border-left:3px solid #1e6f5c; margin-bottom:1rem; }
+        .password-toggle-wrap { position:relative; display:block; }
+        .password-toggle-wrap input[type=password], .password-toggle-wrap input[type=text] { padding-right:3rem !important; }
+        .password-toggle { position:absolute; right:.45rem; top:50%; transform:translateY(-50%); border:0; background:transparent; color:#607f98; padding:.4rem; cursor:pointer; }
+        .password-toggle:focus-visible { outline:2px solid #3b91a0; outline-offset:2px; }
+        @media (max-width:600px) {
+            .site-header-inner { width:calc(100% - 1rem); min-height:62px; flex-wrap:wrap; padding:.45rem 0; }
+            .site-brand-copy small { display:none; }
+            .site-logo,.site-logo-fallback { width:40px; height:40px; flex-basis:40px; }
+            .site-header-nav { width:100%; justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; gap:0; margin-left:0; }
+            .site-header-nav a { flex:0 0 auto; padding:.45rem .5rem; font-size:.75rem; }
+            .site-brand-strip { padding:0 .75rem; }
+            .portal { width:calc(100% - 1rem); margin:1rem auto; }
+            .portal-section { padding:1rem; }
+            .portal table { display:block; overflow-x:auto; }
+            .site-footer-main { width:calc(100% - 1.5rem); grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.75rem 1rem; padding:2.25rem 0 1.75rem; }
+            .site-footer-about { grid-column:1/-1; }
+            .site-footer-bottom-inner { width:calc(100% - 1.5rem); align-items:flex-start; flex-direction:column; justify-content:center; padding:.9rem 0; gap:.55rem; }
+            .site-footer-legal { gap:.8rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="{% static 'Clinic/theme.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body style="--clinic-primary:{{ website_settings.primary_color }};--clinic-secondary:{{ website_settings.secondary_color }}">
+<div class="page-shell">
+    <div class="page-content">
+        {% block site_header %}{% include 'Clinic/_brand.html' %}{% endblock %}
+        {% block content %}{% endblock %}
+    </div>
+    {% block site_footer %}
+    <footer class="site-footer">
+        <div class="site-footer-main">
+            <section class="site-footer-about" aria-label="About {{ website_settings.website_name|default:website_settings.clinic_name }}">
+                <a class="site-footer-brand" href="{% url 'startpage' %}">
+                    {% if website_settings.logo %}
+                        <img class="site-footer-logo" src="{{ website_settings.logo.url }}" alt="">
+                    {% else %}
+                        <span class="site-footer-mark" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+                    {% endif %}
+                    <span>{{ website_settings.website_name|default:website_settings.clinic_name }}</span>
+                </a>
+                <p class="site-footer-intro">Compassionate mental health support, built around your wellbeing and your journey.</p>
+            </section>
+            <nav class="site-footer-links" aria-label="Explore the website">
+                <h2>Explore</h2>
+                <a href="{% url 'startpage' %}">Home</a>
+                <a href="{% url 'public_about' %}">About us</a>
+                <a href="{% url 'public_services' %}">Our services</a>
+                <a href="{% url 'privacy' %}">Privacy Policy</a>
+                <a href="{% url 'terms' %}">Terms and Conditions</a>
+            </nav>
+            <section class="site-footer-contact" aria-label="Contact information">
+                <h2>Get in touch</h2>
+                {% if website_settings.contact_email %}<a href="mailto:{{ website_settings.contact_email }}"><i class="fa-regular fa-envelope" aria-hidden="true"></i>{{ website_settings.contact_email }}</a>{% endif %}
+                {% if website_settings.contact_phone %}<a href="tel:{{ website_settings.contact_phone }}"><i class="fa-solid fa-phone" aria-hidden="true"></i>{{ website_settings.contact_phone }}</a>{% endif %}
+                {% if website_settings.contact_address %}<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ website_settings.contact_address }}</span>{% endif %}
+                {% if not website_settings.contact_email and not website_settings.contact_phone and not website_settings.contact_address %}<span class="site-footer-contact-empty">Clinic contact details will appear here.</span>{% endif %}
+            </section>
+            <section class="site-footer-mobile-money" aria-label="Mobile Money providers">
+                <h2>Mobile Money</h2>
+                <p>MTN na Airtel</p>
+                <div class="site-footer-payment-brands">
+                    <span class="payment-brand payment-brand-mtn" aria-label="MTN Mobile Money">MTN</span>
+                    <span class="payment-brand payment-brand-airtel" aria-label="Airtel Money"><span class="airtel-mark" aria-hidden="true">A</span>Airtel</span>
+                </div>
+                <small>Contact the clinic to confirm payment details.</small>
+            </section>
+        </div>
+        <div class="site-footer-bottom">
+            <div class="site-footer-bottom-inner">
+                <p>&copy; {% now "Y" %} {{ website_settings.website_name|default:website_settings.clinic_name }}. All rights reserved.</p>
+                <nav class="site-footer-legal" aria-label="Legal">
+                    <a href="{% url 'privacy' %}">Privacy Policy</a>
+                    <a href="{% url 'terms' %}">Terms and Conditions</a>
+                    <a href="{% url 'contact' %}">Help &amp; support</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+</div>
+<aside class="site-preferences" aria-label="Display and language preferences">
+    {% block theme_control %}<button type="button" id="themeToggle" aria-pressed="false">Dark mode</button>{% endblock %}
+    <label class="visually-hidden" for="languageSelect">Language</label>
+    <select id="languageSelect" aria-label="Language">
+        <option value="en">English</option>
+        <option value="rw">Kinyarwanda</option>
+        <option value="sw">Kiswahili</option>
+        <option value="fr">Fran&amp;ccedil;ais</option>
+    </select>
+</aside>
+<div id="google_translate_element" aria-hidden="true"></div>
+<script src="{% static 'Clinic/password-toggle.js' %}" defer></script>
+<script src="{% static 'Clinic/assignment-countdown.js' %}" defer></script>
+<script>
+    (() => {
+        const themeButton = document.getElementById('themeToggle');
+        const languageSelect = document.getElementById('languageSelect');
+        let preferredLanguage = 'en';
+        try { preferredLanguage = localStorage.getItem('mindcare-language') || 'en'; } catch (_) {}
+        if (!['en', 'rw', 'sw', 'fr'].includes(preferredLanguage)) preferredLanguage = 'en';
+        languageSelect.value = preferredLanguage;
+        document.documentElement.lang = preferredLanguage;
+        const updateThemeButton = () => {
+            const dark = document.documentElement.dataset.theme === 'dark';
+            themeButton.innerHTML = dark ? '<i class="fa-solid fa-moon" aria-hidden="true"></i>' : '<i class="fa-solid fa-sun" aria-hidden="true"></i>';
+            themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            themeButton.title = dark ? 'Light mode' : 'Dark mode';
+            themeButton.setAttribute('aria-pressed', String(dark));
+        };
+        updateThemeButton();
+        themeButton.addEventListener('click', () => {
+            const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem('mindcare-theme', theme); } catch (_) {}
+            updateThemeButton();
+        });
+        languageSelect.addEventListener('change', () => {
+            const language = languageSelect.value;
+            try { localStorage.setItem('mindcare-language', language); } catch (_) {}
+            document.documentElement.lang = language;
+            if (language === 'en') {
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+                window.location.reload();
+                return;
+            }
+            const translateSelect = document.querySelector('.goog-te-combo');
+            if (translateSelect) {
+                translateSelect.value = language;
+                translateSelect.dispatchEvent(new Event('change'));
+            } else {
+                document.cookie = `googtrans=/en/${language}; path=/`;
+                window.location.reload();
+            }
+        });
+    })();
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'rw,en,sw,fr', autoDisplay: false }, 'google_translate_element');
+    }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

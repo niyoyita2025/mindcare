@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.venv/
+venv/
+mind/
+
+# Django local data - never commit client records or uploads
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+media/
+private_media/
+staticfiles/
+
+# Secrets
+.env
+*.env

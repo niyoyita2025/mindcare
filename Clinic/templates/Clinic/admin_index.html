@@ -1,0 +1,28 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if user.is_superuser %}
+<div class="module" style="margin-bottom:20px">
+  <table>
+    <caption>MindCare management shortcuts</caption>
+    <tbody>
+      <tr><th scope="row"><a href="{% url 'admin_dashboard' %}">Admin dashboard</a></th><td>Clinic overview and activity</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_users' %}">Clients and staff</a></th><td>Manage accounts and permissions</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_staff' %}">Staff directory</a></th><td>Manage client-facing clinic profiles</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_assignments' %}">Assignments</a></th><td>Create and track client assignments</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_appointments' %}">Appointments</a></th><td>Review requests and update status</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_assessments' %}">Assessments</a></th><td>Review submitted clinical records</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_dashboard_content' %}">Resources</a></th><td>Publish client-facing resources</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_forms' %}">Dynamic forms</a></th><td>Build forms and review responses</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_announcements' %}">Announcements</a></th><td>Publish client updates</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_messages' %}">Messages</a></th><td>Open private client conversations</td></tr>
+      <tr><th scope="row"><a href="{% url 'admin_settings' %}">Website settings</a></th><td>Update clinic name, logo, and branding</td></tr>
+      <tr><th scope="row"><a href="{% url 'profile' %}">Account security</a></th><td>Manage password and two-factor authentication</td></tr>
+      <tr><th scope="row"><a href="{% url 'startpage' %}">Open clinic website</a></th><td>View the public homepage</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

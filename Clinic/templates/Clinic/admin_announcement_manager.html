@@ -1,0 +1,68 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Announcements · {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}
+<style>
+  .announcement-admin{max-width:1450px}
+  .announcement-layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.4fr);gap:1rem}
+  .announcement-form p{margin:.85rem 0}
+  .announcement-form .helptext{display:block;margin-top:.35rem;color:var(--portal-muted);font-size:.78rem;line-height:1.5}
+  .announcement-form input[type=file]{width:100%;padding:.55rem;border:1px dashed #b9c9d2;border-radius:9px;background:#f8fbfd}
+  .announcement-form .errorlist{margin:.35rem 0 0;padding-left:1rem;color:#b34852;font-size:.8rem}
+  .announcement-current-file{display:flex;align-items:center;gap:.55rem;padding:.7rem .8rem;border:1px solid var(--portal-line);border-radius:9px;background:#f5fafb;font-size:.84rem}
+  .announcement-list{display:grid;gap:.8rem}
+  .announcement-card{padding:1rem;border:1px solid var(--portal-line);border-radius:11px;background:#fff}
+  .announcement-card h3{margin:0;font-size:1rem}
+  .announcement-card p{line-height:1.55}
+  .announcement-meta{color:var(--portal-muted);font-size:.78rem}
+  .announcement-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+  .announcement-actions form{margin:0}
+  .announcement-actions button{min-height:36px;padding:.45rem .7rem;font-size:.78rem}
+  @media(max-width:850px){.announcement-layout{grid-template-columns:minmax(0,1fr)}}
+</style>
+{% endblock %}
+{% block portal_content %}
+<main class="portal announcement-admin">
+  <header class="portal-header">
+    <div><h1>Announcements</h1><p class="text-muted">Publish clinic updates and optional downloadable files to all clients or selected accounts.</p></div>
+  </header>
+  {% if messages %}<div class="portal-flashes" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  <div class="announcement-layout">
+    <section class="portal-panel">
+      <div class="portal-panel-head"><h2>{% if editing_announcement %}Edit announcement{% else %}Create announcement{% endif %}</h2></div>
+      <div class="portal-panel-body">
+        {% if editing_announcement.attachment %}
+          <p class="announcement-current-file"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> Current file: <a href="{% url 'download_announcement_attachment' editing_announcement.id %}">Download attachment</a></p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" class="announcement-form">
+          {% csrf_token %}
+          {% if editing_announcement %}<input type="hidden" name="announcement_id" value="{{ editing_announcement.id }}">{% endif %}
+          {{ form.as_p }}
+          <button class="portal-button primary" type="submit">{% if editing_announcement %}Save changes{% else %}Publish announcement{% endif %}</button>
+          {% if editing_announcement %}<a class="portal-button" href="{% url 'admin_announcements' %}">Cancel</a>{% endif %}
+        </form>
+      </div>
+    </section>
+    <section class="portal-panel">
+      <div class="portal-panel-head"><h2>Published and draft announcements</h2></div>
+      <div class="portal-panel-body announcement-list">
+        {% for announcement in announcements %}
+          <article class="announcement-card">
+            <h3>{{ announcement.title }} <span class="portal-status {% if announcement.is_active %}completed{% else %}requested{% endif %}">{% if announcement.is_active %}Published{% else %}Unpublished{% endif %}</span></h3>
+            <div>{{ announcement.content|linebreaks }}</div>
+            <p class="announcement-meta">
+              {% if announcement.published_at %}Published {{ announcement.published_at|date:'M j, Y H:i' }}{% else %}Created {{ announcement.created_at|date:'M j, Y H:i' }}{% endif %}
+              · {% if announcement.target_users.exists %}Selected clients{% else %}All clients{% endif %}
+            </p>
+            <div class="announcement-actions">
+              {% if announcement.attachment %}<a class="portal-button" href="{% url 'download_announcement_attachment' announcement.id %}"><i class="fa-solid fa-download" aria-hidden="true"></i> Download attachment</a>{% endif %}
+              <a class="portal-button" href="{% url 'admin_announcements' %}?edit={{ announcement.id }}">Edit</a>
+              <form method="post">{% csrf_token %}<input type="hidden" name="announcement_id" value="{{ announcement.id }}"><input type="hidden" name="action" value="toggle"><button class="portal-button" type="submit">{% if announcement.is_active %}Unpublish{% else %}Publish{% endif %}</button></form>
+              <form method="post" onsubmit="return confirm('Delete this announcement?')">{% csrf_token %}<input type="hidden" name="announcement_id" value="{{ announcement.id }}"><input type="hidden" name="action" value="delete"><button class="portal-button danger" type="submit">Delete</button></form>
+            </div>
+          </article>
+        {% empty %}<p class="portal-empty">No announcements created yet.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

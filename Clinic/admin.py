@@ -1,0 +1,81 @@
+from django.contrib import admin
+
+from .models import (
+    AccountConsent, ClientProfile, ClientActivitySession, DashboardContent, ClinicForm, ClinicFormField,
+    ClinicFormResponse, ClinicFormAnswer,
+)
+
+admin.site.index_template = 'Clinic/admin_index.html'
+
+
+@admin.register(ClientProfile)
+class ClientProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'email_verified_at', 'phone', 'updated_at')
+    search_fields = ('user__username', 'user__email', 'user__first_name', 'user__last_name')
+    readonly_fields = ('email_verified_at', 'updated_at')
+
+
+@admin.register(AccountConsent)
+class AccountConsentAdmin(admin.ModelAdmin):
+    list_display = ('user', 'policy_version', 'accepted_at')
+    search_fields = ('user__username', 'user__email', 'user__first_name', 'user__last_name')
+    readonly_fields = ('user', 'policy_version', 'accepted_at')
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(ClientActivitySession)
+class ClientActivitySessionAdmin(admin.ModelAdmin):
+    list_display = ('user', 'started_at', 'last_seen_at', 'ended_at', 'active_seconds')
+    list_filter = ('started_at', 'ended_at')
+    search_fields = ('user__username', 'user__email', 'user__first_name', 'user__last_name')
+    readonly_fields = ('user', 'started_at', 'last_seen_at', 'ended_at', 'active_seconds')
+    date_hierarchy = 'started_at'
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(DashboardContent)
+class DashboardContentAdmin(admin.ModelAdmin):
+    list_display = ('title', 'user', 'shared', 'active', 'created_at')
+    list_filter = ('active', 'shared', 'created_at', 'user')
+    search_fields = ('title', 'body', 'user__username', 'user__email')
+    raw_id_fields = ('user',)
+    ordering = ('-created_at',)
+
+
+class ClinicFormFieldInline(admin.TabularInline):
+    model = ClinicFormField
+    extra = 0
+
+
+@admin.register(ClinicForm)
+class ClinicFormAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'is_published', 'created_by', 'created_at')
+    list_filter = ('is_published', 'category', 'created_at')
+    search_fields = ('title', 'description')
+    inlines = (ClinicFormFieldInline,)
+    readonly_fields = ('created_at',)
+    fieldsets = (
+        (None, {'fields': ('title', 'description', 'category', 'attachment')}),
+        ('Availability', {'fields': ('created_by', 'is_published', 'allow_multiple_responses')}),
+        ('Record', {'fields': ('created_at',)}),
+    )
+
+
+@admin.register(ClinicFormResponse)
+class ClinicFormResponseAdmin(admin.ModelAdmin):
+    list_display = ('form', 'user', 'submitted_at')
+    list_filter = ('submitted_at',)
+    search_fields = ('form__title', 'user__username', 'user__email')
+    readonly_fields = ('form', 'user', 'submitted_at')
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(ClinicFormAnswer)
+class ClinicFormAnswerAdmin(admin.ModelAdmin):
+    list_display = ('response', 'field')
+    search_fields = ('response__form__title', 'response__user__username', 'field__label', 'value')

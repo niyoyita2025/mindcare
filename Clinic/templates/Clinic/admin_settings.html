@@ -1,0 +1,102 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Website settings | {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}
+<style>
+  .settings-page{box-sizing:border-box;width:min(100%,800px);margin:clamp(1rem,4vw,2.5rem) auto;padding:0 clamp(.75rem,2.5vw,1.25rem)}.settings-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}.settings-heading h1{font-size:1.45rem;margin:0}.logo-panel,.details-panel{min-width:0;box-sizing:border-box;background:#fff;border:1px solid #dce8e4;border-radius:8px;padding:clamp(.8rem,2vw,1.1rem)}.logo-panel{display:grid;grid-template-columns:140px minmax(0,1fr);gap:1rem;align-items:center}.logo-preview{width:128px;height:128px;display:grid;place-items:center;overflow:hidden;border:1px dashed #d4e2dc;border-radius:50%;background:#f7fbf9;color:#6c8279}.logo-preview img{width:100%;height:100%;object-fit:contain;padding:8px;border-radius:50%}.logo-fields{display:grid;min-width:0;gap:.65rem}.logo-fields label,.details-grid label{font-size:.82rem;font-weight:650;color:#405b50}.logo-fields input[type=file]{box-sizing:border-box;width:100%;max-width:100%;font-size:.84rem}.remove-logo{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:#556b61}.settings-submit{justify-self:start;min-height:42px;border:0;border-radius:5px;padding:.65rem 1rem;background:#1e6f5c;color:#fff;font:inherit;font-weight:650;cursor:pointer}.settings-error{color:#a83d46;font-size:.78rem;overflow-wrap:anywhere}.settings-message{margin:.6rem 0;padding:.65rem .8rem;border-left:3px solid #1e6f5c;background:#edf8f2;overflow-wrap:anywhere}.details-panel{margin-top:1rem}.details-panel summary{font-weight:700;cursor:pointer}.details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1rem}.details-grid p{min-width:0;margin:0}.details-grid label{display:block;margin-bottom:.25rem}.details-grid input:not([type=color]){box-sizing:border-box;width:100%;min-height:42px;padding:.5rem;border:1px solid #d4e0db;border-radius:5px}.details-grid input[type=color]{box-sizing:border-box;width:100%;height:42px;border:1px solid #d4e0db;border-radius:5px;background:#fff}.details-actions{grid-column:1/-1;display:flex;align-items:center;gap:.6rem}.settings-nav{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}.settings-nav a{padding:.45rem .25rem;color:#315d50;font-size:.82rem}
+  .audio-panel{margin-top:1rem}.audio-panel h2{margin:0 0 .35rem;font-size:1.05rem}.audio-panel>p{margin:.35rem 0;color:#64748b;font-size:.84rem;line-height:1.55}.audio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:1rem}.audio-grid .audio-field{min-width:0}.audio-grid .audio-field.full,.audio-grid .audio-enabled,.audio-grid .audio-actions,.audio-grid .audio-help.full,.audio-grid .audio-status.full{grid-column:1/-1}.audio-field label{display:block;margin-bottom:.3rem;color:#405b50;font-size:.82rem;font-weight:650}.audio-grid .welcome-audio-control{box-sizing:border-box;width:100%;min-height:42px;padding:.55rem;border:1px solid #d4e0db;border-radius:5px;font:inherit}.audio-grid textarea.welcome-audio-control{min-height:88px;resize:vertical}.audio-enabled{display:flex;align-items:center;gap:.55rem;font-weight:650;color:#405b50}.audio-enabled input{width:auto}.audio-help,.audio-status{display:block;margin-top:.3rem;color:#64748b;font-size:.78rem;line-height:1.5}.audio-error{display:block;margin-top:.25rem;color:#a83d46;font-size:.78rem}.audio-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}.audio-actions label{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:#405b50}.audio-actions input{width:100px;min-height:38px;border:1px solid #d4e0db;border-radius:5px;padding:.45rem}
+  @media(max-width:800px){.settings-page{margin:1.60rem auto}.logo-panel{grid-template-columns:112px minmax(0,1fr);gap:.85rem}.logo-preview{width:108px;height:108px}}
+  @media(max-width:560px){.settings-page{margin:.85rem auto;padding:0 .75rem}.settings-heading{align-items:flex-start;flex-direction:column;gap:.6rem}.settings-heading h1{font-size:1.60rem}.logo-panel{grid-template-columns:minmax(0,1fr)}.logo-preview{width:132px;height:132px;margin:auto}.details-grid,.audio-grid{grid-template-columns:minmax(0,1fr)}.details-actions,.audio-grid .audio-field.full,.audio-grid .audio-enabled,.audio-grid .audio-actions,.audio-grid .audio-help.full,.audio-grid .audio-status.full{grid-column:auto}.settings-submit{width:100%}.logo-fields input[type=file]{font-size:.88rem}.audio-actions{align-items:stretch;flex-direction:column}.audio-actions label{justify-content:space-between}.audio-actions input{width:60%}}
+  .urgent-panel{margin-top:1rem;border-color:#ead8bd;background:linear-gradient(145deg,#fff,#fffaf1)}.urgent-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.35rem}.urgent-panel h2{margin:0;font-size:1.05rem}.urgent-panel>p{margin:.4rem 0;color:#64716b;font-size:.83rem;line-height:1.55}.urgent-publish{display:flex;align-items:center;gap:.7rem;padding:.75rem .85rem;border:1px solid #e7dec9;border-radius:10px;background:#fff;font-size:.84rem;font-weight:700;color:#465b50}.urgent-publish input{width:18px;height:18px;accent-color:#1e6f5c}.urgent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem .9rem;margin-top:.9rem}.urgent-field{min-width:0}.urgent-field.full{grid-column:1/-1}.urgent-field label{display:block;margin-bottom:.28rem;color:#405b50;font-size:.8rem;font-weight:650}.urgent-field input,.urgent-field textarea{box-sizing:border-box;width:100%;min-height:40px;padding:.55rem .65rem;border:1px solid #d4e0db;border-radius:8px;background:#fff;font:inherit;font-size:.84rem}.urgent-field textarea{resize:vertical;min-height:76px}.urgent-field small{display:block;margin-top:.25rem;color:#64716b;font-size:.74rem;line-height:1.45}.urgent-errors{display:block;color:#a83d46;font-size:.76rem}
+  @media(max-width:560px){.urgent-grid{grid-template-columns:minmax(0,1fr)}.urgent-field.full{grid-column:auto}.urgent-panel-head{flex-direction:column}}
+</style>
+{% endblock %}
+{% block portal_content %}
+<main class="settings-page">
+  <header class="settings-heading"><div><h1>Website settings</h1><p class="text-muted">Manage your branding, homepage urgent-help banner, and other site settings.</p></div></header>
+  {% if messages %}{% for message in messages %}<p class="settings-message" role="status">{{ message }}</p>{% endfor %}{% endif %}
+
+  <section class="logo-panel">
+    <div class="logo-preview" id="logoPreview">
+      {% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="Current website logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>No saved logo</span>
+      {% else %}<span>No saved logo</span>{% endif %}
+    </div>
+    <form method="post" enctype="multipart/form-data" class="logo-fields">
+      {% csrf_token %}<input type="hidden" name="action" value="upload_logo">
+      <label for="id_logo">Upload logo</label>{{ logo_form.logo }}
+      {% for error in logo_form.logo.errors %}<small class="settings-error" role="alert">{{ error }}</small>{% endfor %}
+      <small class="text-muted">PNG, JPG, or WebP. Maximum 10 MB.</small>
+      <label class="remove-logo">{{ logo_form.remove_logo }} Remove current logo</label>
+      {% for error in logo_form.remove_logo.errors %}<small class="settings-error" role="alert">{{ error }}</small>{% endfor %}
+      <button class="settings-submit" type="submit">Save logo</button>
+    </form>
+  </section>
+
+  <section class="details-panel urgent-panel">
+    <div class="urgent-panel-head"><div><h2>Rwanda urgent-help banner</h2><p>Edit the emergency message, button labels, and phone numbers shown on the public homepage.</p></div></div>
+    <form method="post" class="urgent-grid">
+      {% csrf_token %}<input type="hidden" name="action" value="urgent_help">
+      {% for field in urgent_help_form %}
+        {% if field.name == 'urgent_help_published' %}<label class="urgent-publish urgent-field full">{{ field }}<span>{{ field.label }}<small>{{ field.help_text }}</small></span></label>
+        {% else %}<div class="urgent-field {% if field.name == 'urgent_help_message' or field.name == 'urgent_help_note' %}full{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="urgent-errors" role="alert">{{ error }}</small>{% endfor %}</div>{% endif %}
+      {% endfor %}
+      <div class="details-actions"><button class="settings-submit" type="submit">Save urgent-help banner</button></div>
+    </form>
+  </section>
+
+  <section class="details-panel audio-panel">
+    <h2>Personalized welcome audio</h2>
+    <p>Use <code>{name}</code> in the message to insert each signed-in user’s account name. Browser text-to-speech runs on the user’s device; available voices depend on the browser and operating system.</p>
+    <form method="post" id="welcomeAudioForm" class="audio-grid">
+      {% csrf_token %}<input type="hidden" name="action" value="welcome_audio">
+      {% if welcome_audio_form.non_field_errors %}<p class="audio-error">{{ welcome_audio_form.non_field_errors }}</p>{% endif %}
+      {% for field in welcome_audio_form %}
+        {% if field.name == 'welcome_audio_enabled' %}
+          <label class="audio-enabled">{{ field }} Enable welcome audio for signed-in users</label>
+        {% else %}
+          <div class="audio-field {% if field.name == 'welcome_audio_message' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="audio-help">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<small class="audio-error" role="alert">{{ error }}</small>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <small class="audio-help full">The closest installed voice matching the selected language and gender is used. If a gendered voice cannot be identified, the same-language voice is used with a subtle pitch adjustment; if that language is unavailable, the browser may use its default. Repeat interval: 1–1,440 minutes.</small>
+      <div class="audio-actions">
+        <button class="settings-submit" type="submit">Save welcome audio</button>
+        <label for="welcomeAudioPreviewName">Preview name <input id="welcomeAudioPreviewName" type="text" value="David" maxlength="150"></label>
+        <button class="settings-submit" id="previewWelcomeAudio" type="button">Preview sound</button>
+      </div>
+      <p class="audio-status full" id="welcomeAudioPreviewStatus" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <details class="details-panel">
+    <summary>Other site details</summary>
+    <form method="post" class="details-grid">
+      {% csrf_token %}<input type="hidden" name="action" value="update_details">
+      {% for field in details_form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="settings-error">{{ error }}</small>{% endfor %}</p>{% endfor %}
+      <div class="details-actions"><button class="settings-submit" type="submit">Save details</button></div>
+    </form>
+  </details>
+</main>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const logoInput = document.getElementById('id_logo');
+  const logoPreview = document.getElementById('logoPreview');
+  logoInput?.addEventListener('change', () => {
+    const file = logoInput.files?.[0];
+    if (!file) return;
+    const previewUrl = URL.createObjectURL(file);
+    logoPreview.replaceChildren();
+    const image = document.createElement('img');
+    image.src = previewUrl;
+    image.alt = 'Selected logo preview';
+    image.onload = () => URL.revokeObjectURL(previewUrl);
+    logoPreview.appendChild(image);
+    const removeToggle = document.getElementById('id_remove_logo');
+    if (removeToggle) removeToggle.checked = false;
+  });
+</script>
+{% endblock %}

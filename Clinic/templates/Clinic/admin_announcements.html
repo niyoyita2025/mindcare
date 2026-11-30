@@ -1,0 +1,181 @@
+{% extends 'Clinic/base.html' %}
+{% load static %}
+
+{% block title %}Announcements - MindCare Haven{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-2 d-none d-md-block bg-light sidebar">
+            <div class="sidebar-sticky">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Admin Panel</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_users' %}">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'admin_announcements' %}">
+                            <i class="fas fa-bullhorn"></i> Announcements
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_messages' %}">
+                            <i class="fas fa-envelope"></i> Messages
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main content -->
+        <main role="main" class="col-md-9 ml-sm-auto col-lg-10 px-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Announcements</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Create Announcement Form -->
+                <div class="col-md-4">
+                    <div class="glass-card">
+                        <h5 class="card-title">
+                            <i class="fas fa-plus"></i> Create Announcement
+                        </h5>
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-paper-plane"></i> Send Announcement
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Announcements List -->
+                <div class="col-md-8">
+                    <div class="glass-card">
+                        <h5 class="card-title">
+                            <i class="fas fa-list"></i> Recent Announcements
+                        </h5>
+                        <div class="announcements-list">
+                            {% for announcement in announcements %}
+                            <div class="announcement-item">
+                                <div class="announcement-header">
+                                    <h6>{{ announcement.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ announcement.created_at|date:"M d, Y H:i" }}
+                                        {% if announcement.target_users.all %}
+                                            <span class="badge badge-info">Targeted</span>
+                                        {% else %}
+                                            <span class="badge badge-success">All Users</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="announcement-content">
+                                    {{ announcement.content|truncatechars:150 }}
+                                </div>
+                                {% if announcement.target_users.all %}
+                                <div class="announcement-targets">
+                                    <small class="text-muted">
+                                        Sent to: {{ announcement.target_users.all|join:", " }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% empty %}
+                            <p class="text-muted text-center">No announcements yet</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<style>
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 48px 0 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+}
+
+.sidebar-sticky {
+    position: relative;
+    top: 0;
+    height: calc(100vh - 48px);
+    padding-top: .5rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.sidebar .nav-link {
+    font-weight: 500;
+    color: #333;
+    padding: .75rem 1.5rem;
+}
+
+.sidebar .nav-link.active {
+    color: #007bff;
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+.announcements-list {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.announcement-item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 1rem 0;
+}
+
+.announcement-item:last-child {
+    border-bottom: none;
+}
+
+.announcement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+}
+
+.announcement-header h6 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.announcement-content {
+    color: #495057;
+    line-height: 1.5;
+}
+
+.announcement-targets {
+    margin-top: 0.5rem;
+}
+
+.badge {
+    font-size: 0.7em;
+    margin-left: 0.5rem;
+}
+</style>
+{% endblock %}

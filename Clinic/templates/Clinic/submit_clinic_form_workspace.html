@@ -1,0 +1,14 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}{{ clinic_form.title }} · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading"><div><h1>{{ clinic_form.title }}</h1><p>{{ clinic_form.description }}</p></div><a class="portal-button" href="{% url 'client_forms' %}">Back to forms</a></header>
+<section class="portal-panel intake-panel"><div class="portal-panel-body"><form method="post" novalidate>{% csrf_token %}
+  {% for field in form %}{% ifchanged field.field.section %}{% if field.field.section %}<h2 class="intake-section">{{ field.field.section }}</h2>{% endif %}{% endifchanged %}
+  {% if field.field.is_link %}<div class="intake-question intake-link"><a href="{{ field.field.link_url }}" target="_blank" rel="noopener noreferrer">{{ field.label }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>{% else %}<div class="intake-question"><label class="intake-label" for="{{ field.id_for_label }}">{{ field.label }} <span>{% if field.field.required %}Required{% else %}Optional{% endif %}</span></label>{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field }}{% for error in field.errors %}<span class="intake-error" role="alert">{{ error }}</span>{% endfor %}</div>{% endif %}
+  {% endfor %}{% for error in form.non_field_errors %}<p class="intake-error" role="alert">{{ error }}</p>{% endfor %}
+  <button class="portal-button primary" type="submit"><i class="fa-solid fa-lock"></i> Submit securely</button>
+</form></div></section>
+{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.intake-panel{max-width:850px}.intake-panel .portal-panel-body{padding:clamp(1rem,3vw,2rem)}.intake-section{margin:1.5rem 0 .8rem;padding-bottom:.5rem;border-bottom:1px solid var(--portal-line);font-size:1.05rem}.intake-question{display:grid;gap:.45rem;margin:0 0 1.15rem}.intake-label{display:flex;justify-content:space-between;gap:.8rem;font-size:.9rem;font-weight:700}.intake-label span,.intake-question small{color:var(--portal-muted);font-size:.75rem;font-weight:400}.intake-question input:not([type=checkbox]):not([type=radio]),.intake-question textarea,.intake-question select{box-sizing:border-box;width:100%;min-height:42px;padding:.65rem;border:1px solid var(--portal-line);border-radius:5px;background:#fff;color:var(--portal-ink);font:inherit}.intake-question textarea{min-height:115px;resize:vertical}.intake-question ul{display:grid;gap:.55rem;padding:0;margin:.2rem 0;list-style:none}.intake-question li label{display:flex;align-items:center;gap:.5rem}.intake-error{color:#a53c43;font-size:.78rem}@media(max-width:520px){.intake-label{align-items:flex-start}}
+</style>{% endblock %}

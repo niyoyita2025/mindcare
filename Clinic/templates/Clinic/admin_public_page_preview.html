@@ -1,0 +1,17 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Preview · {{ item.section.heading }}{% endblock %}
+{% block portal_content %}
+<main class="portal" style="max-width:850px;margin:2rem auto;padding:0 1rem">
+  <header class="portal-header"><div><span class="portal-status {% if item.is_published %}completed{% else %}requested{% endif %}">{% if item.is_published %}Published preview{% else %}Unpublished preview{% endif %}</span><h1>{{ item.section.heading }}</h1></div><a class="button-link" href="{% url 'admin_public_page' item.section.key %}">Back to management</a></header>
+  <article class="portal-section">
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title|default:item.display_name }}" style="display:block;max-width:100%;max-height:420px;object-fit:cover;border-radius:8px;margin-bottom:1.25rem">{% endif %}
+    {% if item.category %}<span class="pill">{{ item.category }}</span>{% endif %}
+    <h2>{{ item.title|default:item.display_name|default:'Untitled item' }}</h2>
+    {% if item.subtitle %}<p><strong>{{ item.subtitle }}</strong></p>{% endif %}
+    {% if item.description %}<p>{{ item.description|linebreaks }}</p>{% endif %}
+    {% if item.body %}<div>{{ item.body|linebreaks }}</div>{% endif %}
+    {% if item.url %}<a class="button-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Open link' }}</a>{% endif %}
+    {% if item.publication_date %}<p class="text-muted">{{ item.publication_date|date:'F j, Y' }}</p>{% endif %}
+  </article>
+</main>
+{% endblock %}

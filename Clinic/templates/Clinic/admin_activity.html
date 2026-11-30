@@ -1,0 +1,50 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Activity time · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading">
+  <div><h1>Activity time</h1><p>Total active time and recent session records for clients and staff.</p></div>
+</header>
+<form method="get" class="portal-panel portal-form-grid" style="grid-template-columns:2fr 1fr 1fr auto auto;align-items:end;padding:1rem;margin-bottom:1rem">
+  <p><label for="activity-search">Search by name, username, or email</label><input id="activity-search" class="portal-search" type="search" name="q" value="{{ search_term }}" placeholder="Search accounts"></p>
+  <p><label for="activity-start-date">From</label><input id="activity-start-date" type="date" name="start_date" value="{{ start_date }}"></p>
+  <p><label for="activity-end-date">To</label><input id="activity-end-date" type="date" name="end_date" value="{{ end_date }}"></p>
+  <button class="portal-button primary" type="submit">Search</button>
+  <a class="portal-button" href="{% url 'admin_activity' %}">Clear</a>
+</form>
+<section class="portal-panel" style="margin-bottom:1rem">
+  <div class="portal-panel-head"><h2>Active time by account</h2><span class="portal-muted">Totals reflect the selected search and date range.</span><a href="{% url 'admin_users' %}">Manage accounts</a></div>
+  <div class="portal-table-wrap"><table class="portal-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Total active time</th><th>Sessions</th><th>Last active</th></tr></thead>
+    <tbody>
+      {% for account in participants %}
+      <tr>
+        <td>{{ account.get_full_name|default:account.username }}</td>
+        <td>{{ account.email|default:'—' }}</td>
+        <td><strong>{{ account.active_time_display }}</strong></td>
+        <td>{{ account.activity_session_count }}</td>
+        <td>{% if account.last_activity %}{{ account.last_activity|date:'M j, Y H:i' }}{% else %}No activity recorded{% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="portal-empty">No accounts found.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="portal-panel">
+  <div class="portal-panel-head"><div><h2>Session records</h2><span class="portal-muted">{{ sessions_page.paginator.count }} matching sessions.</span></div></div>
+  <div class="portal-table-wrap"><table class="portal-table">
+    <thead><tr><th>Account</th><th>Started</th><th>Last activity</th><th>Ended</th><th>Active duration</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for session in activity_sessions %}
+      <tr>
+        <td>{{ session.user.get_full_name|default:session.user.username }}<small class="portal-muted" style="display:block">{{ session.user.email }}</small></td>
+        <td>{{ session.started_at|date:'M j, Y H:i:s' }}</td>
+        <td>{{ session.last_seen_at|date:'M j, Y H:i:s' }}</td>
+        <td>{% if session.ended_at %}{{ session.ended_at|date:'M j, Y H:i:s' }}{% else %}<span class="portal-status confirmed">Active</span>{% endif %}</td>
+        <td><strong>{{ session.duration_display }}</strong></td>
+        <td><form method="post" onsubmit="return confirm('Delete this activity record? The account total will decrease too.')">{% csrf_token %}<input type="hidden" name="action" value="delete_session"><input type="hidden" name="session_id" value="{{ session.pk }}"><input type="hidden" name="q" value="{{ search_term }}"><input type="hidden" name="start_date" value="{{ start_date }}"><input type="hidden" name="end_date" value="{{ end_date }}"><input type="hidden" name="page" value="{{ sessions_page.number }}"><button class="portal-button danger" type="submit">Delete</button></form></td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="portal-empty">No activity sessions match your search.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if sessions_page.has_other_pages %}<nav class="portal-panel-body" aria-label="Activity record pages" style="display:flex;justify-content:center;gap:.7rem;align-items:center">{% if sessions_page.has_previous %}<a class="portal-button" href="?q={{ search_term|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;page={{ sessions_page.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ sessions_page.number }} of {{ sessions_page.paginator.num_pages }}</span>{% if sessions_page.has_next %}<a class="portal-button" href="?q={{ search_term|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;page={{ sessions_page.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+</section>
+{% endblock %}

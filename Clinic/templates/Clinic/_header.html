@@ -1,0 +1,27 @@
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="site-brand" href="{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% elif request.user.is_staff %}{% url 'admin_messages' %}{% elif request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'startpage' %}{% endif %}">
+            {% if website_settings.logo %}
+                <img class="site-logo" src="{{ website_settings.logo.url }}" alt="{{ website_settings.website_name|default:website_settings.clinic_name }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false" />
+                <span class="site-logo-fallback" hidden aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+            {% else %}
+                <span class="site-logo-fallback" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+            {% endif %}
+            <span class="site-brand-copy"><strong>{{ website_settings.website_name|default:website_settings.clinic_name }}</strong><small>{{ website_settings.homepage_heading }}</small></span>
+        </a>
+        <nav class="site-header-nav" aria-label="Main navigation">
+            {% if request.user.is_authenticated %}
+                {% if request.user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">Dashboard</a><a href="{% url 'admin_forms' %}">Forms</a><a href="{% url 'admin_announcements' %}">Announcements</a>
+                {% elif request.user.is_staff %}
+                    <a href="{% url 'admin_messages' %}">Messages</a>
+                {% else %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'appointments' %}">Appointments</a><a href="{% url 'resources' %}">Resources</a><a href="{% url 'client_forms' %}">My forms</a>
+                {% endif %}
+                <a class="site-nav-primary" href="{% url 'logout' %}">Sign out</a>
+            {% else %}
+                <a href="{% url 'public_about' %}">About</a><a href="{% url 'public_services' %}">Services</a><a href="{% url 'startpage' %}#resources">Resources</a><a href="{% url 'startpage' %}#public-forms">Self-checks</a><a href="{% url 'login' %}">Sign in</a><a class="site-nav-primary" href="{% url 'register' %}">Book a session</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>

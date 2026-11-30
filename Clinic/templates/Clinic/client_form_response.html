@@ -1,0 +1,3 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Your submission · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}<main class="portal"><header class="portal-header"><div><h1>{{ response.form.title }}</h1><p class="text-muted">Submitted {{ response.submitted_at|date:'M j, Y H:i' }}</p></div></header><section class="portal-section">{% for answer in response.answers.all %}<p><strong>{{ answer.field.label }}</strong><br>{{ answer.value|linebreaksbr }}</p>{% empty %}<p>No answers were recorded.</p>{% endfor %}</section></main>{% endblock %}

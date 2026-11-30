@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare Haven Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-teal: #1e6f5c;
+            --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            --glass-bg: rgba(255, 255, 255, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-main: #2c3e50;
+            --text-muted: #718096;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBARS & LAYOUT --- */
+        .sidebar-left {
+            width: 240px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-right {
+            width: 320px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 1px solid var(--glass-border);
+            overflow-y: auto;
+        }
+
+        .main-container {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* --- NAVIGATION --- */
+        .logo {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary-teal);
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .nav-link.active {
+            background: white;
+            color: var(--primary-teal);
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        /* --- DASHBOARD ELEMENTS --- */
+        .welcome-section { margin-bottom: 2rem; }
+        .welcome-section h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 5px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .inner-white-box {
+            background: white;
+            border-radius: 18px;
+            padding: 1.2rem;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-pill {
+            background: var(--primary-teal);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-text {
+            background: #eef9f5;
+            color: var(--primary-teal);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-pill:hover { opacity: 0.9; }
+
+        .btn-logout {
+            background: #d9534f;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-logout:hover { background: #c9302c; }
+        .graph-line { width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgba(30, 111, 92, 0.2)); }
+        .graph-footer { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 10px; }
+        
+        .pill-box { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pill { border: none; padding: 8px 14px; border-radius: 10px; color: white; font-size: 0.8rem; font-weight: 600; }
+
+        .msg-item { display: flex; gap: 12px; padding: 12px; background: white; border-radius: 15px; }
+        .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: #cbdcf7; }
+
+        .res-large { background: white; border-radius: 20px; overflow: hidden; }
+        .res-img { height: 100px; background: linear-gradient(to right, #e0f2f1, #f1f8e9); display: flex; align-items: center; justify-content: center; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar-left">
+        <div class="logo"><i class="fa-solid fa-brain"></i> MindCare Haven</div>
+        <nav>
+            <a href="{% url 'dashboard' %}" class="nav-link active"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+            <a href="{% url 'appointments' %}" class="nav-link"><i class="fa-regular fa-calendar"></i> Appointments</a>
+            <a href="{% url 'assessments' %}" class="nav-link"><i class="fa-solid fa-list-check"></i> Assessments</a>
+            <a href="{% url 'resources' %}" class="nav-link"><i class="fa-solid fa-book"></i> Resources</a>
+            <a href="{% url 'contact' %}" class="nav-link"><i class="fa-regular fa-comment"></i> Contact Clinician</a>
+            <a href="{% url 'logout' %}" class="nav-link" style="margin-top: auto; color: #d9534f;"><i class="fa-solid fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-container">
+        <div class="welcome-section">
+            <h1>Welcome Back, {{ user.first_name|default:user.username }}</h1>
+            <p style="color: var(--text-muted);">Access your mental health support and resources below.</p>
+        </div>
+
+        <div class="dashboard-grid">
+            {% if items %}
+                {% for item in items %}
+                    <div class="glass-card">
+                        <div class="card-header">{{ item.title }}</div>
+                        <div class="inner-white-box">
+                            <p>{{ item.content }}</p>
+                            {% if item.url %}
+                                <a href="{{ item.url }}" style="display: inline-block; margin-top: 12px; color: var(--primary-teal); font-weight: 600; text-decoration: none;">Learn more →</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="glass-card" style="grid-column: 1 / -1;">
+                    <p style="text-align: center; color: var(--text-muted);">No personalized content available yet. Check back soon!</p>
+                </div>
+            {% endif %}
+    </main>
+
+    <aside class="sidebar-right">
+        <div class="card-header">{{ user.first_name|default:user.username }}'s Profile</div>
+        <div class="msg-item">
+            <div class="avatar-circle"></div>
+            <div>
+                <p style="font-weight:700; font-size:0.85rem;">{{ user.first_name|default:user.username }}</p>
+                <p style="font-size:0.75rem; color:var(--text-muted);">{{ user.email }}</p>
+            </div>
+        </div>
+
+        <div class="card-header">My Messages <span style="font-size:0.75rem; color:var(--primary-teal);">View All</span></div>
+        <div class="msg-item">
+            <div class="avatar-circle"></div>
+            <div>
+                <p style="font-weight:700; font-size:0.85rem;">MindCare Support</p>
+                <p style="font-size:0.75rem; color:var(--text-muted);">We're here to support your journey...</p>
+            </div>
+        </div>
+
+        <div class="card-header">Wellness Resources</div>
+        <div class="res-large">
+            <div class="res-img"><i class="fa-solid fa-spa" style="color:#1e6f5c; font-size: 2rem;"></i></div>
+            <div style="padding:15px;">
+                <p style="font-weight:600; font-size:0.9rem; margin-bottom:5px;">Anxiety Relief Guide</p>
+                <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">April 24, 2024</p>
+                <a href="{% url 'resources' %}" class="btn-pill" style="display: inline-block; text-align: center; text-decoration: none;">Read More</a>
+            </div>
+        </div>
+
+        <div class="glass-card" style="background: rgba(30, 111, 92, 0.1); border-color: rgba(30, 111, 92, 0.2); margin-top: auto;">
+            <p style="font-weight: 700; margin-bottom: 5px;">Need support?</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">Feel free to book a session or contact your clinician.</p>
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'appointments' %}" class="btn-pill" style="text-decoration: none; display: inline-block; text-align: center;">Book a Session</a>
+                <a href="{% url 'contact' %}" class="btn-text" style="background: white; text-decoration: none; display: inline-block; text-align: center;">Contact</a>
+            </div>
+        </div>
+    </aside>
+
+</body>
+</html>
