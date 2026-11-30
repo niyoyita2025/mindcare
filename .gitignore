@@ -10,8 +10,17 @@ mind/
 db.sqlite3
 db.sqlite3-journal
 *.sqlite3
-media/
 private_media/
+# Uploads: only public website images are committed; client photos stay out.
+media/*
+!media/clinic/
+media/clinic/*
+!media/clinic/public-page/
+!media/clinic/branding/
+!media/clinic/resources/
+!media/clinic/legal/
+!media/clinic/forms/
+!media/clinic/staff/
 staticfiles/
 
 # Secrets

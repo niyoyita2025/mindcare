@@ -3,12 +3,17 @@
 {% block title %}Assessments · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
 <header class="portal-page-heading"><div><h1>Assessment records</h1><p>Create client quizzes separately from clinical screening records.</p></div></header>
-<section class="portal-panel builder-panel"><div class="portal-panel-head"><div><h2>{% if editing_assessment %}Edit assessment{% else %}Assessment builder{% endif %}</h2><span class="portal-muted">Up to 10 questions · Correct answers stay private until submission.</span></div><span class="builder-count" id="question-count">0 / 10</span></div>
+<section class="portal-panel builder-panel"><div class="portal-panel-head"><div><h2>{% if editing_assessment %}Edit assessment{% else %}Assessment builder{% endif %}</h2><span class="portal-muted"> Correct answers stay private until submission.</span></div><span class="builder-count" id="question-count">0 / 10</span></div>
 <div class="portal-panel-body">
 <form id="assessment-builder-form" method="post" novalidate>{% csrf_token %}{% if editing_assessment %}<input type="hidden" name="assessment_id" value="{{ editing_assessment.id }}">{% endif %}
 <div class="builder-details"><div class="builder-field"><label for="id_title">Assessment title</label>{{ form.title }}{{ form.title.errors }}</div><div class="builder-field"><label for="id_description">Instructions</label>{{ form.description }}{{ form.description.errors }}</div><div class="builder-field"><label for="id_assigned_users">Send to clients</label><button class="portal-button select-all-clients" type="button" id="select-all-clients">Select all clients</button>{{ form.assigned_users }}<small>{{ form.assigned_users.help_text }}</small>{{ form.assigned_users.errors }}</div><div class="builder-field"><label for="id_due_date">Optional due date</label>{{ form.due_date }}{{ form.due_date.errors }}</div></div>
 {{ form.questions_json }}{{ form.status.as_hidden }}{{ form.questions_json.errors }}
-<div class="builder-toolbar"><h3>Questions</h3><button type="button" id="add-question" class="portal-button"><i class="fa-solid fa-plus"></i> Add question</button></div>
+<div class="builder-toolbar">
+    <h3>Questions</h3>
+    <button type="button" id="add-question" class="portal-button">
+        <i class="fa-solid fa-plus"></i> Add question
+    </button>
+</div>
 <div id="question-list" class="question-list" aria-live="polite"></div>
 <div class="builder-errors">{{ form.non_field_errors }}</div>
 <div class="builder-actions"><button type="button" id="preview-assessment" class="portal-button"><i class="fa-regular fa-eye"></i> Preview</button><button type="button" class="portal-button" data-save-draft>Save draft</button><button type="button" class="portal-button primary" data-publish><i class="fa-solid fa-paper-plane"></i> Send to clients</button>{% if editing_assessment %}<a class="portal-button" href="{% url 'admin_assessments' %}">Cancel</a>{% endif %}</div>
