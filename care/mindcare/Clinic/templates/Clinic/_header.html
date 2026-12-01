@@ -9,6 +9,7 @@
             {% endif %}
             <span class="site-brand-copy"><strong>{{ website_settings.website_name|default:website_settings.clinic_name }}</strong><small>{{ website_settings.homepage_heading }}</small></span>
         </a>
+        {% include 'Clinic/_site_preferences.html' %}
         <nav class="site-header-nav" aria-label="Main navigation">
             {% if request.user.is_authenticated %}
                 {% if request.user.is_superuser %}

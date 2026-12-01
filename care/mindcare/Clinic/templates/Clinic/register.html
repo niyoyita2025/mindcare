@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'Clinic/_theme_init.html' %}
   <title>Create account · {{ website_settings.clinic_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,8 +27,9 @@
   </style>
   <link rel="stylesheet" href="{% static 'Clinic/theme.css' %}">
 </head>
-<body>
+<body class="standalone-page">
 <main class="signup-card">
+  <div class="standalone-prefs">{% include 'Clinic/_site_preferences.html' %}</div>
   <div class="wave top" aria-hidden="true"></div><div class="wave bottom" aria-hidden="true"></div>
   <div class="signup-brand">{% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="">{% else %}<span class="brand-mark"><i class="fa-solid fa-brain"></i></span>{% endif %}<span>{{ website_settings.clinic_name }}</span></div>
   <header class="signup-heading"><h1>Create Your Account</h1><p>Join {{ website_settings.clinic_name }} today.</p></header>
@@ -45,5 +47,6 @@
   <footer class="signup-footer">Already have an account? <a href="{% url 'login' %}">Login</a></footer>
 </main>
 <script src="{% static 'Clinic/password-toggle.js' %}" defer></script>
+{% include 'Clinic/_site_preferences_scripts.html' %}
 </body>
 </html>

@@ -1,0 +1,9 @@
+<script>
+    // Apply the saved theme before the first paint so pages do not flash light then dark.
+    (() => {
+        try {
+            const theme = localStorage.getItem('mindcare-theme');
+            document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        } catch (_) { document.documentElement.dataset.theme = 'light'; }
+    })();
+</script>

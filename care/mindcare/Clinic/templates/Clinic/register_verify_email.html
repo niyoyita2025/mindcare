@@ -4,14 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include 'Clinic/_theme_init.html' %}
   <title>Verify email · {{ website_settings.clinic_name }}</title>
   <link rel="stylesheet" href="{% static 'Clinic/theme.css' %}">
   <style>
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1rem;background:#d9e5ee;color:#2b4664;font-family:Manrope,Arial,sans-serif}.verify-card{width:min(100%,480px);padding:2.5rem;border:1px solid #fff;border-radius:12px;background:#fff;box-shadow:0 24px 60px #2c4a642e}.verify-card h1{margin:0 0 .6rem;font-size:1.6rem}.verify-card p{color:#71849a;line-height:1.6}.verify-card input[name=code]{width:100%;padding:.9rem;border:1px solid #dbe5ee;border-radius:7px;font:inherit;font-size:1.2rem;letter-spacing:.3rem;text-align:center}.verify-card button{width:100%;margin-top:1rem;padding:.85rem;border:0;border-radius:24px;background:{{ website_settings.primary_color }};color:white;font:inherit;font-weight:700;cursor:pointer}.verify-card .secondary{background:transparent;color:#276da3;text-decoration:underline}.verify-error{padding:.7rem;border-left:3px solid #c4535b;background:#fff2f1;color:#a53c43}.verify-footer{text-align:center;margin-top:1.5rem}
   </style>
 </head>
-<body>
+<body class="standalone-page">
 <main class="verify-card">
+  <div class="standalone-prefs">{% include 'Clinic/_site_preferences.html' %}</div>
   <h1>Check your email</h1>
   <p>We sent a six-digit verification code to <strong>{{ email }}</strong>. Enter it below to verify the address and finish creating your account. The code expires in 10 minutes.</p>
   {% if error %}<p class="verify-error" role="alert">{{ error }}</p>{% endif %}
@@ -29,5 +31,6 @@
   </form>
   <p class="verify-footer"><a href="{% url 'register' %}">Start over</a></p>
 </main>
+{% include 'Clinic/_site_preferences_scripts.html' %}
 </body>
 </html>

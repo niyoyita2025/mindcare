@@ -4,14 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <script>
-        (() => {
-            try {
-                const theme = localStorage.getItem('mindcare-theme');
-                document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-            } catch (_) { document.documentElement.dataset.theme = 'light'; }
-        })();
-    </script>
+    {% include 'Clinic/_theme_init.html' %}
     <title>{% block title %}{{ website_settings.clinic_name }}{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -24,15 +17,6 @@
             overflow-x: hidden;
         }
         *, *::before, *::after { box-sizing:border-box; }
-        html[data-theme="dark"] .page-shell { filter:invert(.9) hue-rotate(180deg); }
-        html[data-theme="dark"] .page-shell img, html[data-theme="dark"] .page-shell video, html[data-theme="dark"] .page-shell iframe { filter:invert(1) hue-rotate(180deg); }
-        .site-preferences { position:fixed; z-index:1000; right:1rem; bottom:1rem; display:flex; align-items:center; gap:.45rem; padding:.5rem; border:1px solid #dce8e4; border-radius:10px; background:#fff; box-shadow:0 4px 18px rgba(15,23,42,.18); }
-        .site-preferences button,.site-preferences select { min-height:36px; padding:.4rem .55rem; border:1px solid #cbd8d3; border-radius:6px; background:#fff; color:#1f3d3a; font:inherit; font-size:.8rem; }
-        .site-preferences button { cursor:pointer; }
-        .site-preferences .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-        #google_translate_element { display:none; }
-        html[data-theme="dark"] .site-preferences { background:#202a29; border-color:#485653; }
-        html[data-theme="dark"] .site-preferences button, html[data-theme="dark"] .site-preferences select { background:#293634; color:#f1f5f4; border-color:#64736f; }
         img, picture, video, canvas, svg, iframe { max-width:100%; }
         img, video { height:auto; }
         input, select, textarea, button { max-width:100%; font:inherit; }
@@ -209,66 +193,9 @@
     </footer>
     {% endblock %}
 </div>
-<aside class="site-preferences" aria-label="Display and language preferences">
-    {% block theme_control %}<button type="button" id="themeToggle" aria-pressed="false">Dark mode</button>{% endblock %}
-    <label class="visually-hidden" for="languageSelect">Language</label>
-    <select id="languageSelect" aria-label="Language">
-        <option value="en">English</option>
-        <option value="rw">Kinyarwanda</option>
-        <option value="sw">Kiswahili</option>
-        <option value="fr">Fran&amp;ccedil;ais</option>
-    </select>
-</aside>
-<div id="google_translate_element" aria-hidden="true"></div>
+{% include 'Clinic/_site_preferences_scripts.html' %}
 <script src="{% static 'Clinic/password-toggle.js' %}" defer></script>
 <script src="{% static 'Clinic/assignment-countdown.js' %}" defer></script>
-<script>
-    (() => {
-        const themeButton = document.getElementById('themeToggle');
-        const languageSelect = document.getElementById('languageSelect');
-        let preferredLanguage = 'en';
-        try { preferredLanguage = localStorage.getItem('mindcare-language') || 'en'; } catch (_) {}
-        if (!['en', 'rw', 'sw', 'fr'].includes(preferredLanguage)) preferredLanguage = 'en';
-        languageSelect.value = preferredLanguage;
-        document.documentElement.lang = preferredLanguage;
-        const updateThemeButton = () => {
-            const dark = document.documentElement.dataset.theme === 'dark';
-            themeButton.innerHTML = dark ? '<i class="fa-solid fa-moon" aria-hidden="true"></i>' : '<i class="fa-solid fa-sun" aria-hidden="true"></i>';
-            themeButton.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-            themeButton.title = dark ? 'Light mode' : 'Dark mode';
-            themeButton.setAttribute('aria-pressed', String(dark));
-        };
-        updateThemeButton();
-        themeButton.addEventListener('click', () => {
-            const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-            document.documentElement.dataset.theme = theme;
-            try { localStorage.setItem('mindcare-theme', theme); } catch (_) {}
-            updateThemeButton();
-        });
-        languageSelect.addEventListener('change', () => {
-            const language = languageSelect.value;
-            try { localStorage.setItem('mindcare-language', language); } catch (_) {}
-            document.documentElement.lang = language;
-            if (language === 'en') {
-                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-                window.location.reload();
-                return;
-            }
-            const translateSelect = document.querySelector('.goog-te-combo');
-            if (translateSelect) {
-                translateSelect.value = language;
-                translateSelect.dispatchEvent(new Event('change'));
-            } else {
-                document.cookie = `googtrans=/en/${language}; path=/`;
-                window.location.reload();
-            }
-        });
-    })();
-    function googleTranslateElementInit() {
-        new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'rw,en,sw,fr', autoDisplay: false }, 'google_translate_element');
-    }
-</script>
-<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

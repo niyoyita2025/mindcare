@@ -56,7 +56,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .portal-nav a:hover, .button-link:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ui-secondary) 35%, white); box-shadow: 0 5px 14px rgba(39,70,45,.08); }
 
 button, input[type="submit"], input[type="button"], input[type="reset"] { border-radius: 8px; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
-button:not(.password-toggle):not(.password-eye):not(.icon-button):not(.text-action):not(.site-preferences button),
+button:not(.password-toggle):not(.password-eye):not(.icon-button):not(.text-action):not(.site-prefs-theme),
 input[type="submit"], input[type="button"], input[type="reset"] { box-shadow: 0 3px 10px rgba(31,61,75,.08); }
 button:not(:disabled):hover, input[type="submit"]:not(:disabled):hover, input[type="button"]:not(:disabled):hover { filter: brightness(.97); transform: translateY(-1px); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea {
@@ -157,6 +157,55 @@ form button[type="submit"], form input[type="submit"] { min-height: 42px; paddin
   .portal form button, .portal form input[type="submit"] { min-height: 44px; }
   .site-footer-main { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-block: 1.75rem; }
   .site-footer-about { grid-column: auto; }
-  .site-preferences { position: static; width: fit-content; max-width: calc(100% - 1rem); margin: .75rem auto; }
-  .site-preferences select { min-width: 0; }
+  .site-prefs-lang { min-width: 0; max-width: 8.5rem; }
+}
+
+/* ---- Display and language controls ----
+   One component used in the public header, the portal top bar and the sign-in cards. */
+.site-prefs { display: inline-flex; align-items: center; gap: .4rem; flex: 0 0 auto; }
+.site-prefs-theme {
+  width: 38px; height: 38px; display: inline-grid; place-items: center; padding: 0;
+  border: 1px solid var(--ui-line); border-radius: 50%; background: #fff; color: var(--ui-primary);
+  font-size: .95rem; line-height: 1; cursor: pointer; box-shadow: none;
+}
+.site-prefs-theme:hover { background: color-mix(in srgb, var(--ui-secondary) 72%, white); }
+.site-prefs-lang {
+  width: auto; min-height: 38px; max-width: 10rem; padding: .4rem .6rem;
+  border: 1px solid var(--ui-line); border-radius: 999px; background-color: #fff; color: var(--ui-ink);
+  font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+}
+.site-header-inner .site-prefs { order: 2; margin-left: auto; }
+.site-header-nav { order: 1; margin-left: .5rem; }
+.site-brand-strip .site-prefs { margin-left: auto; }
+.standalone-prefs { display: flex; justify-content: flex-end; margin: 0 0 .6rem; }
+@media (max-width: 900px) {
+  .site-header-inner .site-prefs { order: 0; }
+  .site-header-nav { margin-left: 0; }
+}
+
+/* ---- Dark mode ----
+   The page is inverted and hue-corrected; images are inverted back so they keep their colours. */
+html[data-theme="dark"] { background: #15201f; }
+html[data-theme="dark"] .page-shell,
+html[data-theme="dark"] body.standalone-page { filter: invert(.9) hue-rotate(180deg); }
+html[data-theme="dark"] .page-shell img,
+html[data-theme="dark"] .page-shell video,
+html[data-theme="dark"] .page-shell iframe,
+html[data-theme="dark"] body.standalone-page img { filter: invert(1) hue-rotate(180deg); }
+
+/* Google's translate widget is driven by our language picker, so hide its own UI and keep the page in place. */
+#google_translate_element, .goog-te-banner-frame, .skiptranslate > iframe { display: none !important; }
+body { top: 0 !important; }
+
+@media (max-width: 600px) {
+  /* The brand name shrinks so the controls always fit on the same row as the logo. */
+  .site-header-inner { gap: .5rem; }
+  .site-brand { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  .site-brand-copy { min-width: 0; }
+  .site-brand-copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .site-prefs { gap: .3rem; flex: 0 0 auto; }
+  .site-prefs-theme { width: 36px; height: 36px; }
+  .site-prefs-lang { width: 7.25rem; max-width: 7.25rem; min-width: 7.25rem; min-height: 36px; padding: .35rem .45rem; font-size: .75rem; }
+  /* Sign-in cards: stop the single grid column from growing past the phone screen. */
+  body.standalone-page { grid-template-columns: minmax(0, 1fr); }
 }
