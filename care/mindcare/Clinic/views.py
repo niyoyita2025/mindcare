@@ -57,6 +57,10 @@ from .models import (
 User = get_user_model()
 logger = logging.getLogger(__name__)
 
+# One-time codes (sign-up and password reset) expire after exactly three minutes.
+OTP_LIFETIME = timedelta(minutes=3)
+OTP_LIFETIME_SECONDS = 180
+
 
 def non_client_redirect(user):
     if user.is_superuser:
@@ -244,7 +248,7 @@ def register_view(request):
                 subject=f'Verify your email for {WebsiteSettings.current().clinic_name}',
                 message=(
                     f'Your email verification code is {verification_code}. '
-                    'Enter it on the sign-up verification page within 10 minutes. '
+                    'Enter it on the sign-up verification page within 3 minutes. '
                     'If you did not request this, you can ignore this email.'
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
@@ -261,7 +265,7 @@ def register_view(request):
                     'full_name': form.cleaned_data['full_name'].strip(),
                     'password_hash': pending_user.password,
                     'code_hash': make_password(verification_code),
-                    'expires_at': timezone.now().timestamp() + 600,
+                    'expires_at': timezone.now().timestamp() + OTP_LIFETIME_SECONDS,
                     'sent_at': timezone.now().timestamp(),
                     'attempts': 0,
                     'resends': 0,
@@ -298,7 +302,7 @@ def verify_signup_email(request):
                 try:
                     sent = send_mail(
                         subject=f'Verify your email for {WebsiteSettings.current().clinic_name}',
-                        message=f'Your email verification code is {verification_code}. It expires in 10 minutes.',
+                        message=f'Your email verification code is {verification_code}. It expires in 3 minutes.',
                         from_email=settings.DEFAULT_FROM_EMAIL,
                         recipient_list=[pending['email']],
                         fail_silently=False,
@@ -310,7 +314,7 @@ def verify_signup_email(request):
                     pending.update({
                         'code_hash': make_password(verification_code),
                         'sent_at': now,
-                        'expires_at': now + 600,
+                        'expires_at': now + OTP_LIFETIME_SECONDS,
                         'attempts': 0,
                         'resends': pending.get('resends', 0) + 1,
                     })
@@ -392,7 +396,7 @@ def password_reset_request(request):
                 otp = PasswordResetOTP.objects.create(
                     user=user,
                     code_hash=make_password(code),
-                    expires_at=now + timedelta(minutes=10),
+                    expires_at=now + OTP_LIFETIME,
                 )
                 clinic_name = WebsiteSettings.current().clinic_name
                 try:
@@ -401,7 +405,7 @@ def password_reset_request(request):
                         message=(
                             f'Your {clinic_name} password reset code is: {code}\n\n'
                             'Enter this code on the password recovery page to choose a new password. '
-                            'It expires in 10 minutes and can only be used once. '
+                            'It expires in 3 minutes and can only be used once. '
                             'If you did not request this, you can ignore this email.'
                         ),
                         from_email=None,

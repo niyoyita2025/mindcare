@@ -15,7 +15,7 @@
 <main class="verify-card">
   <div class="standalone-prefs">{% include 'Clinic/_site_preferences.html' %}</div>
   <h1>Check your email</h1>
-  <p>We sent a six-digit verification code to <strong>{{ email }}</strong>. Enter it below to verify the address and finish creating your account. The code expires in 10 minutes.</p>
+  <p>We sent a six-digit verification code to <strong>{{ email }}</strong>. Enter it below to verify the address and finish creating your account. The code expires in 3 minutes.</p>
   {% if error %}<p class="verify-error" role="alert">{{ error }}</p>{% endif %}
   {% if messages %}{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}{% endif %}
   <form method="post">
