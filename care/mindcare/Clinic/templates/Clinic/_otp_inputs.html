@@ -1,0 +1,17 @@
+{% load i18n %}
+<fieldset class="otp-fieldset" data-otp-fieldset{% if otp_status != 'active' %} disabled{% endif %}>
+  <legend class="otp-legend">{% trans "Six-digit verification code" %}</legend>
+  <div class="otp-boxes" data-otp-boxes>
+    {% for position in "123456" %}
+    <input class="otp-box" type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" name="digit" autocomplete="{% if forloop.first %}one-time-code{% else %}off{% endif %}" aria-label="{% blocktrans with number=position %}Digit {{ number }} of 6{% endblocktrans %}" data-otp-box required>
+    {% endfor %}
+  </div>
+  <p class="otp-timer" data-otp-timer data-seconds="{% if otp_status == 'active' %}{{ seconds_left }}{% else %}0{% endif %}">
+    {% if otp_status == 'active' %}
+      <span>{% blocktrans with minutes=lifetime_minutes %}The code expires in {{ minutes }} minutes.{% endblocktrans %}</span>
+      <span class="otp-clock" data-otp-clock aria-live="off">{{ clock_text }}</span>
+    {% else %}
+      <span class="otp-clock" data-otp-clock>00:00</span>
+    {% endif %}
+  </p>
+</fieldset>

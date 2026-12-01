@@ -16,22 +16,41 @@ Open `http://127.0.0.1:8000/`. Clients can register from the homepage. Sign-in a
 
 Clients and staff can enable authenticator-app two-factor authentication in **Settings**. Setup is completed only after a current six-digit code verifies. Once enabled, the second-factor gate also applies to Django admin and API pages. Keep the displayed setup key private. Staff accounts are created from **Clients and staff** by enabling **Staff status**; staff can access only conversations in which they participate.
 
-New client accounts are created only after the registrant enters a six-digit code sent to their email. The code expires after ten minutes and is limited to five attempts. In local development, the default console email backend prints the code in the runserver terminal. Configure the SMTP environment variables below to deliver verification codes to real inboxes. Entering the code verifies access to that mailbox; an email-format check by itself cannot establish that an inbox exists.
+New client accounts are created only after the registrant enters a six-digit code sent to their email. The code expires exactly three minutes after it is sent, allows five attempts, and can be resent after a 60-second cooldown (at most three resends). Each new code replaces the previous one. Codes are stored only as salted hashes. In local development, the console email backend prints the code in the runserver terminal. Configure Brevo as described below to deliver codes to real inboxes. Entering the code verifies access to that mailbox; an email-format check by itself cannot establish that an inbox exists.
 
-In local development, password-reset OTP messages are printed by Django's console email backend when SMTP credentials are not set. To send through Gmail in PowerShell, use a Gmail account with 2-Step Verification and an app password, then configure the process environment before starting Django. Supplying the host username and app password automatically selects SMTP:
+Transactional email (sign-up codes and password-reset codes) is sent through **Brevo**. Use one of these two options. Keep both secrets in environment variables or your host's secret store, never in source control:
+
+- **Brevo HTTPS API (recommended):** create an API key in Brevo under **SMTP & API → API keys**.
+- **Brevo SMTP relay:** use the SMTP login and SMTP key shown in Brevo under **SMTP & API → SMTP**.
+
+DEFAULT_FROM_EMAIL must be a sender address you have verified in Brevo. A Gmail address can receive codes, but it is not used as the sending server.
 
 ```powershell
-$env:EMAIL_HOST = 'smtp.gmail.com'
-$env:EMAIL_PORT = '587'
-$env:EMAIL_USE_TLS = 'true'
-$env:EMAIL_HOST_USER = 'your-clinic@gmail.com'
-$env:EMAIL_HOST_PASSWORD = 'your-gmail-app-password'
-$env:DEFAULT_FROM_EMAIL = 'MindCare <your-clinic@gmail.com>'
+$env:BREVO_API_KEY = 'your-brevo-api-key'
+$env:DEFAULT_FROM_EMAIL = 'MindCare Haven <verified-sender@your-domain.example>'
+# Or, instead of BREVO_API_KEY, the Brevo SMTP relay:
+# $env:EMAIL_HOST_USER = 'your-brevo-login@example.com'
+# $env:EMAIL_HOST_PASSWORD = 'your-brevo-smtp-key'
+# $env:EMAIL_HOST = 'smtp-relay.brevo.com'   # default
+# $env:EMAIL_PORT = '587'                    # default
 ```
 
-Keep the app password out of source control and never paste it into chat. For production, use a managed secret store and a dedicated transactional email service where possible.
+EMAIL_TIMEOUT (default 15 seconds) bounds how long a send may wait. A code is reported as sent only when Brevo or the SMTP server accepts the message. Acceptance does not guarantee inbox delivery, so the verification pages tell users to check their spam folder. Delivery failures are logged without the code or the recipient address.
 
 Uploaded logos are stored under `media/clinic/branding/` during development. Configure durable private media storage and backups before deploying.
+
+## Languages
+
+The interface is available in **English** and **Kinyarwanda**. Use the language selector in the header, or on the sign-in and sign-up pages. The choice is stored in a cookie named `mindcare_language`, so it stays selected as the user moves between pages. Only translated languages are offered.
+
+Translations live in `locale/rw/LC_MESSAGES/django.po`. After editing them, compile the catalogue (this needs GNU gettext `msgfmt` on the PATH):
+
+```powershell
+python manage.py makemessages -l rw --no-obsolete -e html,py,txt
+python manage.py compilemessages -l rw
+```
+
+The Kinyarwanda text is a first pass and should be reviewed by a fluent speaker before clinical use. It covers the header and menu, sign-in, sign-up, password recovery, and both verification pages. Admin screens, client dashboards, homepage content, and form error messages still show English.
 
 ## Administration
 
@@ -53,7 +72,7 @@ Mood|select|required|Calm,Anxious,Low
 
 Supported types are `text`, `textarea`, `email`, `number`, `date`, `select`, `radio`, `multiselect`, `checkbox`, `yesno`, and `rating`. Choice values for dropdown and choice questions are separated by commas.
 
-Password recovery emails a six-digit OTP to the account's registered email address. It expires after ten minutes and permits at most five verification attempts. The reset flow uses a session-bound verification step, Django's configured password validators, and a generic response that does not confirm whether an email is registered. In development, the configured console backend prints the OTP to the runserver terminal; set the SMTP environment variables above before running the server to deliver email. Do not store SMTP app passwords in source control.
+Password recovery emails a six-digit OTP to the account's registered email address. It expires exactly three minutes after it is issued, allows five attempts, and is replaced whenever a new code is issued. An account may be issued at most five codes per hour, and resends wait 60 seconds. The verification page looks the same whether or not an account exists. The reset flow also uses a session-bound verification step and Django's configured password validators. In development, the console backend prints the OTP to the runserver terminal; set the Brevo variables above to deliver email. Do not store Brevo keys or SMTP passwords in source control.
 
 ## Workflow smoke tests
 
@@ -76,7 +95,7 @@ python manage.py test Clinic
 
 ## Deployment and sensitive data
 
-The development defaults are not a production security certification. Set `DJANGO_SECRET_KEY` to a unique secret, set `DJANGO_DEBUG=false`, and set `DJANGO_ALLOWED_HOSTS` to the deployed hostnames. Production mode requires HTTPS. Use a production database, private and durable media storage, encrypted backups, monitored email delivery, access logging, data-retention procedures, and a security/privacy review before storing real clinical information. Protect the database because it includes TOTP seeds and sensitive client records. Do not expose uploaded media or database backups publicly. The development SQLite database is not encrypted at rest. Google/Facebook sign-in is not configured; the login page intentionally does not show inactive social-login buttons.
+The development defaults are not a production security certification. Set `DJANGO_SECRET_KEY` to a unique secret, set `DJANGO_DEBUG=false`, and set `DJANGO_ALLOWED_HOSTS` to the deployed hostnames. Production mode requires HTTPS and sends HSTS for `DJANGO_HSTS_SECONDS` seconds (default 3600). Raise it to 31536000 only after HTTPS is confirmed on every hostname. Use a production database, private and durable media storage, encrypted backups, monitored email delivery, access logging, data-retention procedures, and a security/privacy review before storing real clinical information. Protect the database because it includes TOTP seeds and sensitive client records. Do not expose uploaded media or database backups publicly. The development SQLite database is not encrypted at rest. Google/Facebook sign-in is not configured; the login page intentionally does not show inactive social-login buttons.
 
 ## Hosting
 

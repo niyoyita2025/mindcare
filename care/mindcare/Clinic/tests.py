@@ -7,6 +7,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from datetime import time, timedelta
 import json
 import pyotp
+import re
 import tempfile
 
 from .models import (
@@ -22,6 +23,26 @@ from .forms import ClientAssessmentBuilderForm, PublicPageItemForm, build_submis
 User = get_user_model()
 
 
+# Tests use a fast hasher; production keeps the Django default (PBKDF2).
+FAST_PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+
+
+def clinic_form_questions(*questions):
+	"""Build the hidden questions_json payload the form builder posts."""
+	return json.dumps([
+		{
+			'label': label,
+			'type': field_type,
+			'required': required,
+			'choices': choices,
+			'section': section,
+			'url': '',
+		}
+		for label, field_type, required, choices, section in questions
+	])
+
+
+@override_settings(PASSWORD_HASHERS=FAST_PASSWORD_HASHERS)
 class ClinicAccessTests(TestCase):
 	def setUp(self):
 		self.admin = User.objects.create_superuser(
@@ -56,7 +77,7 @@ class ClinicAccessTests(TestCase):
 			'username': self.staff.username,
 			'password': 'StrongPass123!',
 		})
-		self.assertRedirects(response, reverse('admin_messages'), fetch_redirect_response=False)
+		self.assertRedirects(response, reverse('staff_appointments'), fetch_redirect_response=False)
 
 	def test_successful_login_initializes_personalized_welcome_audio(self):
 		response = self.client.post(reverse('login'), {
@@ -77,7 +98,12 @@ class ClinicAccessTests(TestCase):
 			'password2': 'StrongPass123!Secure',
 			'policies_acknowledged': 'on',
 		})
-		self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+		# The account is created only after the emailed code is verified.
+		self.assertRedirects(response, reverse('verify_signup_email'), fetch_redirect_response=False)
+		self.assertFalse(User.objects.filter(email='new.client@example.test').exists())
+		code = re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
+		verified = self.client.post(reverse('verify_signup_email'), {'code': code})
+		self.assertRedirects(verified, reverse('dashboard'), fetch_redirect_response=False)
 		created_user = User.objects.get(email='new.client@example.test')
 		self.assertEqual(created_user.get_full_name(), 'New Client')
 		self.assertTrue(created_user.username)
@@ -180,6 +206,7 @@ class ClinicAccessTests(TestCase):
 			'due_date': (timezone.localdate() + timedelta(days=5)).isoformat(),
 			'priority': 'normal',
 			'status': 'pending',
+			'total_marks': 100,
 			'is_published': 'on',
 		})
 		self.assertRedirects(response, reverse('admin_assignments'), fetch_redirect_response=False)
@@ -273,10 +300,10 @@ class ClinicAccessTests(TestCase):
 		self.assertIn(reverse('login'), response.url)
 
 	def test_published_forms_are_available_to_all_clients_but_responses_are_private(self):
+		# No assigned clients: the published form is open to every active client.
 		clinic_form = ClinicForm.objects.create(
 			title='Intake', description='Private intake', created_by=self.admin, is_published=True
 		)
-		clinic_form.assigned_users.add(self.client_one)
 		question = ClinicFormField.objects.create(
 			form=clinic_form, label='What brings you in?', field_type='textarea', required=True
 		)
@@ -358,7 +385,10 @@ class ClinicAccessTests(TestCase):
 				'title': 'New client intake',
 				'description': 'Initial screening questions',
 				'attachment': SimpleUploadedFile('intake.pdf', b'intake attachment', content_type='application/pdf'),
-				'field_spec': 'Reason|radio|required|Stress,Sleep|Visit\nNotes|textarea|optional||Visit',
+				'questions_json': clinic_form_questions(
+					('Reason', 'radio', True, ['Stress', 'Sleep'], 'Visit'),
+					('Notes', 'textarea', False, [], 'Visit'),
+				),
 			})
 			self.assertRedirects(created, reverse('admin_forms'), fetch_redirect_response=False)
 			clinic_form = ClinicForm.objects.get(title='New client intake')
@@ -372,7 +402,7 @@ class ClinicAccessTests(TestCase):
 				'form_id': clinic_form.pk,
 				'title': 'Updated intake',
 				'description': 'Updated description',
-				'field_spec': 'Consent|yesno|required||Consent',
+				'questions_json': clinic_form_questions(('Consent', 'yesno', True, [], 'Consent')),
 			})
 			self.assertRedirects(updated, reverse('admin_forms'), fetch_redirect_response=False)
 			clinic_form.refresh_from_db()
@@ -393,7 +423,7 @@ class ClinicAccessTests(TestCase):
 			'action': 'save_draft',
 			'title': 'Draft intake',
 			'description': 'Not ready for clients',
-			'field_spec': 'Reason|textarea|required||',
+			'questions_json': clinic_form_questions(('Reason', 'textarea', True, [], '')),
 		})
 		self.assertRedirects(response, reverse('admin_forms'), fetch_redirect_response=False)
 		clinic_form = ClinicForm.objects.get(title='Draft intake')
@@ -409,7 +439,7 @@ class ClinicAccessTests(TestCase):
 			'form_id': clinic_form.pk,
 			'title': clinic_form.title,
 			'description': clinic_form.description,
-			'field_spec': 'Reason|textarea|required||',
+			'questions_json': clinic_form_questions(('Reason', 'textarea', True, [], '')),
 		})
 		self.assertRedirects(response, reverse('admin_forms'), fetch_redirect_response=False)
 		clinic_form.refresh_from_db()
@@ -723,6 +753,7 @@ class ClinicAccessTests(TestCase):
 		self.assertTrue(preference.is_archived)
 		self.client.post(reverse('contact'), {'action': 'delete_conversation'})
 		self.assertFalse(Message.objects.filter(sender=self.client_one, recipient__is_staff=True).exists())
+		preference.refresh_from_db()
 		self.assertFalse(preference.is_archived)
 
 	def test_staff_cannot_delete_its_account_using_client_settings_action(self):

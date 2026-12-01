@@ -1,9 +1,15 @@
+{% load i18n %}{% get_available_languages as available_languages %}{% get_current_language as current_language %}
 <div class="site-prefs">
-    <button type="button" class="site-prefs-theme" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
-    <select class="site-prefs-lang" data-language-select aria-label="Language" title="Language">
-        <option value="en">English</option>
-        <option value="rw">Kinyarwanda</option>
-        <option value="sw">Kiswahili</option>
-        <option value="fr">Français</option>
-    </select>
+    <button type="button" class="site-prefs-theme" data-theme-toggle aria-pressed="false" aria-label="{% trans 'Switch to dark mode' %}" title="{% trans 'Dark mode' %}"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
+    <form class="site-prefs-language" method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="visually-hidden" for="site-language-select">{% trans 'Language' %}</label>
+        <select id="site-language-select" class="site-prefs-lang" name="language" data-language-select>
+            {% for code, name in available_languages %}
+            <option value="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="site-prefs-apply">{% trans 'Apply' %}</button>
+    </form>
 </div>

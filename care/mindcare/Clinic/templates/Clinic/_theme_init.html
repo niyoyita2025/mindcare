@@ -1,6 +1,8 @@
 <script>
-    // Apply the saved theme before the first paint so pages do not flash light then dark.
+    // Runs before the first paint: applies the saved theme and marks the page as scripted,
+    // so the mobile menu collapses only when JavaScript can open it again.
     (() => {
+        document.documentElement.classList.add('js');
         try {
             const theme = localStorage.getItem('mindcare-theme');
             document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';

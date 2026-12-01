@@ -1,11 +1,11 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as current_language %}<html lang="{{ current_language }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include 'Clinic/_theme_init.html' %}
-  <title>Create account · {{ website_settings.clinic_name }}</title>
+  <title>{% trans "Create account" %} · {{ website_settings.clinic_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,19 +32,19 @@
   <div class="standalone-prefs">{% include 'Clinic/_site_preferences.html' %}</div>
   <div class="wave top" aria-hidden="true"></div><div class="wave bottom" aria-hidden="true"></div>
   <div class="signup-brand">{% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="">{% else %}<span class="brand-mark"><i class="fa-solid fa-brain"></i></span>{% endif %}<span>{{ website_settings.clinic_name }}</span></div>
-  <header class="signup-heading"><h1>Create Your Account</h1><p>Join {{ website_settings.clinic_name }} today.</p></header>
-  {% if form.errors %}<div class="errors" role="alert">Please check the fields below.{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+  <header class="signup-heading"><h1>{% trans "Create Your Account" %}</h1><p>{% blocktrans with clinic=website_settings.clinic_name %}Join {{ clinic }} today.{% endblocktrans %}</p></header>
+  {% if form.errors %}<div class="errors" role="alert">{% trans "Please check the fields below." %}{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
   {% if messages %}{% for message in messages %}<div class="errors" role="status">{{ message }}</div>{% endfor %}{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
-    <div class="field"><label for="id_full_name">Full name</label><div class="input-shell"><i class="fa-solid fa-user" aria-hidden="true"></i>{{ form.full_name }}</div>{% for error in form.full_name.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
-    <div class="field"><label for="id_email">Email address</label><div class="input-shell"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ form.email }}</div>{% for error in form.email.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
-    <div class="field"><label for="id_password1">Create a password</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password1 }}<button class="password-toggle" type="button" data-password-toggle="id_password1" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div>{% for error in form.password1.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
-    <div class="field"><label for="id_password2">Confirm your password</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password2 }}<button class="password-toggle" type="button" data-password-toggle="id_password2" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div>{% for error in form.password2.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
-    <label class="consent">{{ form.policies_acknowledged }}<span>I have read and agree to the <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Privacy Policy</a> and <a href="{% url 'terms' %}" target="_blank" rel="noopener">Terms and Conditions</a>.{% for error in form.policies_acknowledged.errors %}<span class="field-errors">{{ error }}</span>{% endfor %}</span></label>
-    <button class="submit-button" type="submit">Sign Up</button>
+    <div class="field"><label for="id_full_name">{% trans "Full name" %}</label><div class="input-shell"><i class="fa-solid fa-user" aria-hidden="true"></i>{{ form.full_name }}</div>{% for error in form.full_name.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="id_email">{% trans "Email address" %}</label><div class="input-shell"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ form.email }}</div>{% for error in form.email.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="id_password1">{% trans "Create a password" %}</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password1 }}<button class="password-toggle" type="button" data-password-toggle="id_password1" aria-label="{% trans 'Show password' %}"><i class="fa-regular fa-eye"></i></button></div>{% for error in form.password1.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="id_password2">{% trans "Confirm your password" %}</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password2 }}<button class="password-toggle" type="button" data-password-toggle="id_password2" aria-label="{% trans 'Show password' %}"><i class="fa-regular fa-eye"></i></button></div>{% for error in form.password2.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}</div>
+    <label class="consent">{{ form.policies_acknowledged }}<span>{% trans "I have read and agree to the" %} <a href="{% url 'privacy' %}" target="_blank" rel="noopener">{% trans "Privacy Policy" %}</a> {% trans "and" %} <a href="{% url 'terms' %}" target="_blank" rel="noopener">{% trans "Terms and Conditions" %}</a>.{% for error in form.policies_acknowledged.errors %}<span class="field-errors">{{ error }}</span>{% endfor %}</span></label>
+    <button class="submit-button" type="submit">{% trans "Sign Up" %}</button>
   </form>
-  <footer class="signup-footer">Already have an account? <a href="{% url 'login' %}">Login</a></footer>
+  <footer class="signup-footer">{% trans "Already have an account?" %} <a href="{% url 'login' %}">{% trans "Login" %}</a></footer>
 </main>
 <script src="{% static 'Clinic/password-toggle.js' %}" defer></script>
 {% include 'Clinic/_site_preferences_scripts.html' %}

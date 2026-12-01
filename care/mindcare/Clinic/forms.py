@@ -1111,14 +1111,6 @@ class PasswordResetEmailForm(forms.Form):
     email = forms.EmailField(widget=forms.EmailInput(attrs={'autocomplete': 'email'}))
 
 
-class PasswordResetOTPForm(forms.Form):
-    code = forms.RegexField(
-        regex=r'^\d{6}$',
-        widget=forms.TextInput(attrs={'inputmode': 'numeric', 'autocomplete': 'one-time-code', 'maxlength': '6'}),
-        error_messages={'invalid': 'Enter the six-digit code sent to your email.'},
-    )
-
-
 class NewPasswordForm(forms.Form):
     password1 = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}), label='New password')
     password2 = forms.CharField(widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}), label='Confirm new password')

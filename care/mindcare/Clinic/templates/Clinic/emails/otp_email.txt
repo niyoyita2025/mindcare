@@ -1,0 +1,10 @@
+{% autoescape off %}{{ clinic_name }}
+
+Your {{ purpose }} code is: {{ code }}
+
+Enter these six digits on the verification page. The code expires {{ lifetime_minutes }} minutes after it was sent and can be used only once.
+
+Never share this code with anyone, including clinic staff. We will never ask you for it by phone or chat.
+
+If you did not request this code, you can ignore this email. Your account has not changed.
+{% endautoescape %}

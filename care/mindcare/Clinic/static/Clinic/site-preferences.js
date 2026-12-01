@@ -1,7 +1,8 @@
-// Dark mode and language controls shared by every page.
-// Controls are found by data attribute, so one or more can sit in any header or card.
+// Shared controls on every page: dark mode, the language selector and the mobile menu.
+// Controls are found by data attribute, so they can sit in any header or card.
+// Everything works without this script: the language form has an Apply button, and the
+// mobile menu is shown in full when the page is not marked as scripted (see _theme_init.html).
 (() => {
-    const LANGUAGES = ['en', 'rw', 'sw', 'fr'];
     const root = document.documentElement;
 
     const readSetting = (key) => {
@@ -33,52 +34,31 @@
         paintThemeButtons();
     };
 
-    const changeLanguage = (language) => {
-        root.lang = language;
-        saveSetting('mindcare-language', language);
-
-        if (language === 'en') {
-            // English is the original text: drop the translation cookie and reload.
-            document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-            window.location.reload();
-            return;
-        }
-
-        const translator = document.querySelector('.goog-te-combo');
-        if (translator) {
-            translator.value = language;
-            translator.dispatchEvent(new Event('change'));
-            return;
-        }
-
-        // The translator has not loaded yet: the cookie makes it translate on the next load.
-        document.cookie = `googtrans=/en/${language}; path=/`;
-        window.location.reload();
+    const toggleMenu = (button) => {
+        const menu = document.getElementById(button.getAttribute('aria-controls'));
+        if (!menu) return;
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+        menu.classList.toggle('is-open', open);
     };
 
     const init = () => {
-        let language = readSetting('mindcare-language') || 'en';
-        if (!LANGUAGES.includes(language)) language = 'en';
-        root.lang = language;
-
+        // Changing the language submits the form; the cookie then keeps it on every page.
         document.querySelectorAll('[data-language-select]').forEach((select) => {
-            select.value = language;
-            select.addEventListener('change', () => changeLanguage(select.value));
+            select.addEventListener('change', () => {
+                if (select.form) select.form.submit();
+            });
         });
 
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
             button.addEventListener('click', toggleTheme);
         });
 
-        paintThemeButtons();
-    };
+        document.querySelectorAll('[data-nav-toggle]').forEach((button) => {
+            button.addEventListener('click', () => toggleMenu(button));
+        });
 
-    // Google's translate loader calls this once it is ready (see _site_preferences_scripts.html).
-    window.googleTranslateElementInit = () => {
-        new google.translate.TranslateElement(
-            { pageLanguage: 'en', includedLanguages: 'rw,en,sw,fr', autoDisplay: false },
-            'google_translate_element'
-        );
+        paintThemeButtons();
     };
 
     if (document.readyState === 'loading') {

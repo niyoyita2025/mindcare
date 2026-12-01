@@ -25,6 +25,8 @@ urlpatterns = [
     path('', include('Clinic.urls')),
     path('clinic-console/', admin.site.urls),
     path('api/', include('Clinic.api')),
+    # Language switcher endpoint (POST): stores the choice in a cookie and returns to `next`.
+    path('i18n/', include('django.conf.urls.i18n')),
 ]
 
 if settings.DEBUG:

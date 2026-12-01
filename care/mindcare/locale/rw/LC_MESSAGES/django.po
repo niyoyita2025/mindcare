@@ -1,0 +1,312 @@
+# Kinyarwanda translations for MindCare Haven. Review by a fluent speaker before clinical use.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MindCare Haven\n"
+"Language: rw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\Clinic\templates\Clinic\_header.html:14
+msgid "Menu"
+msgstr "Menu"
+
+#: .\Clinic\templates\Clinic\_header.html:16
+msgid "Main navigation"
+msgstr "Ihuza y'ibanze"
+
+#: .\Clinic\templates\Clinic\_header.html:21
+msgid "My account"
+msgstr "Konti yanjye"
+
+#: .\Clinic\templates\Clinic\_header.html:25
+#: .\Clinic\templates\Clinic\_header.html:31
+msgid "Dashboard"
+msgstr "Ikibaho"
+
+#: .\Clinic\templates\Clinic\_header.html:26
+msgid "Forms"
+msgstr "Impapuro"
+
+#: .\Clinic\templates\Clinic\_header.html:27
+msgid "Announcements"
+msgstr "Amatangazo"
+
+#: .\Clinic\templates\Clinic\_header.html:29
+msgid "Messages"
+msgstr "Ubutumwa"
+
+#: .\Clinic\templates\Clinic\_header.html:32
+msgid "Appointments"
+msgstr "Gahunda"
+
+#: .\Clinic\templates\Clinic\_header.html:33
+#: .\Clinic\templates\Clinic\_header.html:45
+msgid "Resources"
+msgstr "Ibikoresho"
+
+#: .\Clinic\templates\Clinic\_header.html:34
+msgid "My forms"
+msgstr "Impapuro zanjye"
+
+#: .\Clinic\templates\Clinic\_header.html:35
+msgid "Settings"
+msgstr "Igenamiterere"
+
+#: .\Clinic\templates\Clinic\_header.html:37
+msgid "Sign out"
+msgstr "Sohoka"
+
+#: .\Clinic\templates\Clinic\_header.html:41
+msgid "Home"
+msgstr "Ahabanza"
+
+#: .\Clinic\templates\Clinic\_header.html:42
+msgid "About Us"
+msgstr "Ibyerekeye Twe"
+
+#: .\Clinic\templates\Clinic\_header.html:43
+msgid "Services"
+msgstr "Serivisi"
+
+#: .\Clinic\templates\Clinic\_header.html:44
+msgid "Assessments"
+msgstr "Isuzuma"
+
+#: .\Clinic\templates\Clinic\_header.html:46
+msgid "Book a Session"
+msgstr "Saba Gahunda"
+
+#: .\Clinic\templates\Clinic\_header.html:47
+msgid "Contact"
+msgstr "Twandikire"
+
+#: .\Clinic\templates\Clinic\_header.html:48
+#: .\Clinic\templates\Clinic\login.html:49
+#: .\Clinic\templates\Clinic\register.html:47
+msgid "Login"
+msgstr "Injira"
+
+#: .\Clinic\templates\Clinic\_header.html:49
+#: .\Clinic\templates\Clinic\login.html:51
+#: .\Clinic\templates\Clinic\register.html:45
+msgid "Sign Up"
+msgstr "Iyandikishe"
+
+#: .\Clinic\templates\Clinic\_otp_inputs.html:3
+msgid "Six-digit verification code"
+msgstr "Kode yo kwemeza y'imibare itandatu"
+
+#: .\Clinic\templates\Clinic\_otp_inputs.html:6
+#, python-format
+msgid "Digit %(number)s of 6"
+msgstr "Umubare %(number)s muri 6"
+
+#: .\Clinic\templates\Clinic\_otp_inputs.html:11
+#, python-format
+msgid "The code expires in %(minutes)s minutes."
+msgstr "Kode irarangira mu minota %(minutes)s."
+
+#: .\Clinic\templates\Clinic\_site_preferences.html:3
+msgid "Switch to dark mode"
+msgstr "Hindura ujye ku buryo bw'umwijima"
+
+#: .\Clinic\templates\Clinic\_site_preferences.html:3
+msgid "Dark mode"
+msgstr "Uburyo bw'umwijima"
+
+#: .\Clinic\templates\Clinic\_site_preferences.html:7
+msgid "Language"
+msgstr "Ururimi"
+
+#: .\Clinic\templates\Clinic\_site_preferences.html:13
+msgid "Apply"
+msgstr "Emeza"
+
+#: .\Clinic\templates\Clinic\login.html:8
+msgid "Sign in"
+msgstr "Injira"
+
+#: .\Clinic\templates\Clinic\login.html:41
+msgid "Welcome Back"
+msgstr "Murakaza neza"
+
+#: .\Clinic\templates\Clinic\login.html:41
+msgid "Log in to your account."
+msgstr "Injira muri konti yawe."
+
+#: .\Clinic\templates\Clinic\login.html:46
+#: .\Clinic\templates\Clinic\password_reset_request.html:5
+#: .\Clinic\templates\Clinic\register.html:41
+msgid "Email address"
+msgstr "Aderesi ya imeri"
+
+#: .\Clinic\templates\Clinic\login.html:47
+msgid "Password"
+msgstr "Ijambobanga"
+
+#: .\Clinic\templates\Clinic\login.html:47
+#: .\Clinic\templates\Clinic\password_reset_new_password.html:5
+#: .\Clinic\templates\Clinic\register.html:42
+#: .\Clinic\templates\Clinic\register.html:43
+msgid "Show password"
+msgstr "Erekana ijambobanga"
+
+#: .\Clinic\templates\Clinic\login.html:47
+msgid "Forgot Password?"
+msgstr "Wibagiwe ijambobanga?"
+
+#: .\Clinic\templates\Clinic\login.html:48
+msgid "Remember Me"
+msgstr "Nyibuka"
+
+#: .\Clinic\templates\Clinic\login.html:51
+msgid "New here?"
+msgstr "Uri mushya?"
+
+#: .\Clinic\templates\Clinic\password_reset_new_password.html:3
+msgid "Create new password"
+msgstr "Shyiraho ijambobanga rishya"
+
+#: .\Clinic\templates\Clinic\password_reset_new_password.html:5
+msgid "Create a new password"
+msgstr "Shyiraho ijambobanga rishya"
+
+#: .\Clinic\templates\Clinic\password_reset_new_password.html:5
+msgid "Choose a new password for your account."
+msgstr "Hitamo ijambobanga rishya rya konti yawe."
+
+#: .\Clinic\templates\Clinic\password_reset_request.html:3
+msgid "Reset password"
+msgstr "Subiramo ijambobanga"
+
+#: .\Clinic\templates\Clinic\password_reset_request.html:5
+msgid "Forgot your password?"
+msgstr "Wibagiwe ijambobanga ryawe?"
+
+#: .\Clinic\templates\Clinic\password_reset_request.html:5
+msgid "Send verification code"
+msgstr "Ohereza kode yo kwemeza"
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:3
+msgid "Verify reset code"
+msgstr "Emeza kode yo gusubiramo ijambobanga"
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:16
+#: .\Clinic\templates\Clinic\register_verify_email.html:22
+msgid "Verify Your Email"
+msgstr "Emeza Aderesi yawe ya Imeri"
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:17
+#, python-format
+msgid ""
+"Enter the six-digit code sent to your registered email. The code expires "
+"%(lifetime)s minutes after it was sent and can be used once."
+msgstr "Injiza kode y'imibare itandatu yoherejwe kuri aderesi yawe ya imeri yanditseho. Kode irarangira nyuma y'iminota %(lifetime)s yoherejwe kandi ikoreshwa rimwe gusa."
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:20
+msgid "This code is no longer valid. Request a new code to continue."
+msgstr "Iyi kode ntigikora. Saba indi kode kugira ngo ukomeze."
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:22
+#: .\Clinic\templates\Clinic\register_verify_email.html:25
+msgid "OTP expired. Request a new code to continue."
+msgstr "Kode yarangiye. Saba indi kode kugira ngo ukomeze."
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:28
+msgid "Verify code"
+msgstr "Emeza kode"
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:35
+#: .\Clinic\templates\Clinic\register_verify_email.html:38
+msgid "Send a new code"
+msgstr "Ohereza indi kode"
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:39
+msgid "Request a new code"
+msgstr "Saba indi kode"
+
+#: .\Clinic\templates\Clinic\password_reset_verify.html:40
+msgid ""
+"Your email service accepted the message. Acceptance does not guarantee "
+"delivery to your inbox, so check your spam or junk folder if it does not "
+"arrive."
+msgstr "Serivisi ya imeri yakiriye ubutumwa. Kwakirwa ntibisobanura ko bugeze mu gasanduku kawe k'ubutumwa; reba mu bubiko bwa spam cyangwa junk niba butageze."
+
+#: .\Clinic\templates\Clinic\register.html:8
+msgid "Create account"
+msgstr "Fungura konti"
+
+#: .\Clinic\templates\Clinic\register.html:35
+msgid "Create Your Account"
+msgstr "Fungura Konti Yawe"
+
+#: .\Clinic\templates\Clinic\register.html:35
+#, python-format
+msgid "Join %(clinic)s today."
+msgstr "Ifatanye na %(clinic)s uyu munsi."
+
+#: .\Clinic\templates\Clinic\register.html:36
+msgid "Please check the fields below."
+msgstr "Reba neza ibisabwa hepfo."
+
+#: .\Clinic\templates\Clinic\register.html:40
+msgid "Full name"
+msgstr "Amazina yombi"
+
+#: .\Clinic\templates\Clinic\register.html:42
+msgid "Create a password"
+msgstr "Shyiraho ijambobanga"
+
+#: .\Clinic\templates\Clinic\register.html:43
+msgid "Confirm your password"
+msgstr "Emeza ijambobanga"
+
+#: .\Clinic\templates\Clinic\register.html:44
+msgid "I have read and agree to the"
+msgstr "Nasomye kandi nemeye"
+
+#: .\Clinic\templates\Clinic\register.html:44
+msgid "Privacy Policy"
+msgstr "Politiki y'ibanga"
+
+#: .\Clinic\templates\Clinic\register.html:44
+msgid "and"
+msgstr "na"
+
+#: .\Clinic\templates\Clinic\register.html:44
+msgid "Terms and Conditions"
+msgstr "Amabwiriza n'Amategeko"
+
+#: .\Clinic\templates\Clinic\register.html:47
+msgid "Already have an account?"
+msgstr "Usanzwe ufite konti?"
+
+#: .\Clinic\templates\Clinic\register_verify_email.html:8
+msgid "Verify your email"
+msgstr "Emeza imeri yawe"
+
+#: .\Clinic\templates\Clinic\register_verify_email.html:23
+#, python-format
+msgid ""
+"We sent a six-digit code to <strong>%(address)s</strong>. Enter it to verify "
+"your address and create your account. The code expires %(lifetime)s minutes "
+"after it was sent."
+msgstr "Twohereje kode y'imibare itandatu kuri <strong>%(address)s</strong>. Yinjize kugira ngo wemeze aderesi yawe kandi ufungure konti. Kode irarangira nyuma y'iminota %(lifetime)s yoherejwe."
+
+#: .\Clinic\templates\Clinic\register_verify_email.html:32
+msgid "Verify email and create account"
+msgstr "Emeza imeri kandi ufungure konti"
+
+#: .\Clinic\templates\Clinic\register_verify_email.html:41
+msgid "Start over"
+msgstr "Tangira bushya"
+
+#: .\Clinic\templates\Clinic\register_verify_email.html:42
+msgid ""
+"Your email service accepted this message. Acceptance does not guarantee "
+"delivery to your inbox, so check your spam or junk folder if it does not "
+"arrive."
+msgstr "Serivisi ya imeri yakiriye ubutumwa. Kwakirwa ntibisobanura ko bugeze mu gasanduku kawe k'ubutumwa; reba mu bubiko bwa spam cyangwa junk niba butageze."

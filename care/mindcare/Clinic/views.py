@@ -1,9 +1,7 @@
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth import get_user_model, logout, update_session_auth_hash
-from django.contrib.auth.hashers import make_password, check_password
 from django.conf import settings
-from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.core.files.base import ContentFile
 from django import forms
@@ -22,6 +20,7 @@ from decimal import Decimal
 import csv
 import hmac
 import json
+import math
 import time
 import pyotp
 import secrets
@@ -42,9 +41,14 @@ from .forms import (
     build_client_assessment_form,
     ClientProfileForm, NotificationPreferencesForm, DataSharingPreferenceForm,
     StaffManagementForm, AssignmentForm, AssignmentGradeForm, AssignmentGradeScaleForm, DeleteAccountForm,
-    PasswordResetEmailForm, PasswordResetOTPForm, NewPasswordForm, WellnessCheckInForm,
+    PasswordResetEmailForm, NewPasswordForm, WellnessCheckInForm,
     PublicPageSectionForm, PublicPageItemForm, WebsiteLogoForm, WebsiteDetailsForm,
     WelcomeAudioSettingsForm, LegalDocumentForm, LegalDocumentSectionForm, PublicInquiryForm,
+)
+from .otp import (
+    OTP_LIFETIME_SECONDS, OTP_MAX_ATTEMPTS, OTP_MAX_RESENDS, OTP_MAX_ISSUES_PER_HOUR,
+    OTP_RESEND_COOLDOWN_SECONDS, OTPDeliveryError, code_from_post, code_matches,
+    format_clock, generate_code, hash_code, is_well_formed, send_verification_email,
 )
 from .models import (
     Appointment, Assessment, ChatPreference, ClientAssessment, ClientAssessmentQuestion,
@@ -56,10 +60,8 @@ from .models import (
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
-
-# One-time codes (sign-up and password reset) expire after exactly three minutes.
-OTP_LIFETIME = timedelta(minutes=3)
-OTP_LIFETIME_SECONDS = 180
+# Sign-up keeps pending details in the session; allow time for one resend after expiry.
+SIGNUP_SESSION_SECONDS = 30 * 60
 
 
 def non_client_redirect(user):
@@ -237,45 +239,48 @@ def register_view(request):
     form = RegistrationForm(request.POST or None)
 
     if request.method == 'POST' and form.is_valid():
-        last_signup_code_sent = request.session.get('signup_code_sent_at', 0)
-        if timezone.now().timestamp() - last_signup_code_sent < 60:
+        now = timezone.now().timestamp()
+        if now - request.session.get('signup_code_sent_at', 0) < OTP_RESEND_COOLDOWN_SECONDS:
             form.add_error(None, 'Please wait one minute before requesting another verification code.')
             return render(request, 'Clinic/register.html', {'form': form})
-        verification_code = f'{secrets.randbelow(900000) + 100000}'
+        code = generate_code()
         pending_user = form.save(commit=False)
         try:
-            sent = send_mail(
-                subject=f'Verify your email for {WebsiteSettings.current().clinic_name}',
-                message=(
-                    f'Your email verification code is {verification_code}. '
-                    'Enter it on the sign-up verification page within 3 minutes. '
-                    'If you did not request this, you can ignore this email.'
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[form.cleaned_data['email']],
-                fail_silently=False,
+            send_verification_email(
+                recipient=form.cleaned_data['email'],
+                purpose_label='email verification',
+                code=code,
+                clinic_name=WebsiteSettings.current().clinic_name,
             )
-        except Exception:
-            logger.exception('Could not send the sign-up email verification code.')
+        except OTPDeliveryError:
             form.add_error(None, 'We could not send a verification code to that email. Check the address or try again later.')
         else:
-            if sent:
-                request.session['pending_signup'] = {
-                    'email': form.cleaned_data['email'],
-                    'full_name': form.cleaned_data['full_name'].strip(),
-                    'password_hash': pending_user.password,
-                    'code_hash': make_password(verification_code),
-                    'expires_at': timezone.now().timestamp() + OTP_LIFETIME_SECONDS,
-                    'sent_at': timezone.now().timestamp(),
-                    'attempts': 0,
-                    'resends': 0,
-                }
-                request.session['signup_code_sent_at'] = timezone.now().timestamp()
-                request.session.set_expiry(600)
-                return redirect('verify_signup_email')
-            form.add_error(None, 'We could not send a verification code to that email. Check the address or try again later.')
+            # The account is created only after this code is entered correctly.
+            request.session['pending_signup'] = {
+                'email': form.cleaned_data['email'],
+                'full_name': form.cleaned_data['full_name'].strip(),
+                'password_hash': pending_user.password,
+                'code_hash': hash_code(code),
+                'expires_at': now + OTP_LIFETIME_SECONDS,
+                'sent_at': now,
+                'attempts': 0,
+                'resends': 0,
+                'status': 'active',
+            }
+            request.session['signup_code_sent_at'] = now
+            request.session.set_expiry(SIGNUP_SESSION_SECONDS)
+            return redirect('verify_signup_email')
 
     return render(request, 'Clinic/register.html', {'form': form})
+
+
+def _signup_status(pending, now):
+    """'active', 'expired' (time ran out or the code was voided) or 'locked' (too many wrong entries)."""
+    if pending.get('status') == 'locked':
+        return 'locked'
+    if pending.get('status') == 'expired' or now >= pending.get('expires_at', 0):
+        return 'expired'
+    return 'active'
 
 
 def verify_signup_email(request):
@@ -285,80 +290,89 @@ def verify_signup_email(request):
         return redirect('register')
 
     now = timezone.now().timestamp()
-    if now >= pending.get('expires_at', 0):
-        request.session.pop('pending_signup', None)
-        messages.error(request, 'That verification code expired. Please sign up again.')
-        return redirect('register')
-
     error = ''
-    if request.method == 'POST':
-        if request.POST.get('action') == 'resend':
-            if pending.get('resends', 0) >= 3:
-                error = 'You have requested the maximum number of codes. Please sign up again later.'
-            elif now - pending.get('sent_at', 0) < 60:
-                error = 'Please wait one minute before requesting another code.'
-            else:
-                verification_code = f'{secrets.randbelow(900000) + 100000}'
-                try:
-                    sent = send_mail(
-                        subject=f'Verify your email for {WebsiteSettings.current().clinic_name}',
-                        message=f'Your email verification code is {verification_code}. It expires in 3 minutes.',
-                        from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=[pending['email']],
-                        fail_silently=False,
-                    )
-                except Exception:
-                    logger.exception('Could not resend the sign-up email verification code.')
-                    sent = 0
-                if sent:
-                    pending.update({
-                        'code_hash': make_password(verification_code),
-                        'sent_at': now,
-                        'expires_at': now + OTP_LIFETIME_SECONDS,
-                        'attempts': 0,
-                        'resends': pending.get('resends', 0) + 1,
-                    })
-                    request.session['pending_signup'] = pending
-                    request.session['signup_code_sent_at'] = now
-                    messages.success(request, 'A new verification code has been sent.')
-                    return redirect('verify_signup_email')
-                error = 'We could not send another code. Please try again later.'
+    if request.method == 'POST' and request.POST.get('action') == 'resend':
+        wait = OTP_RESEND_COOLDOWN_SECONDS - (now - pending.get('sent_at', 0))
+        if pending.get('resends', 0) >= OTP_MAX_RESENDS:
+            error = 'You have requested the maximum number of codes. Please start sign-up again later.'
+        elif wait > 0:
+            error = f'Please wait {math.ceil(wait)} seconds before requesting another code.'
         else:
-            code = request.POST.get('code', '').strip()
-            if len(code) != 6 or not code.isdigit() or not check_password(code, pending['code_hash']):
-                pending['attempts'] = pending.get('attempts', 0) + 1
-                if pending['attempts'] >= 5:
-                    request.session.pop('pending_signup', None)
-                    messages.error(request, 'Too many incorrect codes. Please sign up again.')
-                    return redirect('register')
-                request.session['pending_signup'] = pending
-                error = 'That code is incorrect. Check the email and try again.'
-            elif User.objects.filter(email__iexact=pending['email']).exists():
-                request.session.pop('pending_signup', None)
-                messages.error(request, 'An account with that email already exists. Please sign in.')
-                return redirect('login')
-            else:
-                full_name_parts = pending['full_name'].split(maxsplit=1)
-                user = User(
-                    username=RegistrationForm.username_for_email(pending['email']),
-                    email=pending['email'],
-                    first_name=full_name_parts[0],
-                    last_name=full_name_parts[1] if len(full_name_parts) > 1 else '',
-                    password=pending['password_hash'],
+            code = generate_code()
+            try:
+                send_verification_email(
+                    recipient=pending['email'],
+                    purpose_label='email verification',
+                    code=code,
+                    clinic_name=WebsiteSettings.current().clinic_name,
                 )
-                with transaction.atomic():
-                    user.save()
-                    AccountConsent.objects.create(user=user)
-                    ClientProfile.objects.create(user=user, email_verified_at=timezone.now())
-                request.session.pop('pending_signup', None)
-                login(request, user)
-                request.session['welcome_audio_login_id'] = secrets.token_urlsafe(16)
-                messages.success(request, f'Welcome to {WebsiteSettings.current().clinic_name}, {user.first_name}!')
-                return redirect('dashboard')
+            except OTPDeliveryError:
+                error = 'We could not send a new code. Please try again later.'
+            else:
+                # Issuing a new code replaces the previous one, which can no longer be used.
+                pending.update({
+                    'code_hash': hash_code(code),
+                    'expires_at': now + OTP_LIFETIME_SECONDS,
+                    'sent_at': now,
+                    'attempts': 0,
+                    'resends': pending.get('resends', 0) + 1,
+                    'status': 'active',
+                })
+                request.session['pending_signup'] = pending
+                messages.success(request, 'A new code was accepted by the email service. Check your spam folder if it does not arrive.')
+                return redirect('verify_signup_email')
+    elif request.method == 'POST':
+        status = _signup_status(pending, now)
+        code = code_from_post(request.POST)
+        if status == 'expired':
+            pending.update({'status': 'expired', 'code_hash': ''})
+            error = 'OTP expired. Request a new code to continue.'
+        elif status == 'locked':
+            error = 'Too many incorrect attempts. Request a new code to continue.'
+        elif not is_well_formed(code):
+            error = 'Enter all six digits of the code.'
+        elif not code_matches(code, pending.get('code_hash')):
+            pending['attempts'] = pending.get('attempts', 0) + 1
+            if pending['attempts'] >= OTP_MAX_ATTEMPTS:
+                pending.update({'status': 'locked', 'code_hash': ''})
+                error = 'Too many incorrect attempts. Request a new code to continue.'
+            else:
+                error = f'That code is incorrect. {OTP_MAX_ATTEMPTS - pending["attempts"]} attempts left.'
+        elif User.objects.filter(email__iexact=pending['email']).exists():
+            request.session.pop('pending_signup', None)
+            messages.error(request, 'An account with that email already exists. Please sign in.')
+            return redirect('login')
+        else:
+            full_name_parts = pending['full_name'].split(maxsplit=1)
+            user = User(
+                username=RegistrationForm.username_for_email(pending['email']),
+                email=pending['email'],
+                first_name=full_name_parts[0],
+                last_name=full_name_parts[1] if len(full_name_parts) > 1 else '',
+                password=pending['password_hash'],
+            )
+            with transaction.atomic():
+                user.save()
+                AccountConsent.objects.create(user=user)
+                ClientProfile.objects.create(user=user, email_verified_at=timezone.now())
+            request.session.pop('pending_signup', None)
+            login(request, user)
+            request.session['welcome_audio_login_id'] = secrets.token_urlsafe(16)
+            messages.success(request, f'Welcome to {WebsiteSettings.current().clinic_name}, {user.first_name}!')
+            return redirect('dashboard')
+        request.session['pending_signup'] = pending
 
+    status = _signup_status(pending, now)
+    seconds_left = math.ceil(pending['expires_at'] - now) if status == 'active' else 0
     return render(request, 'Clinic/register_verify_email.html', {
         'email': pending['email'],
         'error': error,
+        'otp_status': status,
+        'seconds_left': seconds_left,
+        'clock_text': format_clock(seconds_left),
+        'resend_wait': max(0, math.ceil(OTP_RESEND_COOLDOWN_SECONDS - (now - pending.get('sent_at', 0)))),
+        'resends_left': max(0, OTP_MAX_RESENDS - pending.get('resends', 0)),
+        'lifetime_minutes': OTP_LIFETIME_SECONDS // 60,
     })
 
 
@@ -372,79 +386,142 @@ def terms_view(request):
     return render(request, 'Clinic/legal_document.html', {'document': document, 'document_type': 'terms'})
 
 
+PASSWORD_RESET_REQUEST_MESSAGE = (
+    'If an active account matches this email, we will send a six-digit code once the email service '
+    'accepts it. Check your spam folder if it does not arrive.'
+)
+PASSWORD_RESET_INVALID_MESSAGE = 'That code is not valid. Check the code, or request a new one to continue.'
+
+
+def _issue_password_reset_code(user, now):
+    """Replace any open code for this account with a new one and email it.
+
+    Returns the new PasswordResetOTP, or None when the hourly limit is reached or the
+    provider does not accept the email. Callers never reveal which of these happened.
+    """
+    recent_issues = PasswordResetOTP.objects.filter(
+        user=user,
+        created_at__gte=now - timedelta(hours=1),
+    ).count()
+    if recent_issues >= OTP_MAX_ISSUES_PER_HOUR:
+        return None
+    # Invalidate earlier codes first so only the newest one can be used.
+    PasswordResetOTP.objects.filter(user=user, consumed_at__isnull=True).update(consumed_at=now)
+    code = generate_code()
+    otp = PasswordResetOTP.objects.create(
+        user=user,
+        code_hash=hash_code(code),
+        expires_at=now + timedelta(seconds=OTP_LIFETIME_SECONDS),
+    )
+    try:
+        send_verification_email(
+            recipient=user.email,
+            purpose_label='password reset',
+            code=code,
+            clinic_name=WebsiteSettings.current().clinic_name,
+        )
+    except OTPDeliveryError:
+        otp.consumed_at = timezone.now()
+        otp.save(update_fields=['consumed_at'])
+        return None
+    return otp
+
+
+def _reset_clock_timestamp(request):
+    """Session-based timer shared by known and unknown emails, so the page looks the same for both."""
+    return request.session.get('password_reset_requested_at')
+
+
 def password_reset_request(request):
     form = PasswordResetEmailForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         email = form.cleaned_data['email'].strip()
+        now = timezone.now()
+        for key in ('password_reset_otp_id', 'password_reset_verified_user_id', 'password_reset_verified_until'):
+            request.session.pop(key, None)
+        request.session['password_reset_email'] = email
+        request.session['password_reset_requested_at'] = now.timestamp()
         user = User.objects.filter(email__iexact=email, is_active=True).first()
-        request.session.pop('password_reset_verified_user_id', None)
-        request.session.pop('password_reset_verified_until', None)
         if user:
-            now = timezone.now()
+            # Cooldown: a code issued moments ago is reused instead of emailing another one.
             recent_otp = PasswordResetOTP.objects.filter(
                 user=user,
                 consumed_at__isnull=True,
                 expires_at__gt=now,
-                created_at__gte=now - timedelta(minutes=1),
+                created_at__gte=now - timedelta(seconds=OTP_RESEND_COOLDOWN_SECONDS),
             ).first()
-            if recent_otp:
-                request.session['password_reset_otp_id'] = recent_otp.pk
-            else:
-                request.session.pop('password_reset_otp_id', None)
-                PasswordResetOTP.objects.filter(user=user, consumed_at__isnull=True).update(consumed_at=now)
-                code = f'{secrets.randbelow(1_000_000):06d}'
-                otp = PasswordResetOTP.objects.create(
-                    user=user,
-                    code_hash=make_password(code),
-                    expires_at=now + OTP_LIFETIME,
-                )
-                clinic_name = WebsiteSettings.current().clinic_name
-                try:
-                    send_mail(
-                        subject=f'{clinic_name} password reset code',
-                        message=(
-                            f'Your {clinic_name} password reset code is: {code}\n\n'
-                            'Enter this code on the password recovery page to choose a new password. '
-                            'It expires in 3 minutes and can only be used once. '
-                            'If you did not request this, you can ignore this email.'
-                        ),
-                        from_email=None,
-                        recipient_list=[user.email],
-                        fail_silently=False,
-                    )
-                except Exception:
-                    otp.consumed_at = timezone.now()
-                    otp.save(update_fields=['consumed_at'])
-                    logger.exception('Unable to send password-reset OTP email')
-                else:
-                    request.session['password_reset_otp_id'] = otp.pk
-        else:
-            request.session.pop('password_reset_otp_id', None)
-        messages.success(request, 'If an active account exists for that email, a reset code has been sent.')
+            otp = recent_otp or _issue_password_reset_code(user, now)
+            if otp:
+                request.session['password_reset_otp_id'] = otp.pk
+        messages.success(request, PASSWORD_RESET_REQUEST_MESSAGE)
         return redirect('password_reset_verify')
     return render(request, 'Clinic/password_reset_request.html', {'form': form})
 
 
 def password_reset_verify(request):
+    requested_at = _reset_clock_timestamp(request)
+    if requested_at is None:
+        messages.info(request, 'Enter your email address to request a code.')
+        return redirect('password_reset')
+
+    now = timezone.now()
+    now_ts = now.timestamp()
     otp_id = request.session.get('password_reset_otp_id')
     otp = PasswordResetOTP.objects.select_related('user').filter(pk=otp_id).first() if otp_id else None
-    form = PasswordResetOTPForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        now = timezone.now()
-        if not otp or otp.consumed_at or otp.expires_at <= now or otp.attempts >= 5:
-            form.add_error('code', 'This code is invalid or expired. Request a new code.')
+    # Expiry is enforced on the server: the stored code's expiry when one exists, otherwise the session timer.
+    expires_at = otp.expires_at.timestamp() if otp else requested_at + OTP_LIFETIME_SECONDS
+    error = ''
+
+    if request.method == 'POST' and request.POST.get('action') == 'resend':
+        wait = OTP_RESEND_COOLDOWN_SECONDS - (now_ts - requested_at)
+        if wait > 0:
+            error = f'Please wait {math.ceil(wait)} seconds before requesting another code.'
+        else:
+            email = request.session.get('password_reset_email', '')
+            user = User.objects.filter(email__iexact=email, is_active=True).first() if email else None
+            if user:
+                new_otp = _issue_password_reset_code(user, now)
+                if new_otp:
+                    request.session['password_reset_otp_id'] = new_otp.pk
+            request.session['password_reset_requested_at'] = now_ts
+            messages.success(request, PASSWORD_RESET_REQUEST_MESSAGE)
+            return redirect('password_reset_verify')
+    elif request.method == 'POST':
+        code = code_from_post(request.POST)
+        usable = otp is not None and otp.consumed_at is None and otp.attempts < OTP_MAX_ATTEMPTS
+        if now_ts >= expires_at:
+            error = 'OTP expired. Request a new code to continue.'
+        elif not is_well_formed(code):
+            error = 'Enter all six digits of the code.'
+        elif not usable:
+            error = PASSWORD_RESET_INVALID_MESSAGE
         else:
             otp.attempts += 1
             otp.save(update_fields=['attempts'])
-            if check_password(form.cleaned_data['code'], otp.code_hash):
+            if code_matches(code, otp.code_hash):
                 otp.consumed_at = now
                 otp.save(update_fields=['consumed_at'])
                 request.session['password_reset_verified_user_id'] = otp.user_id
                 request.session['password_reset_verified_until'] = (now + timedelta(minutes=10)).timestamp()
                 request.session.pop('password_reset_otp_id', None)
+                request.session.pop('password_reset_requested_at', None)
                 return redirect('password_reset_new_password')
-            form.add_error('code', 'This code is invalid or expired. Request a new code.')
-    return render(request, 'Clinic/password_reset_verify.html', {'form': form, 'otp_available': otp is not None})
+            if otp.attempts >= OTP_MAX_ATTEMPTS:
+                otp.consumed_at = now
+                otp.save(update_fields=['consumed_at'])
+            error = PASSWORD_RESET_INVALID_MESSAGE
+
+    seconds_left = max(0, math.ceil(expires_at - now_ts))
+    resend_wait = max(0, math.ceil(OTP_RESEND_COOLDOWN_SECONDS - (now_ts - requested_at)))
+    status = 'active' if seconds_left > 0 else 'expired'
+    return render(request, 'Clinic/password_reset_verify.html', {
+        'error': error,
+        'otp_status': status,
+        'seconds_left': seconds_left,
+        'clock_text': format_clock(seconds_left),
+        'resend_wait': resend_wait,
+        'lifetime_minutes': OTP_LIFETIME_SECONDS // 60,
+    })
 
 
 def password_reset_new_password(request):

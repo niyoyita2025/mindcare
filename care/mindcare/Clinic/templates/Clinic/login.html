@@ -1,11 +1,11 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as current_language %}<html lang="{{ current_language }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include 'Clinic/_theme_init.html' %}
-  <title>Sign in · {{ website_settings.clinic_name }}</title>
+  <title>{% trans "Sign in" %} · {{ website_settings.clinic_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,17 +38,17 @@
     <div class="standalone-prefs">{% include 'Clinic/_site_preferences.html' %}</div>
     <div class="wave top" aria-hidden="true"></div><div class="wave bottom" aria-hidden="true"></div>
     <div class="auth-brand">{% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="">{% else %}<span class="brand-mark"><i class="fa-solid fa-brain"></i></span>{% endif %}<span>{{ website_settings.clinic_name }}</span></div>
-    <header class="auth-heading"><h1>Welcome Back</h1><p>Log in to your account.</p></header>
+    <header class="auth-heading"><h1>{% trans "Welcome Back" %}</h1><p>{% trans "Log in to your account." %}</p></header>
     {% if form.non_field_errors %}<div class="auth-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% if messages %}{% for message in messages %}<div class="auth-errors" role="status">{{ message }}</div>{% endfor %}{% endif %}
     <form method="post" novalidate>
       {% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <div class="field"><label class="field-label" for="id_username">Email address</label><div class="input-shell"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ form.username }}</div>{% if form.username.errors %}<p class="field-errors">{{ form.username.errors|striptags }}</p>{% endif %}</div>
-      <div class="field"><label class="field-label" for="id_password">Password</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password }}<button class="password-toggle" type="button" data-password-toggle="id_password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div><div class="forgot-link-row"><a href="{% url 'password_reset' %}">Forgot Password?</a></div>{% if form.password.errors %}<p class="field-errors">{{ form.password.errors|striptags }}</p>{% endif %}</div>
-      <label class="remember-row">{{ form.remember_me }} <span>Remember Me</span></label>
-      <button class="submit-button" type="submit">Login</button>
+      <div class="field"><label class="field-label" for="id_username">{% trans "Email address" %}</label><div class="input-shell"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{{ form.username }}</div>{% if form.username.errors %}<p class="field-errors">{{ form.username.errors|striptags }}</p>{% endif %}</div>
+      <div class="field"><label class="field-label" for="id_password">{% trans "Password" %}</label><div class="input-shell"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ form.password }}<button class="password-toggle" type="button" data-password-toggle="id_password" aria-label="{% trans 'Show password' %}"><i class="fa-regular fa-eye"></i></button></div><div class="forgot-link-row"><a href="{% url 'password_reset' %}">{% trans "Forgot Password?" %}</a></div>{% if form.password.errors %}<p class="field-errors">{{ form.password.errors|striptags }}</p>{% endif %}</div>
+      <label class="remember-row">{{ form.remember_me }} <span>{% trans "Remember Me" %}</span></label>
+      <button class="submit-button" type="submit">{% trans "Login" %}</button>
     </form>
-    <footer class="auth-footer">New here? <a href="{% url 'register' %}">Sign Up</a></footer>
+    <footer class="auth-footer">{% trans "New here?" %} <a href="{% url 'register' %}">{% trans "Sign Up" %}</a></footer>
   </main>
 <script src="{% static 'Clinic/password-toggle.js' %}" defer></script>
 {% include 'Clinic/_site_preferences_scripts.html' %}
