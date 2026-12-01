@@ -1,0 +1,51 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Get help and support · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading">
+  <div>
+    <h1>{{ help_section.heading|default:'Get help and support' }}</h1>
+    <p>Finding the right support, and what to do in an emergency.</p>
+  </div>
+</header>
+
+<section class="portal-panel" style="margin-bottom:1rem">
+  <div class="portal-panel-head"><h2>How support works here</h2></div>
+  <div class="portal-panel-body">
+    {% if help_section.description %}{{ help_section.description|linebreaks }}{% else %}<p>Reach out to your care team through private messages or book a session.</p>{% endif %}
+    <p class="home-actions">
+      <a class="portal-button primary" href="{% url 'contact' %}">Message my care team</a>
+      <a class="portal-button" href="{% url 'appointments' %}#new-appointment">Request an appointment</a>
+    </p>
+  </div>
+</section>
+
+{% if website_settings.urgent_help_published %}
+<section class="portal-panel urgent-help" style="margin-bottom:1rem">
+  <div class="portal-panel-head"><h2><i class="fa-solid fa-truck-medical"></i> {{ website_settings.urgent_help_heading }}</h2></div>
+  <div class="portal-panel-body">
+    <p>{{ website_settings.urgent_help_message }}</p>
+    <p class="portal-muted">{{ website_settings.urgent_help_note }}</p>
+    <p class="home-actions">
+      <a class="portal-button primary" href="tel:{{ website_settings.urgent_help_emergency_phone }}">{{ website_settings.urgent_help_emergency_label }}</a>
+      <a class="portal-button" href="tel:{{ website_settings.urgent_help_ambulance_phone }}">{{ website_settings.urgent_help_ambulance_label }}</a>
+    </p>
+  </div>
+</section>
+{% endif %}
+
+<section class="portal-panel">
+  <div class="portal-panel-head"><h2>Clinic contact</h2></div>
+  <div class="portal-panel-body">
+    <ul class="help-contact-list">
+      {% if website_settings.contact_email %}<li><i class="fa-regular fa-envelope"></i> <a href="mailto:{{ website_settings.contact_email }}">{{ website_settings.contact_email }}</a></li>{% endif %}
+      {% if website_settings.contact_phone %}<li><i class="fa-solid fa-phone"></i> <a href="tel:{{ website_settings.contact_phone }}">{{ website_settings.contact_phone }}</a></li>{% endif %}
+      {% if website_settings.contact_address %}<li><i class="fa-solid fa-location-dot"></i> {{ website_settings.contact_address }}</li>{% endif %}
+    </ul>
+  </div>
+</section>
+<style>
+.home-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.help-contact-list{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.urgent-help .portal-panel-head h2{color:#8a2a1c}
+</style>
+{% endblock %}

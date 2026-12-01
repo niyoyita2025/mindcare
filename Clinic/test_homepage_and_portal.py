@@ -1,0 +1,217 @@
+"""Tests for the homepage structure, the client portal menu and pages, and the public inquiry form."""
+
+import html
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import (
+    Assessment, Assignment, ClinicForm, ClinicFormResponse, PublicInquiry, PublicPageItem,
+    PublicPageSection, WebsiteSettings, WellnessCheckIn,
+)
+
+User = get_user_model()
+PASSWORD = 'StrongPass123!'
+
+HOMEPAGE_ORDER = [
+    'Welcome to MindCare Haven',
+    'Why Choose MindCare Haven?',
+    'How We Can Support You',
+    "Let's Talk About Mental Health",
+    'Knowledge That Supports Your Journey',
+    'Take a Moment for Your Mental Well-being',
+    'The Unmasking Project',
+    'Creating Change, One Community at a Time',
+    'Together, We Can Make a Difference.',
+    'Join the MindCare Haven Community',
+    "You Don't Have to Face Everything Alone.",
+    'Your Journey Towards Better Mental Well-being Starts Here.',
+]
+
+
+class HomepageStructureTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+
+    def test_seed_migration_creates_brief_sections_with_items(self):
+        for key in ['welcome', 'why', 'services', 'awareness', 'assess', 'unmasking', 'community', 'join', 'wellness']:
+            section = PublicPageSection.objects.get(key=key)
+            self.assertTrue(section.is_published, key)
+        self.assertEqual(PublicPageSection.objects.get(key='why').items.count(), 6)
+        self.assertEqual(PublicPageSection.objects.get(key='services').items.count(), 6)
+        self.assertEqual(PublicPageSection.objects.get(key='awareness').items.count(), 4)
+        self.assertEqual(PublicPageSection.objects.get(key='community').items.count(), 4)
+
+    def test_homepage_shows_brief_sections_in_order(self):
+        response = self.client.get(reverse('startpage'))
+        self.assertEqual(response.status_code, 200)
+        content = html.unescape(response.content.decode())
+        positions = []
+        for heading in HOMEPAGE_ORDER:
+            self.assertIn(heading, content, heading)
+            positions.append(content.index(heading))
+        self.assertEqual(positions, sorted(positions), 'sections must follow the brief order')
+
+    def test_homepage_safety_notice_and_hero_buttons_are_shown(self):
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertIn('not medical diagnoses', content)
+        self.assertIn('A Safe Space to Heal, Grow and Thrive.', content)
+        self.assertIn('Explore Our Services', content)
+
+    def test_unpublished_section_is_hidden(self):
+        PublicPageSection.objects.filter(key='community').update(is_published=False)
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertNotIn('Creating Change, One Community at a Time', content)
+
+    def test_partners_section_shows_categories_not_named_partners(self):
+        content = html.unescape(self.client.get(reverse('startpage')).content.decode())
+        self.assertIn('Mental Health Professionals', content)
+        self.assertIn('Corporate and Social Impact Partners', content)
+        self.assertIn('Only organizations that have formally agreed', content)
+
+    def test_unmasking_page_renders_section_content(self):
+        response = self.client.get(reverse('public_unmasking'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Beyond the Mask. Towards Understanding.')
+        self.assertContains(response, 'Breaking Mental Health Stigma')
+
+
+class PublicInquiryTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+
+    def test_visitor_can_send_inquiry_without_account(self):
+        response = self.client.post(reverse('submit_public_inquiry'), {
+            'name': 'Test Visitor',
+            'email': 'visitor@example.test',
+            'phone': '',
+            'message': 'I would like to know more about support.',
+            'consent_to_contact': 'on',
+        })
+        self.assertRedirects(response, reverse('startpage') + '#contact', fetch_redirect_response=False)
+        inquiry = PublicInquiry.objects.get()
+        self.assertEqual(inquiry.email, 'visitor@example.test')
+        self.assertFalse(inquiry.is_handled)
+
+    def test_inquiry_requires_consent(self):
+        self.client.post(reverse('submit_public_inquiry'), {
+            'name': 'No Consent',
+            'email': 'noconsent@example.test',
+            'message': 'Hello',
+        })
+        self.assertFalse(PublicInquiry.objects.exists())
+
+    def test_inquiry_endpoint_rejects_get(self):
+        self.assertEqual(self.client.get(reverse('submit_public_inquiry')).status_code, 405)
+
+    def test_homepage_contains_contact_form_pointing_to_endpoint(self):
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertIn(reverse('submit_public_inquiry'), content)
+        self.assertIn('name="consent_to_contact"', content)
+
+
+class ClientPortalTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.owner = User.objects.create_user(
+            username='client-owner', email='owner@example.test', password=PASSWORD, first_name='Amina',
+        )
+        self.other = User.objects.create_user(
+            username='client-other', email='other@example.test', password=PASSWORD,
+        )
+        self.staff = User.objects.create_user(
+            username='clinic-staff', email='staff@example.test', password=PASSWORD, is_staff=True,
+        )
+
+    def test_client_menu_matches_brief(self):
+        self.client.force_login(self.owner)
+        content = self.client.get(reverse('dashboard')).content.decode()
+        for label in [
+            'My assessment results', 'My assignments', 'My mental wellness', 'My forms',
+            'Get help &amp; support', 'Profile &amp; Settings', 'Messages', 'Resources', 'Appointments',
+        ]:
+            self.assertIn(label, content, label)
+
+    def test_client_pages_require_login(self):
+        for name in ['client_assignments', 'client_wellness', 'client_help']:
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 302, name)
+            self.assertIn('/login/', response['Location'], name)
+
+    def test_assignments_list_only_shows_own_published_assignments(self):
+        due = timezone.localdate() + timedelta(days=3)
+        mine = Assignment.objects.create(
+            client=self.owner, created_by=self.staff, title='Mine workbook', due_date=due, is_published=True,
+        )
+        Assignment.objects.create(
+            client=self.other, created_by=self.staff, title='Not for you', due_date=due, is_published=True,
+        )
+        Assignment.objects.create(
+            client=self.owner, created_by=self.staff, title='Draft only', due_date=due, is_published=False,
+        )
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('client_assignments'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, mine.title)
+        self.assertNotContains(response, 'Not for you')
+        self.assertNotContains(response, 'Draft only')
+        self.assertEqual(response.context['open_assignments'], [mine])
+
+    def test_overdue_assignment_is_counted(self):
+        Assignment.objects.create(
+            client=self.owner, created_by=self.staff, title='Late one',
+            due_date=timezone.localdate() - timedelta(days=2), is_published=True,
+        )
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('client_assignments'))
+        self.assertEqual(response.context['overdue_count'], 1)
+
+    def test_wellness_checkin_saves_once_per_day(self):
+        self.client.force_login(self.owner)
+        payload = {'mood': 4, 'stress': 2, 'reflection': 'Calmer today.'}
+        response = self.client.post(reverse('client_wellness'), payload)
+        self.assertRedirects(response, reverse('client_wellness'), fetch_redirect_response=False)
+        self.client.post(reverse('client_wellness'), {'mood': 5, 'stress': 1, 'reflection': 'Better.'})
+        checkins = WellnessCheckIn.objects.filter(user=self.owner)
+        self.assertEqual(checkins.count(), 1)
+        self.assertEqual(checkins.get().mood, 5)
+
+    def test_wellness_page_shows_coping_strategies(self):
+        self.client.force_login(self.owner)
+        content = self.client.get(reverse('client_wellness')).content.decode()
+        self.assertIn('Breathe slowly', content)
+
+    def test_help_page_shows_urgent_help_numbers(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('client_help'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Need urgent help in Rwanda?')
+        self.assertContains(response, 'Support is provided by qualified clinicians')
+
+    def test_dashboard_forms_card_counts_only_forms_needing_response(self):
+        answered = ClinicForm.objects.create(title='Answered form', created_by=self.staff, is_published=True)
+        ClinicForm.objects.create(title='Open form', created_by=self.staff, is_published=True)
+        ClinicFormResponse.objects.create(form=answered, user=self.owner)
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('dashboard'))
+        self.assertEqual(response.context['forms_needing_attention'], 1)
+
+    def test_dashboard_assessment_card_counts_completed_self_screenings(self):
+        Assessment.objects.create(
+            user=self.owner, assessment_type='anxiety', score=7, max_score=21, result='Mild',
+        )
+        Assessment.objects.create(
+            user=self.owner, assessment_type='depression', score=12, max_score=27, result='Moderate',
+        )
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('dashboard'))
+        self.assertEqual(response.context['assessment_count'], 2)
+
+    def test_dashboard_welcome_text_matches_brief(self):
+        self.client.force_login(self.owner)
+        content = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('Your personal space for mental health, growth and well-being.', content)
+        self.assertIn("don't have to walk this journey alone", html.unescape(content))

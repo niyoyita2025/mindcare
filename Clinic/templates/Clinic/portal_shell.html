@@ -125,11 +125,14 @@
         <a class="{% if portal_active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
         <a class="{% if portal_active == 'appointments' %}active{% endif %}" href="{% url 'appointments' %}"><i class="fa-regular fa-calendar-check"></i> Appointments{% if unread_clinic_notifications %}<span class="portal-status requested">{{ unread_clinic_notifications }}</span>{% endif %}</a>
         <a class="{% if portal_active == 'assessments' %}active{% endif %}" href="{% url 'assessments' %}"><i class="fa-regular fa-clipboard"></i> Assessments</a>
-        <a href="{% url 'client_assessments' %}"><i class="fa-solid fa-list-check"></i> My assessments</a>
+        <a class="{% if portal_active == 'results' %}active{% endif %}" href="{% url 'client_assessments' %}"><i class="fa-solid fa-list-check"></i> My assessment results</a>
+        <a class="{% if portal_active == 'assignments' %}active{% endif %}" href="{% url 'client_assignments' %}"><i class="fa-solid fa-clipboard-check"></i> My assignments</a>
         <a class="{% if portal_active == 'messages' %}active{% endif %}" href="{% url 'contact' %}"><i class="fa-regular fa-message"></i> Messages{% if unread_messages and message_alerts_enabled %}<span class="portal-status requested">{{ unread_messages }}</span>{% endif %}</a>
         <a class="{% if portal_active == 'resources' %}active{% endif %}" href="{% url 'resources' %}"><i class="fa-regular fa-folder-open"></i> Resources</a>
-        <a class="{% if portal_active == 'settings' %}active{% endif %}" href="{% url 'profile' %}"><i class="fa-regular fa-user"></i> Profile &amp; settings</a>
+        <a class="{% if portal_active == 'wellness' %}active{% endif %}" href="{% url 'client_wellness' %}"><i class="fa-solid fa-heart-pulse"></i> My mental wellness</a>
         <a class="{% if portal_active == 'forms' %}active{% endif %}" href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines"></i> My forms</a>
+        <a class="{% if portal_active == 'help' %}active{% endif %}" href="{% url 'client_help' %}"><i class="fa-solid fa-hands-holding-circle"></i> Get help &amp; support</a>
+        <a class="{% if portal_active == 'settings' %}active{% endif %}" href="{% url 'profile' %}"><i class="fa-regular fa-user"></i> Profile &amp; Settings</a>
       {% endif %}
     </nav>
     <div class="portal-side-bottom"><div class="portal-person">{% if client_profile and client_profile.image %}<img class="portal-avatar-photo" src="{{ client_profile.image.url }}" alt="">{% else %}<span class="portal-avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>{% endif %}<span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>{% if request.user.is_superuser %}Clinic administrator{% elif request.user.is_staff %}Authorized staff{% else %}Client account{% endif %}</small></span></div></div>

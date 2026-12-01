@@ -44,14 +44,14 @@ from .forms import (
     StaffManagementForm, AssignmentForm, AssignmentGradeForm, AssignmentGradeScaleForm, DeleteAccountForm,
     PasswordResetEmailForm, PasswordResetOTPForm, NewPasswordForm, WellnessCheckInForm,
     PublicPageSectionForm, PublicPageItemForm, WebsiteLogoForm, WebsiteDetailsForm,
-    WelcomeAudioSettingsForm, LegalDocumentForm, LegalDocumentSectionForm,
+    WelcomeAudioSettingsForm, LegalDocumentForm, LegalDocumentSectionForm, PublicInquiryForm,
 )
 from .models import (
     Appointment, Assessment, ChatPreference, ClientAssessment, ClientAssessmentQuestion,
     ClientAssessmentSubmission, ClientAssessmentAnswer, ClinicNotification, Message, Announcement, DashboardContent, AccountConsent, ClinicForm,
     ClinicFormField, ClinicFormResponse, ClinicFormAnswer, WebsiteSettings, TwoFactorDevice,
     ClientProfile, ClientActivitySession, StaffMember, Assignment, PasswordResetOTP,
-    PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument, LegalDocumentSection,
+    PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument, LegalDocumentSection, PublicInquiry,
 )
 
 User = get_user_model()
@@ -79,9 +79,13 @@ def startpage(request):
         is_published=True,
         section__is_published=True,
     )
+    public_section_list = list(public_sections)
     return render(request, 'Clinic/startpage.html', {
         'public_forms': public_forms,
-        'public_sections': public_sections,
+        'public_sections': public_section_list,
+        # Lookup by key so the homepage can show each brief section in the brief's order.
+        'section_by_key': {section.key: section for section in public_section_list},
+        'public_inquiry_form': PublicInquiryForm(),
         'public_hero': public_hero,
         'legal_documents': LegalDocument.objects.filter(is_published=True),
         'public_stats': {
@@ -671,7 +675,15 @@ def dashboard(request):
         'upcoming_appointments': upcoming_appointments,
         'latest_appointment': latest_appointment,
         'recent_messages': recent_messages,
-        'assessment_count': Assessment.objects.filter(user=request.user).count(),
+        # Completed = self-screening results plus clinic assessments the client has submitted or that were graded.
+        'assessment_count': (
+            Assessment.objects.filter(user=request.user).count()
+            + ClientAssessmentSubmission.objects.filter(
+                user=request.user, status__in=['submitted', 'graded'],
+            ).count()
+        ),
+        # Forms still waiting for this client's response (the card shows these, not every form).
+        'forms_needing_attention': sum(1 for clinic_form in assigned_forms if not clinic_form.my_responses),
         'assignments': assignments,
         'completed_assignments': completed_assignments,
         'client_assessments': client_assessments,
@@ -2981,3 +2993,94 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         if self.request.user.is_superuser:
             return User.objects.all()
         return User.objects.filter(id=self.request.user.id)
+
+
+def _public_section(key):
+    """Published section for a homepage/public page, with its published items attached."""
+    return PublicPageSection.objects.filter(key=key, is_published=True).prefetch_related(
+        Prefetch(
+            'items',
+            queryset=PublicPageItem.objects.filter(is_published=True).order_by('display_order', 'id'),
+            to_attr='published_items',
+        )
+    ).first()
+
+
+def public_unmasking(request):
+    return render(request, 'Clinic/public_unmasking.html', {
+        'unmasking_section': _public_section('unmasking'),
+    })
+
+
+@require_POST
+def submit_public_inquiry(request):
+    """Handle the contact form on the public homepage. No account is needed."""
+    form = PublicInquiryForm(request.POST)
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Thank you. Your message has been sent to the MindCare Haven team.')
+        return redirect(reverse('startpage') + '#contact')
+    for field_errors in form.errors.values():
+        for error in field_errors:
+            messages.error(request, error)
+    return redirect(reverse('startpage') + '#contact')
+
+
+@login_required
+def client_assignments(request):
+    role_redirect = non_client_redirect(request.user)
+    if role_redirect:
+        return role_redirect
+    today = timezone.localdate()
+    assignments = list(Assignment.objects.filter(client=request.user, is_published=True).order_by('due_date', 'due_time'))
+    open_items = [item for item in assignments if item.status in ('pending', 'in_progress')]
+    done_items = [item for item in assignments if item.status in ('submitted', 'completed')]
+    return render(request, 'Clinic/client_assignments.html', {
+        'open_assignments': open_items,
+        'done_assignments': done_items,
+        'overdue_count': sum(1 for item in open_items if item.due_date < today),
+        'today': today,
+        'portal_active': 'assignments',
+    })
+
+
+@login_required
+def client_wellness(request):
+    """My Mental Wellness: optional daily check-in, history, and coping strategies."""
+    role_redirect = non_client_redirect(request.user)
+    if role_redirect:
+        return role_redirect
+    today = timezone.localdate()
+    today_checkin = WellnessCheckIn.objects.filter(user=request.user, day=today).first()
+    if request.method == 'POST':
+        form = WellnessCheckInForm(request.POST, instance=today_checkin)
+        if form.is_valid():
+            checkin = form.save(commit=False)
+            checkin.user = request.user
+            checkin.day = today
+            checkin.save()
+            messages.success(request, 'Your private check-in has been saved.')
+            return redirect('client_wellness')
+        messages.error(request, 'Please choose a mood and stress level before saving.')
+    else:
+        form = WellnessCheckInForm(instance=today_checkin)
+    history = list(WellnessCheckIn.objects.filter(user=request.user).order_by('-day')[:14])
+    return render(request, 'Clinic/client_wellness.html', {
+        'wellness_form': form,
+        'today': today,
+        'today_checkin': today_checkin,
+        'history': history,
+        'strategies_section': _public_section('wellness'),
+        'portal_active': 'wellness',
+    })
+
+
+@login_required
+def client_help(request):
+    role_redirect = non_client_redirect(request.user)
+    if role_redirect:
+        return role_redirect
+    return render(request, 'Clinic/client_help.html', {
+        'help_section': _public_section('help'),
+        'portal_active': 'help',
+    })

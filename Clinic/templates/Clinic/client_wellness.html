@@ -1,0 +1,80 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}My mental wellness · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading">
+  <div>
+    <h1>My mental wellness</h1>
+    <p>A private space for mood check-ins, self-reflection and coping strategies. Your entries are visible only to you.</p>
+  </div>
+</header>
+
+<section class="portal-panel" style="margin-bottom:1rem">
+  <div class="portal-panel-head">
+    <div><h2><i class="fa-solid fa-heart-pulse"></i> Today's check-in</h2><span class="portal-muted">{{ today|date:'l, F j' }} · optional</span></div>
+    {% if today_checkin %}<span class="portal-status completed">Saved today</span>{% endif %}
+  </div>
+  <div class="portal-panel-body">
+    <form method="post" class="wellness-form">
+      {% csrf_token %}
+      {{ wellness_form.non_field_errors }}
+      <fieldset class="wellness-question">
+        <legend>How is your mood today?</legend>
+        {{ wellness_form.mood }}
+        {{ wellness_form.mood.errors }}
+      </fieldset>
+      <fieldset class="wellness-question">
+        <legend>How stressed do you feel?</legend>
+        {{ wellness_form.stress }}
+        {{ wellness_form.stress.errors }}
+      </fieldset>
+      <label class="wellness-question">Anything you want to reflect on? <span class="portal-muted">(optional)</span>
+        {{ wellness_form.reflection }}
+      </label>
+      <button class="portal-button primary" type="submit">Save check-in</button>
+    </form>
+  </div>
+</section>
+
+<section class="portal-panel" style="margin-bottom:1rem">
+  <div class="portal-panel-head"><h2>Coping strategies</h2></div>
+  <div class="portal-panel-body">
+    {% if strategies_section %}
+      {% if strategies_section.description %}<p class="portal-muted">{{ strategies_section.description }}</p>{% endif %}
+      <ul class="strategy-list">
+        {% for item in strategies_section.published_items %}<li><strong>{{ item.title }}</strong><span>{{ item.description }}</span></li>{% empty %}<li>No strategies have been published yet.</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p class="portal-empty">Coping strategies will appear here.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="portal-panel">
+  <div class="portal-panel-head"><h2>My recent check-ins</h2><span class="portal-muted">Last 14 days</span></div>
+  <div class="portal-panel-body">
+    {% for checkin in history %}
+    <article class="checkin-row">
+      <span class="checkin-day">{{ checkin.day|date:'M j' }}</span>
+      <span>Mood: <strong>{{ checkin.get_mood_display }}</strong></span>
+      <span>Stress: <strong>{{ checkin.get_stress_display }}</strong></span>
+      {% if checkin.reflection %}<span class="portal-muted">{{ checkin.reflection|truncatechars:90 }}</span>{% endif %}
+    </article>
+    {% empty %}
+    <p class="portal-empty">Your check-ins will be listed here once you save one.</p>
+    {% endfor %}
+  </div>
+</section>
+<style>
+.wellness-form{display:grid;gap:1rem}
+.wellness-question{border:1px solid #e2ece6;border-radius:12px;padding:.9rem 1rem;background:#fbfdfc;display:grid;gap:.5rem}
+.wellness-question legend{padding:0 .35rem;font-weight:700;font-size:.9rem}
+.wellness-question ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.wellness-question li label{display:inline-flex;gap:.35rem;align-items:center;border:1px solid var(--line,#dce8e2);border-radius:999px;padding:.35rem .75rem;cursor:pointer}
+.wellness-question textarea{width:100%;min-height:90px;border:1px solid var(--line,#dce8e2);border-radius:8px;padding:.6rem}
+.strategy-list{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.6rem}
+.strategy-list li{display:grid;gap:.15rem;padding:.7rem .9rem;border:1px solid #e2ece6;border-radius:10px}
+.strategy-list span{color:var(--portal-muted,#66766b);font-size:.9rem}
+.checkin-row{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #e9eff3}
+.checkin-day{font-weight:700;min-width:58px}
+</style>
+{% endblock %}

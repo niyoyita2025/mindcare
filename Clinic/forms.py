@@ -12,7 +12,7 @@ from .models import (
     Appointment, Assessment, Message, Announcement, DashboardContent, ClinicForm,
     ClinicFormField, WebsiteSettings, ClientProfile, StaffMember, Assignment,
     ClientAssessment, PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument,
-    LegalDocumentSection,
+    LegalDocumentSection, PublicInquiry,
 )
 
 User = get_user_model()
@@ -1207,3 +1207,25 @@ def build_client_assessment_form(assessment, data=None):
             generated = forms.CharField(label=question.prompt, max_length=2000)
         response_form.fields[field_name] = generated
     return response_form
+
+
+class PublicInquiryForm(forms.ModelForm):
+    """Contact form on the public homepage. Visitors do not need an account."""
+
+    class Meta:
+        model = PublicInquiry
+        fields = ['name', 'email', 'phone', 'message', 'consent_to_contact']
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'Your full name', 'autocomplete': 'name'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'you@example.com', 'autocomplete': 'email'}),
+            'phone': forms.TextInput(attrs={'placeholder': 'Optional', 'autocomplete': 'tel'}),
+            'message': forms.Textarea(attrs={'rows': 5, 'placeholder': 'How can we help you?'}),
+        }
+        labels = {
+            'consent_to_contact': 'I agree that MindCare Haven may contact me about my message.',
+        }
+
+    def clean_consent_to_contact(self):
+        if not self.cleaned_data.get('consent_to_contact'):
+            raise forms.ValidationError('Please confirm consent so we can reply to you.')
+        return True

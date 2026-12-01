@@ -37,6 +37,12 @@ urlpatterns = [
     path('password-reset-confirm/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(template_name='Clinic/password_reset_confirm.html'), name='password_reset_confirm'),
     path('password-reset-complete/', auth_views.PasswordResetCompleteView.as_view(template_name='Clinic/password_reset_complete.html'), name='password_reset_complete'),
 
+    path('unmasking/', views.public_unmasking, name='public_unmasking'),
+    path('inquiry/', views.submit_public_inquiry, name='submit_public_inquiry'),
+    path('assignments/', views.client_assignments, name='client_assignments'),
+    path('wellness/', views.client_wellness, name='client_wellness'),
+    path('help/', views.client_help, name='client_help'),
+
     # Admin URLs
     path('admin/dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('admin/users/', views.admin_users, name='admin_users'),

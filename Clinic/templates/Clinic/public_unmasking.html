@@ -1,0 +1,30 @@
+{% extends 'Clinic/base.html' %}
+{% block title %}The Unmasking Project · {{ website_settings.clinic_name }}{% endblock %}
+{% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.unmask-hero{padding:64px 0 34px;background:linear-gradient(135deg,#e3f0e5,#faf0e5)}
+.unmask-hero .tag{display:inline-block;margin-bottom:.6rem}
+.unmask-hero h1{margin:0 0 .6rem;font-size:clamp(2rem,5vw,3.4rem);line-height:1.08}
+.unmask-body{max-width:760px}
+.unmask-body p{color:var(--mut);line-height:1.7}
+.unmask-list{list-style:none;padding:0;margin:1.5rem 0;display:grid;gap:.6rem}
+.unmask-list li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;font-weight:600}
+</style>{% endblock %}
+{% block content %}
+<section class="unmask-hero">
+  <div class="w">
+    {% if unmasking_section.eyebrow %}<span class="tag">{{ unmasking_section.eyebrow }}</span>{% endif %}
+    <h1>{{ unmasking_section.heading|default:'The Unmasking Project' }}</h1>
+  </div>
+</section>
+<section>
+  <div class="w unmask-body">
+    {% if unmasking_section.description %}{{ unmasking_section.description|linebreaks }}{% else %}<p>Behind every smile is a story. Details of this project will appear here once the clinic publishes them.</p>{% endif %}
+    {% if unmasking_section.published_items %}
+    <p><strong>Our focus areas</strong></p>
+    <ul class="unmask-list">{% for item in unmasking_section.published_items %}<li>{{ item.title }}</li>{% endfor %}</ul>
+    {% endif %}
+    <p class="home-actions"><a class="btn" href="{% url 'startpage' %}#contact">Contact MindCare Haven</a> <a class="btn o" href="{% url 'startpage' %}">Back to home</a></p>
+  </div>
+</section>
+{% endblock %}

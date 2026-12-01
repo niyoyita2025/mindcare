@@ -1,0 +1,63 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}My assignments · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading">
+  <div>
+    <h1>My assignments</h1>
+    <p>Activities, instructions and deadlines shared by your care team.</p>
+  </div>
+</header>
+
+<div class="portal-grid metrics" style="margin-bottom:1rem">
+  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-list-check"></i> Open</span><strong>{{ open_assignments|length }}</strong><small>Waiting for you</small></div>
+  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-triangle-exclamation"></i> Past due</span><strong>{{ overdue_count }}</strong><small>{% if overdue_count %}Please check with your care team{% else %}Nothing overdue{% endif %}</small></div>
+  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-circle-check"></i> Completed</span><strong>{{ done_assignments|length }}</strong><small>Submitted or completed</small></div>
+</div>
+
+<section class="portal-panel" style="margin-bottom:1rem">
+  <div class="portal-panel-head"><h2>To do</h2></div>
+  <div class="portal-panel-body">
+    {% for assignment in open_assignments %}
+    <article class="assignment-row">
+      <div>
+        <h3>{{ assignment.title }}</h3>
+        <p class="portal-muted">Due {{ assignment.due_date|date:'F j, Y' }}{% if assignment.due_time %} at {{ assignment.due_time|time:'g:i A' }}{% endif %}{% if assignment.due_date < today %} · <strong>past due</strong>{% endif %}</p>
+        {% if assignment.description %}<p>{{ assignment.description|truncatechars:160 }}</p>{% endif %}
+      </div>
+      <div class="assignment-row-actions">
+        <span class="portal-status {% if assignment.priority == 'high' %}requested{% endif %}">{{ assignment.get_priority_display }} priority</span>
+        <a class="portal-button primary" href="{% url 'client_assignment' assignment.id %}">Open</a>
+      </div>
+    </article>
+    {% empty %}
+    <p class="portal-empty">You have no open assignments right now.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="portal-panel">
+  <div class="portal-panel-head"><h2>Completed</h2></div>
+  <div class="portal-panel-body">
+    {% for assignment in done_assignments %}
+    <article class="assignment-row">
+      <div>
+        <h3>{{ assignment.title }}</h3>
+        <p class="portal-muted">Due {{ assignment.due_date|date:'M j, Y' }}{% if assignment.submitted_at %} · Submitted {{ assignment.submitted_at|date:'M j, Y' }}{% endif %}</p>
+      </div>
+      <div class="assignment-row-actions">
+        <span class="portal-status completed">{{ assignment.get_status_display }}</span>
+        <a class="portal-button" href="{% url 'client_assignment' assignment.id %}">Review</a>
+      </div>
+    </article>
+    {% empty %}
+    <p class="portal-empty">Completed assignments will appear here.</p>
+    {% endfor %}
+  </div>
+</section>
+<style>
+.assignment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.9rem 0;border-bottom:1px solid #e9eff3}
+.assignment-row h3{margin:0 0 .25rem;font-size:1rem}.assignment-row p{margin:.2rem 0}
+.assignment-row-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem;flex-shrink:0}
+@media(max-width:600px){.assignment-row{flex-direction:column}.assignment-row-actions{align-items:flex-start}}
+</style>
+{% endblock %}

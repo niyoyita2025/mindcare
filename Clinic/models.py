@@ -682,6 +682,19 @@ class PublicPageSection(models.Model):
         ('resources', 'News and wellness resources'),
         ('testimonials', 'Kind words from our clients'),
         ('faqs', 'Common questions'),
+        ('welcome', 'Welcome to MindCare Haven'),
+        ('why', 'Why choose MindCare Haven'),
+        ('services', 'How we can support you'),
+        ('awareness', 'Mental health awareness and education'),
+        ('featured', 'Featured mental health resources'),
+        ('assess', 'Mental health self-assessment'),
+        ('unmasking', 'The Unmasking Project'),
+        ('community', 'Community impact and youth engagement'),
+        ('help', 'Need someone to talk to?'),
+        ('partners', 'Our partners and collaborators'),
+        ('join', 'Join the MindCare Haven community'),
+        ('contact_cta', 'Contact and final call to action'),
+        ('wellness', 'Coping strategies for your wellness'),
     ]
 
     key = models.CharField(max_length=20, choices=SECTION_CHOICES, unique=True)
@@ -755,3 +768,23 @@ class PasswordResetOTP(models.Model):
 
     def __str__(self):
         return f'Password reset verification for {self.user}'
+
+
+class PublicInquiry(models.Model):
+    """A message sent from the public homepage contact form (no account needed)."""
+
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=40, blank=True)
+    message = models.TextField(max_length=2000)
+    consent_to_contact = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_handled = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'public inquiry'
+        verbose_name_plural = 'public inquiries'
+
+    def __str__(self):
+        return f'{self.name} <{self.email}>'
