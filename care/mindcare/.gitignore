@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.venv/
+venv/
+mind/
+
+# Django local data - never commit client records or uploads
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+private_media/
+# Uploads: only public website images are committed; client photos stay out.
+media/*
+!media/clinic/
+media/clinic/*
+!media/clinic/public-page/
+!media/clinic/branding/
+!media/clinic/resources/
+!media/clinic/legal/
+!media/clinic/forms/
+!media/clinic/staff/
+staticfiles/
+
+# Secrets
+.env
+*.env

@@ -9,6 +9,7 @@ services:
     name: mindcare
     runtime: python
     plan: free
+    rootDir: care/mindcare
     buildCommand: ./build.sh
     startCommand: gunicorn mindcare.wsgi:application
     envVars:
