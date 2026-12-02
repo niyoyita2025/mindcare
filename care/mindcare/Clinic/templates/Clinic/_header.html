@@ -37,6 +37,7 @@
                         <a class="site-account-signout" href="{% url 'logout' %}">{% trans "Sign out" %}</a>
                     </div>
                 </details>
+                <a class="site-nav-logout" href="{% url 'logout' %}">{% trans "Log out" %}</a>
             {% else %}
                 <a href="{% url 'startpage' %}">{% trans "Home" %}</a>
                 <a href="{% url 'public_about' %}">{% trans "About Us" %}</a>

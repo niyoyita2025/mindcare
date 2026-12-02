@@ -45,6 +45,7 @@
         .site-footer-logo,.site-footer-mark { width:42px; height:42px; flex:0 0 42px; border:1px solid rgba(255,255,255,.25); border-radius:50%; object-fit:contain; padding:3px; background:#fff; }
         .site-footer-mark { display:grid; place-items:center; color:#fff; background:var(--clinic-primary,#1e6f5c); }
         .site-footer-intro { max-width:330px; margin:0; color:#b9cfcd; font-size:.88rem; line-height:1.7; }
+        .site-footer-social-list{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;margin:0}.site-footer-social-tile{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:1.05rem;text-decoration:none}.site-footer-social-tile:hover,.site-footer-social-tile:focus-visible{background:rgba(255,255,255,.18);outline:2px solid #fff;outline-offset:2px}.site-footer-social-note{margin:.6rem 0 0;color:#b9cfcd;font-size:.8rem}.site-nav-logout{display:inline-flex;align-items:center;padding:.45rem .9rem;border-radius:999px;border:1px solid currentColor;text-decoration:none;font-weight:600}
         .site-footer h2 { margin:0 0 .9rem; color:#fff; font-size:.88rem; font-weight:700; letter-spacing:.04em; }
         .site-footer-contact { display:grid; align-content:start; gap:.65rem; }
         .site-footer-contact a,.site-footer-contact span { display:flex; align-items:flex-start; gap:.55rem; color:#c4d8d6; font-size:.84rem; line-height:1.5; overflow-wrap:anywhere; }
@@ -175,9 +176,10 @@
                 <h2>Follow us</h2>
                 <ul class="site-footer-social-list">
                     {% for link in footer_social_links %}
-                    <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ link.get_platform_display }}"><i class="{{ link.icon_class }}" aria-hidden="true"></i><span>{{ link.label|default:link.get_platform_display }}</span></a></li>
+                    <li><a class="site-footer-social-tile" href="{{ link.url }}" target="_blank" rel="noopener noreferrer" title="{{ link.label|default:link.get_platform_display }}" aria-label="{{ link.label|default:link.get_platform_display }}"><i class="{{ link.icon_class }}" aria-hidden="true"></i></a></li>
                     {% endfor %}
                 </ul>
+                <p class="site-footer-social-note">Opens in a new tab.</p>
             </section>
             {% endif %}
             <section class="site-footer-mobile-money" aria-label="Mobile Money providers">
