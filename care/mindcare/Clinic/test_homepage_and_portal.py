@@ -258,3 +258,29 @@ class SocialLinksAndInnovationTests(TestCase):
         self.client.force_login(admin_user)
         response = self.client.get('/clinic-console/Clinic/sociallink/')
         self.assertEqual(response.status_code, 200)
+
+
+class AdminSidebarTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.admin_user = User.objects.create_superuser(
+            username='sidebar-admin', email='sidebar@example.test', password=PASSWORD,
+        )
+
+    def test_admin_sidebar_is_grouped_into_sections(self):
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        for heading in ['Website management', 'Client management', 'Content management', 'Team &amp; account']:
+            self.assertContains(response, heading)
+        self.assertContains(response, reverse('admin_forms'))
+        self.assertContains(response, reverse('admin_public_pages'))
+
+    def test_admin_pages_still_load_from_sidebar_links(self):
+        self.client.force_login(self.admin_user)
+        # The public-pages entry redirects to its first section by design.
+        self.assertEqual(self.client.get(reverse('admin_public_pages')).status_code, 302)
+        for name in ['admin_users', 'admin_messages', 'admin_forms',
+                     'admin_assessments', 'admin_assignments', 'admin_announcements', 'admin_staff',
+                     'admin_settings', 'admin_dashboard_content', 'admin_appointments', 'admin_activity']:
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)

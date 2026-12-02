@@ -11,6 +11,8 @@
   .portal-brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; color:#fff; background:var(--portal-primary); }
   .portal-brand-mark[hidden] { display:none; }
   .portal-side-nav { display:grid; gap:.25rem; }
+  .portal-side-group { margin:.85rem .7rem .2rem; color:#7d8f86; font-size:.68rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .portal-side-group small { font:inherit; }
   .portal-side-nav a { display:flex; align-items:center; gap:.7rem; min-height:40px; padding:.6rem .7rem; border-radius:8px; color:#66766b; font-size:.88rem; text-decoration:none; }
   .portal-side-nav a:hover,.portal-side-nav a.active { color:var(--portal-primary); background:color-mix(in srgb,var(--portal-secondary) 56%,white); }
   .portal-side-nav i { width:18px; text-align:center; }
@@ -98,20 +100,24 @@
     <nav class="portal-side-nav" aria-label="Main navigation">
       {% if request.user.is_superuser %}
         <a class="{% if portal_active == 'dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
-        <a class="{% if portal_active == 'appointments' %}active{% endif %}" href="{% url 'admin_appointments' %}"><i class="fa-regular fa-calendar-check"></i> Appointments</a>
+        <div class="portal-side-group"><small>Website management</small></div>
+        <a class="{% if portal_active == 'public_page' %}active{% endif %}" href="{% url 'admin_public_pages' %}"><i class="fa-solid fa-window-maximize"></i> Homepage &amp; public pages</a>
+        <a class="{% if portal_active == 'legal_documents' %}active{% endif %}" href="{% url 'admin_legal_documents' %}"><i class="fa-solid fa-scale-balanced"></i> Legal documents</a>
+        <a class="{% if portal_active == 'settings' %}active{% endif %}" href="{% url 'admin_settings' %}"><i class="fa-solid fa-gear"></i> Website settings</a>
+        <div class="portal-side-group"><small>Client management</small></div>
         <a class="{% if portal_active == 'clients' %}active{% endif %}" href="{% url 'admin_users' %}"><i class="fa-solid fa-users"></i> Clients</a>
-        <a class="{% if portal_active == 'activity' %}active{% endif %}" href="{% url 'admin_activity' %}"><i class="fa-regular fa-clock"></i> Activity time</a>
-        <a class="{% if portal_active == 'staff' %}active{% endif %}" href="{% url 'admin_staff' %}"><i class="fa-solid fa-user-doctor"></i> Staff</a>
-        <a class="{% if portal_active == 'assignments' %}active{% endif %}" href="{% url 'admin_assignments' %}"><i class="fa-solid fa-list-check"></i> Assignments</a>
-        <a class="{% if portal_active == 'public_page' %}active{% endif %}" href="{% url 'admin_public_pages' %}"><i class="fa-solid fa-window-maximize"></i> Public Page Management</a>
-        <a class="{% if portal_active == 'legal_documents' %}active{% endif %}" href="{% url 'admin_legal_documents' %}"><i class="fa-solid fa-scale-balanced"></i> Legal Documents</a>
-        <a class="{% if portal_active == 'assessments' %}active{% endif %}" href="{% url 'admin_assessments' %}"><i class="fa-regular fa-clipboard"></i> Assessments</a>
+        <a class="{% if portal_active == 'appointments' %}active{% endif %}" href="{% url 'admin_appointments' %}"><i class="fa-regular fa-calendar-check"></i> Appointments</a>
         <a class="{% if portal_active == 'messages' %}active{% endif %}" href="{% url 'admin_messages' %}"><i class="fa-regular fa-message"></i> Messages{% if unread_messages %}<span class="portal-status requested">{{ unread_messages }}</span>{% endif %}</a>
-        <a class="{% if portal_active == 'resources' %}active{% endif %}" href="{% url 'admin_dashboard_content' %}"><i class="fa-regular fa-folder-open"></i> Resources</a>
-        <a class="{% if portal_active == 'settings' %}active{% endif %}" href="{% url 'admin_settings' %}"><i class="fa-solid fa-gear"></i> Settings</a>
-        <a class="{% if portal_active == 'profile' %}active{% endif %}" href="{% url 'profile' %}"><i class="fa-regular fa-user"></i> Account security</a>
+        <a class="{% if portal_active == 'activity' %}active{% endif %}" href="{% url 'admin_activity' %}"><i class="fa-regular fa-clock"></i> Activity time</a>
+        <div class="portal-side-group"><small>Content management</small></div>
+        <a class="{% if portal_active == 'resources' %}active{% endif %}" href="{% url 'admin_dashboard_content' %}"><i class="fa-regular fa-folder-open"></i> Resources &amp; articles</a>
         <a class="{% if portal_active == 'forms' %}active{% endif %}" href="{% url 'admin_forms' %}"><i class="fa-regular fa-file-lines"></i> Forms</a>
+        <a class="{% if portal_active == 'assessments' %}active{% endif %}" href="{% url 'admin_assessments' %}"><i class="fa-regular fa-clipboard"></i> Assessments</a>
+        <a class="{% if portal_active == 'assignments' %}active{% endif %}" href="{% url 'admin_assignments' %}"><i class="fa-solid fa-list-check"></i> Assignments</a>
         <a class="{% if portal_active == 'announcements' %}active{% endif %}" href="{% url 'admin_announcements' %}"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
+        <div class="portal-side-group"><small>Team &amp; account</small></div>
+        <a class="{% if portal_active == 'staff' %}active{% endif %}" href="{% url 'admin_staff' %}"><i class="fa-solid fa-user-doctor"></i> Staff</a>
+        <a class="{% if portal_active == 'profile' %}active{% endif %}" href="{% url 'profile' %}"><i class="fa-regular fa-user"></i> Account security</a>
         <a href="{% url 'admin:index' %}"><i class="fa-solid fa-arrow-up-right-from-square"></i> System console</a>
       {% elif request.user.is_staff %}
         <a class="{% if portal_active == 'messages' %}active{% endif %}" href="{% url 'admin_messages' %}"><i class="fa-regular fa-message"></i> Messages</a>
