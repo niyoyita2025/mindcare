@@ -41,11 +41,19 @@
                 <a href="{% url 'startpage' %}">{% trans "Home" %}</a>
                 <a href="{% url 'public_about' %}">{% trans "About Us" %}</a>
                 <a href="{% url 'public_services' %}">{% trans "Services" %}</a>
-                <a href="{% url 'public_innovation' %}">{% trans "AI, IoT and ML" %}</a>
-                <a href="{% url 'startpage' %}#assessments">{% trans "Assessments" %}</a>
-                <a href="{% url 'startpage' %}#resources">{% trans "Resources" %}</a>
-                <a href="{% url 'register' %}">{% trans "Book a Session" %}</a>
-                <a href="{% url 'startpage' %}#contact">{% trans "Contact" %}</a>
+                <details class="site-account-menu site-more-menu">
+                    <summary>
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                        <span>{% trans "Menu" %}</span>
+                    </summary>
+                    <div class="site-account-panel">
+                        <a href="{% url 'public_innovation' %}">{% trans "AI, IoT and ML" %}</a>
+                        <a href="{% url 'startpage' %}#assessments">{% trans "Assessments" %}</a>
+                        <a href="{% url 'startpage' %}#resources">{% trans "Resources" %}</a>
+                        <a href="{% url 'register' %}">{% trans "Book a Session" %}</a>
+                        <a href="{% url 'startpage' %}#contact">{% trans "Contact" %}</a>
+                    </div>
+                </details>
                 <a href="{% url 'login' %}">{% trans "Login" %}</a>
                 <a class="site-nav-primary" href="{% url 'register' %}">{% trans "Sign Up" %}</a>
             {% endif %}
