@@ -170,6 +170,16 @@
                 {% if website_settings.contact_address %}<span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ website_settings.contact_address }}</span>{% endif %}
                 {% if not website_settings.contact_email and not website_settings.contact_phone and not website_settings.contact_address %}<span class="site-footer-contact-empty">Clinic contact details will appear here.</span>{% endif %}
             </section>
+            {% if footer_social_links %}
+            <section class="site-footer-social" aria-label="Follow us">
+                <h2>Follow us</h2>
+                <ul class="site-footer-social-list">
+                    {% for link in footer_social_links %}
+                    <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ link.get_platform_display }}"><i class="{{ link.icon_class }}" aria-hidden="true"></i><span>{{ link.label|default:link.get_platform_display }}</span></a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
             <section class="site-footer-mobile-money" aria-label="Mobile Money providers">
                 <h2>Mobile Money</h2>
                 <p>MTN na Airtel</p>

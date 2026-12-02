@@ -3165,3 +3165,10 @@ def client_help(request):
         'help_section': _public_section('help'),
         'portal_active': 'help',
     })
+
+
+def public_innovation(request):
+    """AI, IoT and machine-learning work, managed by the administrator as a public section."""
+    return render(request, 'Clinic/public_innovation.html', {
+        'innovation_section': _public_section('innovation'),
+    })

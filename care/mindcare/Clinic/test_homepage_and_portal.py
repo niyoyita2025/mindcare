@@ -215,3 +215,46 @@ class ClientPortalTests(TestCase):
         content = self.client.get(reverse('dashboard')).content.decode()
         self.assertIn('Your personal space for mental health, growth and well-being.', content)
         self.assertIn("don't have to walk this journey alone", html.unescape(content))
+
+
+class SocialLinksAndInnovationTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+
+    def test_published_social_link_appears_in_footer(self):
+        from .models import SocialLink
+        SocialLink.objects.create(platform='facebook', url='https://facebook.com/mindcarehaven', is_published=True)
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertIn('https://facebook.com/mindcarehaven', content)
+        self.assertIn('Follow us', content)
+
+    def test_unpublished_social_link_is_hidden(self):
+        from .models import SocialLink
+        SocialLink.objects.create(platform='instagram', url='https://instagram.com/hidden', is_published=False)
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertNotIn('https://instagram.com/hidden', content)
+
+    def test_social_link_icon_matches_platform(self):
+        from .models import SocialLink
+        link = SocialLink(platform='youtube', url='https://youtube.com/@mindcare')
+        self.assertIn('fa-youtube', link.icon_class)
+
+    def test_innovation_page_lists_ai_iot_ml_cards(self):
+        response = self.client.get(reverse('public_innovation'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Artificial intelligence (AI)')
+        self.assertContains(response, 'Internet of Things (IoT)')
+        self.assertContains(response, 'Machine learning (ML)')
+
+    def test_header_links_to_innovation_page(self):
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertIn(reverse('public_innovation'), content)
+
+    def test_admin_can_open_social_link_list(self):
+        from django.contrib.auth import get_user_model
+        admin_user = get_user_model().objects.create_superuser(
+            username='social-admin', email='social@example.test', password=PASSWORD,
+        )
+        self.client.force_login(admin_user)
+        response = self.client.get('/clinic-console/Clinic/sociallink/')
+        self.assertEqual(response.status_code, 200)

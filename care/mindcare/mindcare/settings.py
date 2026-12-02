@@ -88,6 +88,7 @@ TEMPLATES = [
                 'Clinic.context_processors.homepage_content',
                 'Clinic.context_processors.client_profile',
                 'Clinic.context_processors.clinic_notifications',
+                'Clinic.context_processors.social_links',
             ],
         },
     },

@@ -1,6 +1,6 @@
 import json
 
-from .models import ClientProfile, ClinicNotification, WebsiteSettings
+from .models import ClientProfile, ClinicNotification, SocialLink, WebsiteSettings
 
 
 def _safe_json(value, fallback):
@@ -94,3 +94,8 @@ def clinic_notifications(request):
             is_read=False,
         ).count(),
     }
+
+
+def social_links(request):
+    """Published social-media links for the footer on every public page."""
+    return {'footer_social_links': SocialLink.objects.filter(is_published=True)}

@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from .models import (
     AccountConsent, ClientProfile, ClientActivitySession, DashboardContent, ClinicForm, ClinicFormField,
-    ClinicFormResponse, ClinicFormAnswer, PublicInquiry,
+    ClinicFormResponse, ClinicFormAnswer, PublicInquiry, SocialLink,
 )
 
 admin.site.index_template = 'Clinic/admin_index.html'
@@ -103,3 +103,14 @@ class PublicInquiryAdmin(admin.ModelAdmin):
     def mark_not_handled(self, request, queryset):
         updated = queryset.update(is_handled=False)
         self.message_user(request, f'{updated} inquiry(ies) marked as not handled.')
+
+
+@admin.register(SocialLink)
+class SocialLinkAdmin(admin.ModelAdmin):
+    """Choose a social platform, paste its link, and publish or hide it in the footer."""
+
+    list_display = ('platform', 'label', 'url', 'display_order', 'is_published')
+    list_editable = ('display_order', 'is_published')
+    list_filter = ('platform', 'is_published')
+    search_fields = ('label', 'url')
+    ordering = ('display_order', 'id')

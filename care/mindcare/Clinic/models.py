@@ -695,6 +695,7 @@ class PublicPageSection(models.Model):
         ('join', 'Join the MindCare Haven community'),
         ('contact_cta', 'Contact and final call to action'),
         ('wellness', 'Coping strategies for your wellness'),
+        ('innovation', 'Innovation: AI, IoT and machine learning'),
     ]
 
     key = models.CharField(max_length=20, choices=SECTION_CHOICES, unique=True)
@@ -788,3 +789,45 @@ class PublicInquiry(models.Model):
 
     def __str__(self):
         return f'{self.name} <{self.email}>'
+
+
+class SocialLink(models.Model):
+    """A social-media account shown in the website footer. Managed by the administrator."""
+
+    PLATFORM_CHOICES = [
+        ('facebook', 'Facebook'),
+        ('instagram', 'Instagram'),
+        ('x', 'X (Twitter)'),
+        ('linkedin', 'LinkedIn'),
+        ('youtube', 'YouTube'),
+        ('tiktok', 'TikTok'),
+        ('whatsapp', 'WhatsApp'),
+        ('other', 'Other'),
+    ]
+
+    platform = models.CharField(max_length=20, choices=PLATFORM_CHOICES, default='facebook')
+    label = models.CharField(max_length=60, blank=True, help_text='Optional text shown next to the icon.')
+    url = models.URLField(max_length=300)
+    display_order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'social media link'
+        verbose_name_plural = 'social media links'
+
+    def __str__(self):
+        return self.label or self.get_platform_display()
+
+    @property
+    def icon_class(self):
+        return {
+            'facebook': 'fa-brands fa-facebook-f',
+            'instagram': 'fa-brands fa-instagram',
+            'x': 'fa-brands fa-x-twitter',
+            'linkedin': 'fa-brands fa-linkedin-in',
+            'youtube': 'fa-brands fa-youtube',
+            'tiktok': 'fa-brands fa-tiktok',
+            'whatsapp': 'fa-brands fa-whatsapp',
+        }.get(self.platform, 'fa-solid fa-link')

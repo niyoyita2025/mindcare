@@ -38,6 +38,7 @@ urlpatterns = [
     path('password-reset-complete/', auth_views.PasswordResetCompleteView.as_view(template_name='Clinic/password_reset_complete.html'), name='password_reset_complete'),
 
     path('unmasking/', views.public_unmasking, name='public_unmasking'),
+    path('innovation/', views.public_innovation, name='public_innovation'),
     path('inquiry/', views.submit_public_inquiry, name='submit_public_inquiry'),
     path('assignments/', views.client_assignments, name='client_assignments'),
     path('wellness/', views.client_wellness, name='client_wellness'),
