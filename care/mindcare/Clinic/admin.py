@@ -2,10 +2,25 @@ from django.contrib import admin
 
 from .models import (
     AccountConsent, ClientProfile, ClientActivitySession, DashboardContent, ClinicForm, ClinicFormField,
-    ClinicFormResponse, ClinicFormAnswer, PublicInquiry, SocialLink,
+    ClinicFormResponse, ClinicFormAnswer, EmailLog, PublicInquiry, SocialLink,
 )
 
 admin.site.index_template = 'Clinic/admin_index.html'
+
+
+@admin.register(EmailLog)
+class EmailLogAdmin(admin.ModelAdmin):
+    """Read-only record of site email. Entries are written automatically by the sending code."""
+    list_display = ('created_at', 'purpose', 'recipient', 'subject', 'status', 'detail')
+    list_filter = ('status', 'purpose')
+    search_fields = ('recipient', 'subject')
+    readonly_fields = ('created_at', 'purpose', 'recipient', 'subject', 'status', 'detail')
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(ClientProfile)

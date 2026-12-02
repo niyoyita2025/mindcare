@@ -1,0 +1,44 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}IoT sensors · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading">
+  <div>
+    <h1>IoT sensors</h1>
+    <p>Sensor readings are watched in the sensor monitoring app. This page keeps the link to that app in one place, so the sidebar and this page always point to the same address.</p>
+  </div>
+  {% if sensor_url %}
+  <a class="portal-button primary" href="{{ sensor_url }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Open sensor monitoring</a>
+  {% endif %}
+</header>
+
+<div class="portal-grid two">
+  <section class="portal-panel">
+    <div class="portal-panel-head"><h2>Sensor monitoring</h2></div>
+    <div class="portal-panel-body">
+      {% if sensor_url %}
+        <p style="margin-top:0">The sidebar link and the button above open this address in a new tab:</p>
+        <p><a href="{{ sensor_url }}" target="_blank" rel="noopener noreferrer" style="word-break:break-all">{{ sensor_url }}</a></p>
+      {% else %}
+        <p class="portal-empty" style="margin:0">No address is set, so the sidebar link is hidden. Add an address on the right to show it again.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="portal-panel">
+    <div class="portal-panel-head"><h2>Change the address</h2></div>
+    <div class="portal-panel-body">
+      <form method="post" class="portal-form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_link">
+        <p class="full">
+          <label for="{{ link_form.sensor_monitoring_url.id_for_label }}">{{ link_form.sensor_monitoring_url.label }}</label>
+          {{ link_form.sensor_monitoring_url }}
+        </p>
+        {% for error in link_form.sensor_monitoring_url.errors %}<p class="full" style="color:#b44b55">{{ error }}</p>{% endfor %}
+        <p class="full" style="margin:0"><small class="portal-muted">{{ link_form.sensor_monitoring_url.help_text }}</small></p>
+        <p class="full" style="margin:.5rem 0 0"><button class="portal-button primary" type="submit">Save address</button></p>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

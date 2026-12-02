@@ -1,0 +1,100 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Analytics & insights · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<style>
+  /* One series, one colour: the clinic's primary colour. Bars are thin, rounded at the top and sit on a baseline. */
+  .viz-bars { position:relative; display:flex; align-items:flex-end; gap:3px; height:170px; padding-top:1.4rem; border-bottom:1px solid var(--portal-line); }
+  .viz-bar { position:relative; flex:1 1 0; min-width:0; height:100%; display:flex; align-items:flex-end; border-radius:4px 4px 0 0; outline:none; }
+  .viz-bar i { display:block; width:100%; border-radius:4px 4px 0 0; background:var(--portal-primary); }
+  .viz-bar:hover i,.viz-bar:focus-visible i { opacity:.78; }
+  .viz-bar:focus-visible { box-shadow:0 0 0 2px var(--portal-primary); }
+  .viz-tip { display:none; position:absolute; left:50%; bottom:calc(var(--h) + 6px); transform:translateX(-50%); z-index:2; padding:.3rem .5rem; border-radius:6px; background:#26364a; color:#fff; font-size:.72rem; white-space:nowrap; pointer-events:none; }
+  .viz-bar:hover .viz-tip,.viz-bar:focus-visible .viz-tip { display:block; }
+  .viz-axis { display:flex; justify-content:space-between; margin-top:.35rem; color:var(--portal-muted); font-size:.72rem; }
+  .insight-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem 1rem; padding:.7rem 0; border-bottom:1px solid #e9eff3; }
+  .insight-row:last-child { border-bottom:0; }
+  .insight-row span i { color:var(--portal-primary); width:18px; text-align:center; }
+</style>
+
+<header class="portal-page-heading">
+  <div>
+    <h1>Analytics &amp; insights</h1>
+    <p>These figures update automatically from the website. Period shown: {{ month_start|date:'M j' }} to {{ today|date:'M j, Y' }}.</p>
+  </div>
+</header>
+
+<div class="portal-grid metrics" style="margin-bottom:1rem">
+  {% for tile in metric_tiles %}
+  <div class="portal-stat">
+    <span class="stat-label"><i class="{{ tile.icon }}" aria-hidden="true"></i> {{ tile.label }}</span>
+    <strong>{{ tile.value }}</strong>
+    <small>{{ tile.caption }}</small>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="portal-grid two" style="margin-bottom:1rem">
+  <section class="portal-panel">
+    <div class="portal-panel-head"><h2>Automatic insights</h2><span class="portal-muted">Simple rules applied to live data</span></div>
+    <div class="portal-panel-body">
+      {% for item in insights %}
+      <div class="insight-row">
+        <span><i class="{{ item.icon }}" aria-hidden="true"></i> {{ item.text }}</span>
+        <a class="portal-button" href="{{ item.url }}">{{ item.action }}</a>
+      </div>
+      {% empty %}
+      <p class="portal-empty" style="margin:0">Nothing needs attention right now.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="portal-panel">
+    <div class="portal-panel-head"><h2>Appointments by status</h2><span class="portal-muted">All time</span></div>
+    <div class="portal-panel-body portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>Status</th><th>Appointments</th></tr></thead>
+        <tbody>
+          {% for row in appointment_rows %}
+          <tr><td>{{ row.label }}</td><td>{{ row.total }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="portal-grid two">
+  {% for chart in charts %}
+  <section class="portal-panel">
+    <div class="portal-panel-head">
+      <div><h2>{{ chart.title }}</h2><span class="portal-muted">{{ chart.caption }}</span></div>
+      <span class="portal-muted" style="white-space:nowrap">{{ chart.total }} in total</span>
+    </div>
+    <div class="portal-panel-body">
+      <div class="viz-bars">
+        {% for day in chart.days %}
+        <span class="viz-bar" tabindex="0" style="--h: {{ day.height }}%">
+          <i style="height: {{ day.height }}%"></i>
+          <span class="viz-tip">{{ day.count }} on {{ day.date|date:'M j' }}</span>
+        </span>
+        {% endfor %}
+      </div>
+      <div class="viz-axis"><span>{{ chart.days.0.date|date:'M j' }}</span><span>Today</span></div>
+      <details style="margin-top:.8rem">
+        <summary class="portal-muted" style="cursor:pointer">Show these numbers as a table</summary>
+        <div class="portal-table-wrap" style="margin-top:.5rem">
+          <table class="portal-table">
+            <thead><tr><th>Day</th><th>Count</th></tr></thead>
+            <tbody>
+              {% for day in chart.days %}
+              <tr><td>{{ day.date|date:'M j, Y' }}</td><td>{{ day.count }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

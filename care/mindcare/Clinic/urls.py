@@ -1,6 +1,6 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from . import views
+from . import admin_insights, views
 
 urlpatterns = [
     path('', views.startpage, name='startpage'),
@@ -66,6 +66,9 @@ urlpatterns = [
     path('admin/settings/', views.admin_settings, name='admin_settings'),
     path('admin/messages/', views.admin_messages, name='admin_messages'),
     path('admin/wellness/', views.admin_wellness_checkins, name='admin_wellness_checkins'),
+    path('admin/email/', admin_insights.email_management, name='admin_email'),
+    path('admin/iot/', admin_insights.iot_sensors, name='admin_iot'),
+    path('admin/analytics/', admin_insights.analytics, name='admin_analytics'),
     path('admin/messages/<int:user_id>/', views.admin_message_detail, name='admin_message_detail'),
     path('messages/<int:message_id>/image/', views.message_attachment, name='message_attachment'),
 

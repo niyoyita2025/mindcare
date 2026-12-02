@@ -11,7 +11,6 @@ Security notes:
 - Codes are never written to logs. Delivery failures log the exception class only,
   because provider error text can echo the recipient address.
 """
-import logging
 import re
 import secrets
 
@@ -19,6 +18,8 @@ from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+
+from .email_log import send_logged_email
 
 # A code is valid for exactly three minutes from the moment it is issued.
 OTP_LIFETIME_SECONDS = 180
@@ -32,7 +33,6 @@ OTP_MAX_RESENDS = 3
 OTP_MAX_ISSUES_PER_HOUR = 5
 
 OTP_PATTERN = re.compile(r'^\d{6}$')
-logger = logging.getLogger(__name__)
 
 
 class OTPDeliveryError(Exception):
@@ -89,12 +89,7 @@ def send_verification_email(*, recipient, purpose_label, code, clinic_name):
         to=[recipient],
     )
     message.attach_alternative(render_to_string('Clinic/emails/otp_email.html', context), 'text/html')
-    try:
-        accepted = message.send(fail_silently=False)
-    except Exception as exc:  # Provider, network or timeout failure.
-        logger.warning('OTP email for %s was not accepted by the mail provider (%s).', purpose_label, type(exc).__name__)
-        raise OTPDeliveryError from None
-    if not accepted:
-        logger.warning('OTP email for %s returned no acceptance from the mail provider.', purpose_label)
+    # Every attempt is recorded in the email log (Email management); the code itself is never logged.
+    if not send_logged_email(message, purpose=purpose_label):
         raise OTPDeliveryError
     return True

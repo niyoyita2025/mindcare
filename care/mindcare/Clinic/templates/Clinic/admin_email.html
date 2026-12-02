@@ -1,0 +1,74 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% block title %}Email management · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<header class="portal-page-heading">
+  <div>
+    <h1>Email management</h1>
+    <p>Every email the site sends is recorded here automatically: sign-up codes and password-reset codes. Verification codes are never stored in this log.</p>
+  </div>
+</header>
+
+{% if not really_delivers %}
+<section class="portal-panel" style="margin-bottom:1rem;border-color:#f1dca8">
+  <div class="portal-panel-body"><strong><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Emails are not being delivered.</strong> {{ service_label }}. Set BREVO_API_KEY on the server to send real email.</div>
+</section>
+{% endif %}
+
+<div class="portal-grid metrics" style="margin-bottom:1rem">
+  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-server" aria-hidden="true"></i> Sending service</span><strong style="font-size:1rem;line-height:1.3;overflow-wrap:anywhere">{{ service_label }}</strong><small>{% if brevo_configured %}Brevo API key is set on the server{% else %}No Brevo API key is set{% endif %}</small></div>
+  <div class="portal-stat"><span class="stat-label"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Sender address</span><strong style="font-size:.95rem;line-height:1.3;word-break:break-all">{{ sender_address }}</strong><small>Must be a sender verified in Brevo</small></div>
+  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Accepted, last 7 days</span><strong>{{ sent_week }}</strong><small>Accepted by the mail provider</small></div>
+  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Failed, last 7 days</span><strong>{{ failed_week }}</strong><small>{% if failed_week %}Look at the failed rows below{% else %}No failures recorded{% endif %}</small></div>
+</div>
+
+<div class="portal-grid two">
+  <section class="portal-panel">
+    <div class="portal-panel-head">
+      <h2>Email log</h2>
+      <nav class="portal-inline-form" aria-label="Filter the log by result">
+        <a class="portal-button{% if not status_filter %} primary{% endif %}" href="{% url 'admin_email' %}">All</a>
+        <a class="portal-button{% if status_filter == 'sent' %} primary{% endif %}" href="{% url 'admin_email' %}?status=sent">Accepted</a>
+        <a class="portal-button{% if status_filter == 'failed' %} primary{% endif %}" href="{% url 'admin_email' %}?status=failed">Failed</a>
+      </nav>
+    </div>
+    <div class="portal-panel-body portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>When</th><th>Type</th><th>Recipient</th><th>Subject</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.created_at|date:'M j, Y H:i' }}</td>
+            <td>{{ log.purpose|capfirst }}</td>
+            <td>{{ log.recipient }}</td>
+            <td>{{ log.subject }}</td>
+            <td>
+              <span class="portal-status {% if log.status == 'sent' %}completed{% else %}cancelled{% endif %}">{% if log.status == 'sent' %}<i class="fa-solid fa-check" aria-hidden="true"></i> Accepted{% else %}<i class="fa-solid fa-xmark" aria-hidden="true"></i> Failed{% endif %}</span>
+              {% if log.detail %}<br><small class="portal-muted">{{ log.detail }}</small>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="portal-empty">{% if status_filter %}No {{ status_filter }} emails are recorded.{% else %}No emails have been recorded yet.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="portal-panel">
+    <div class="portal-panel-head"><h2>Send a test email</h2></div>
+    <div class="portal-panel-body">
+      <p class="portal-muted" style="margin-top:0">Sends one real email through the current sending service and records it in the log. Use it to confirm that delivery works.</p>
+      <form method="post" class="portal-form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="send_test">
+        <p class="full">
+          <label for="{{ test_form.recipient.id_for_label }}">{{ test_form.recipient.label }}</label>
+          {{ test_form.recipient }}
+        </p>
+        {% for error in test_form.recipient.errors %}<p class="full" style="color:#b44b55">{{ error }}</p>{% endfor %}
+        <p class="full" style="margin:.5rem 0 0"><button class="portal-button primary" type="submit"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send test email</button></p>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -149,7 +149,7 @@ class SignupOtpTests(PinnedCodeMixin, TestCase):
 
     def test_provider_refusal_is_reported_and_no_code_is_logged(self):
         with patch('Clinic.otp.EmailMultiAlternatives.send', side_effect=OSError('smtp refused')):
-            with self.assertLogs('Clinic.otp', level='WARNING') as logs:
+            with self.assertLogs('Clinic.email_log', level='WARNING') as logs:
                 response = self.client.post(reverse('register'), {
                     'full_name': 'Otp Client',
                     'email': SIGNUP_EMAIL,

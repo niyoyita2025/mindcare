@@ -421,6 +421,12 @@ class WebsiteSettings(models.Model):
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(1440)],
     )
+    sensor_monitoring_url = models.URLField(
+        max_length=300,
+        blank=True,
+        default='https://tour-travels-otuu.onrender.com/manage/iot/',
+        help_text='Where the "Sensor monitoring" link in the admin sidebar opens. Leave blank to hide the link.',
+    )
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -831,3 +837,23 @@ class SocialLink(models.Model):
             'tiktok': 'fa-brands fa-tiktok',
             'whatsapp': 'fa-brands fa-whatsapp',
         }.get(self.platform, 'fa-solid fa-link')
+
+
+class EmailLog(models.Model):
+    """One row per email the site tried to send. Verification codes are never stored here."""
+    STATUS_CHOICES = [('sent', 'Accepted'), ('failed', 'Failed')]
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    purpose = models.CharField(max_length=60, help_text='Why the email was sent, e.g. sign-up or password reset.')
+    recipient = models.CharField(max_length=254)
+    subject = models.CharField(max_length=200)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, db_index=True)
+    detail = models.CharField(max_length=200, blank=True, help_text='Short reason when an email fails. Never includes the message body.')
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        verbose_name = 'email log entry'
+        verbose_name_plural = 'email log entries'
+
+    def __str__(self):
+        return f'{self.get_status_display()}: {self.subject} to {self.recipient}'

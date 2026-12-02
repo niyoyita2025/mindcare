@@ -271,8 +271,9 @@ class AdminSidebarTests(TestCase):
         self.client.force_login(self.admin_user)
         response = self.client.get(reverse('admin_dashboard'))
         self.assertEqual(response.status_code, 200)
-        for heading in ['Website management', 'Client management', 'Content management', 'Team &amp; account']:
-            self.assertContains(response, heading)
+        for heading in ['Email management', 'Customers &amp; staff', 'Care tools', 'Website content',
+                        'IoT sensors', 'AI &amp; analytics', 'Inbox', 'Account']:
+            self.assertContains(response, f'<small>{heading}</small>')
         self.assertContains(response, reverse('admin_forms'))
         self.assertContains(response, reverse('admin_public_pages'))
 
