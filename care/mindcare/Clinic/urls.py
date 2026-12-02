@@ -65,6 +65,7 @@ urlpatterns = [
     path('admin/forms/<int:form_id>/responses/', views.admin_form_responses, name='admin_form_responses'),
     path('admin/settings/', views.admin_settings, name='admin_settings'),
     path('admin/messages/', views.admin_messages, name='admin_messages'),
+    path('admin/wellness/', views.admin_wellness_checkins, name='admin_wellness_checkins'),
     path('admin/messages/<int:user_id>/', views.admin_message_detail, name='admin_message_detail'),
     path('messages/<int:message_id>/image/', views.message_attachment, name='message_attachment'),
 

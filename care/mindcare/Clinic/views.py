@@ -3144,7 +3144,11 @@ def client_wellness(request):
             return redirect('client_wellness')
         messages.error(request, 'Please choose a mood and stress level before saving.')
     else:
-        form = WellnessCheckInForm(instance=today_checkin)
+        initial = {}
+        tapped = request.GET.get('mood', '')
+        if tapped.isdigit() and 1 <= int(tapped) <= 5:
+            initial['mood'] = int(tapped)  # mood chosen on the homepage
+        form = WellnessCheckInForm(instance=today_checkin, initial=initial)
     history = list(WellnessCheckIn.objects.filter(user=request.user).order_by('-day')[:14])
     return render(request, 'Clinic/client_wellness.html', {
         'wellness_form': form,
@@ -3171,4 +3175,22 @@ def public_innovation(request):
     """AI, IoT and machine-learning work, managed by the administrator as a public section."""
     return render(request, 'Clinic/public_innovation.html', {
         'innovation_section': _public_section('innovation'),
+    })
+
+
+@user_passes_test(lambda user: user.is_superuser)
+def admin_wellness_checkins(request):
+    """Clinic overview of client mood and stress check-ins. Private reflections are not shown here."""
+    checkins = WellnessCheckIn.objects.select_related('user').order_by('-day', '-created_at')
+    today = timezone.localdate()
+    last_week = list(checkins.filter(day__gte=today - timedelta(days=6)))
+    summary = {
+        'today_count': checkins.filter(day=today).count(),
+        'week_count': len(last_week),
+        'week_avg_mood': round(sum(c.mood for c in last_week) / len(last_week), 1) if last_week else None,
+    }
+    return render(request, 'Clinic/admin_wellness_checkins.html', {
+        'checkins': checkins[:200],
+        'summary': summary,
+        'portal_active': 'wellness_admin',
     })

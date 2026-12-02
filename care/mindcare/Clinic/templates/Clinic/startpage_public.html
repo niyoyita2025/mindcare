@@ -2,7 +2,7 @@
 {% block title %}{{ website_settings.clinic_name }} · Your Mental Wellness Matters{% endblock %}
 {% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
 {% block extra_css %}
-<style>
+<style>.mood-choice{display:inline-flex;text-decoration:none;color:inherit}.mood-choice:focus-visible{outline:2px solid var(--teal-d,#1f6f5c);outline-offset:3px;border-radius:10px}
 :root{
   --bg: #f7f7f0;
   --card: #fff;
@@ -128,7 +128,7 @@ details p{margin:10px 0 0;color:var(--mut)}
             <span class="ok">{{ public_hero.session_status|default:'Confirmed' }}</span>
           </div>
           <div class="tag">{{ public_hero.mood_prompt|default:'How are you feeling today?' }}</div>
-          <div class="mood"><span>{{ public_hero.mood_emoji_one|default:'😔' }}</span><span>{{ public_hero.mood_emoji_two|default:'😕' }}</span><span>{{ public_hero.mood_emoji_three|default:'😐' }}</span><span>{{ public_hero.mood_emoji_four|default:'🙂' }}</span><span>{{ public_hero.mood_emoji_five|default:'😊' }}</span></div>
+          <div class="mood"><a class="mood-choice" href="{% if request.user.is_authenticated %}{% url 'client_wellness' %}?mood=1{% else %}{% url 'login' %}?next={% url 'client_wellness' %}%3Fmood%3D1{% endif %}" aria-label="Log mood 1 of 5"><span>{{ public_hero.mood_emoji_one|default:'😔' }}</span></a><a class="mood-choice" href="{% if request.user.is_authenticated %}{% url 'client_wellness' %}?mood=2{% else %}{% url 'login' %}?next={% url 'client_wellness' %}%3Fmood%3D2{% endif %}" aria-label="Log mood 2 of 5"><span>{{ public_hero.mood_emoji_two|default:'😕' }}</span></a><a class="mood-choice" href="{% if request.user.is_authenticated %}{% url 'client_wellness' %}?mood=3{% else %}{% url 'login' %}?next={% url 'client_wellness' %}%3Fmood%3D3{% endif %}" aria-label="Log mood 3 of 5"><span>{{ public_hero.mood_emoji_three|default:'😐' }}</span></a><a class="mood-choice" href="{% if request.user.is_authenticated %}{% url 'client_wellness' %}?mood=4{% else %}{% url 'login' %}?next={% url 'client_wellness' %}%3Fmood%3D4{% endif %}" aria-label="Log mood 4 of 5"><span>{{ public_hero.mood_emoji_four|default:'🙂' }}</span></a><a class="mood-choice" href="{% if request.user.is_authenticated %}{% url 'client_wellness' %}?mood=5{% else %}{% url 'login' %}?next={% url 'client_wellness' %}%3Fmood%3D5{% endif %}" aria-label="Log mood 5 of 5"><span>{{ public_hero.mood_emoji_five|default:'😊' }}</span></a></div>
         </div>
       </div>
 
