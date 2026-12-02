@@ -8,7 +8,7 @@ from django import forms
 from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse
 from django.contrib import messages
-from django.http import JsonResponse, HttpResponseForbidden, HttpResponse
+from django.http import Http404, JsonResponse, HttpResponseForbidden, HttpResponse
 from django.http import FileResponse
 from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Prefetch, Q, Sum, Max, F, Count
@@ -72,6 +72,36 @@ def non_client_redirect(user):
     return None
 
 
+# Homepage cards, in the order the brief sets. Each card links to its full section page.
+HOMEPAGE_CARD_ORDER = [
+    'welcome', 'why', 'services', 'awareness', 'featured', 'assess', 'unmasking', 'community',
+    'resources', 'partners', 'testimonials', 'join', 'help', 'faqs', 'care', 'wellbeing', 'steps', 'clinicians',
+]
+
+
+def _homepage_cards(section_by_key):
+    """One card per published section that has something to show; the contact block is drawn separately.
+
+    A published item whose title mentions "safety" (such as the assessment notice) is shown on the
+    card itself, so important warnings stay visible without opening the section.
+    """
+    cards = []
+    for key in HOMEPAGE_CARD_ORDER:
+        section = section_by_key.get(key)
+        if section is None or not (section.description or section.published_items):
+            continue
+        notice = next((item for item in section.published_items if 'safety' in item.title.lower()), None)
+        other_items = [item for item in section.published_items if item is not notice]
+        if section.description:
+            summary = section.description
+        elif other_items:
+            summary = other_items[0].description or other_items[0].title
+        else:
+            summary = ''
+        cards.append({'section': section, 'summary': summary, 'notice': notice})
+    return cards
+
+
 def startpage(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
@@ -86,11 +116,13 @@ def startpage(request):
         section__is_published=True,
     )
     public_section_list = list(public_sections)
+    # Lookup by key so the homepage can show each brief section in the brief's order.
+    section_by_key = {section.key: section for section in public_section_list}
     return render(request, 'Clinic/startpage.html', {
         'public_forms': public_forms,
         'public_sections': public_section_list,
-        # Lookup by key so the homepage can show each brief section in the brief's order.
-        'section_by_key': {section.key: section for section in public_section_list},
+        'section_by_key': section_by_key,
+        'homepage_cards': _homepage_cards(section_by_key),
         'public_inquiry_form': PublicInquiryForm(),
         'public_hero': public_hero,
         'legal_documents': LegalDocument.objects.filter(is_published=True),
@@ -753,7 +785,6 @@ def dashboard(request):
         'journey_items': journey_items,
         'journey_next_step': journey_next_steps[0]['title'] if journey_next_steps else 'You are all caught up',
         'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
-        'upcoming_appointments': upcoming_appointments,
         'latest_appointment': latest_appointment,
         'recent_messages': recent_messages,
         # Completed = self-screening results plus clinic assessments the client has submitted or that were graded.
@@ -766,7 +797,6 @@ def dashboard(request):
         # Forms still waiting for this client's response (the card shows these, not every form).
         'forms_needing_attention': sum(1 for clinic_form in assigned_forms if not clinic_form.my_responses),
         'assignments': assignments,
-        'completed_assignments': completed_assignments,
         'client_assessments': client_assessments,
         'staff_members': StaffMember.objects.filter(is_active=True),
     }
@@ -3091,6 +3121,14 @@ def public_unmasking(request):
     return render(request, 'Clinic/public_unmasking.html', {
         'unmasking_section': _public_section('unmasking'),
     })
+
+
+def public_section_detail(request, section_key):
+    """Full content of one homepage section: every published item, opened from the homepage "Read more"."""
+    section = _public_section(section_key)
+    if section is None:
+        raise Http404('This section is not published.')
+    return render(request, 'Clinic/public_section_detail.html', {'section': section})
 
 
 @require_POST

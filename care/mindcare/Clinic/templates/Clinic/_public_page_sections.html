@@ -1,164 +1,40 @@
-{# Homepage sections in the order of the homepage structure brief. Every section is data-driven from the admin (Public Page Management); hidden or unpublished sections are simply not shown. #}
 {% if public_forms %}
 <section class="alt" id="public-forms"><div class="w"><h2>Available forms</h2><p class="sub">Quick, secure forms shared by the clinic.</p><div class="g3">
   {% for public_form in public_forms %}<article class="card"><span class="pill" style="margin-top:0">{{ public_form.get_category_display }}</span><h3 style="margin-top:.7rem">{{ public_form.title }}</h3><p>{{ public_form.description|default:'Complete this form to share more details with your care team.' }}</p><a class="btn o" style="margin-top:1rem" href="{% url 'login' %}?next={% url 'submit_clinic_form' public_form.id %}">Open form</a></article>{% endfor %}
 </div></div></section>
 {% endif %}
-
-{% with s=section_by_key.welcome %}{% if s %}
-<section id="welcome" class="home-welcome">
+<style>
+.home-sections { padding: 3.5rem 0 1rem; }
+.home-section-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.home-section-card { display: flex; flex-direction: column; gap: .55rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(35,67,46,.05); }
+.home-section-card .tag { align-self: flex-start; }
+.home-section-card h2 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+.home-section-card p { margin: 0; color: var(--mut); font-size: .92rem; line-height: 1.6; }
+.home-section-card .home-card-notice { padding: .55rem .7rem; border-left: 3px solid #d89a2b; border-radius: 6px; background: #fdf6e7; color: #5c4a22; font-size: .86rem; }
+.home-section-card-actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-top: .6rem; }
+.home-read-more { color: var(--clinic-primary, #1e6f5c); font-weight: 700; text-decoration: none; }
+.home-read-more:hover { text-decoration: underline; }
+.home-manage { font-size: .84rem; color: var(--mut); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: .3rem .7rem; background: #fff; }
+</style>
+{# Homepage sections as compact cards. Each card opens its full content on the section page. #}
+<section class="home-sections" id="home-sections" aria-label="Explore MindCare Haven">
   <div class="w">
-    {% if s.eyebrow %}<span class="tag">{{ s.eyebrow }}</span>{% endif %}
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<div class="home-prose">{{ s.description|linebreaks }}</div>{% endif %}
-    {% if s.published_items %}
-    <div class="g3 home-highlights">{% for item in s.published_items %}<article class="card home-highlight"><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
-    {% endif %}
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn o" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
+    <div class="home-section-grid">
+      {% for card in homepage_cards %}
+      <article class="home-section-card" id="{{ card.section.key }}">
+        {% if card.section.eyebrow %}<span class="tag">{{ card.section.eyebrow }}</span>{% endif %}
+        <h2>{{ card.section.heading }}</h2>
+        {% if card.summary %}<p>{{ card.summary|truncatewords:32 }}</p>{% endif %}
+        {% if card.notice %}<p class="home-card-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ card.notice.description|truncatewords:32 }}</p>{% endif %}
+        <div class="home-section-card-actions">
+          <a class="home-read-more" href="{% url 'public_section_detail' card.section.key %}">Read more <i class="fa-solid fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden"> about {{ card.section.heading }}</span></a>
+          {% if request.user.is_superuser %}<a class="home-manage" href="{% url 'admin_public_page' card.section.key %}">Manage</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
   </div>
 </section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.why %}{% if s and s.published_items %}
-<section id="why" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-6">{% for item in s.published_items %}<article class="card home-feature"><span class="home-feature-icon" aria-hidden="true">{{ forloop.counter }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.services %}{% if s and s.published_items %}
-<section id="services">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-6">{% for item in s.published_items %}<article class="card home-service"><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="btn o" href="{{ item.url }}">{{ item.button_text|default:'Learn more' }}</a>{% endif %}</article>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.awareness %}{% if s %}
-<section id="awareness" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-4">{% for item in s.published_items %}<article class="card"><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn o" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.featured %}{% if s %}
-<section id="featured-resources">
-  <div class="w home-featured">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.assess %}{% if s %}
-<section id="assessments" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    {% for item in s.published_items %}<div class="home-safety-notice" role="note"><strong><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ item.title }}</strong><p>{{ item.description }}</p></div>{% endfor %}
-    <p class="home-actions">
-      {% if s.primary_button_text %}<a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a>{% endif %}
-      {% if s.secondary_button_text %}<a class="btn o" href="{{ s.secondary_button_url }}">{{ s.secondary_button_text }}</a>{% endif %}
-    </p>
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.unmasking %}{% if s %}
-<section id="unmasking">
-  <div class="w home-unmasking">
-    {% if s.eyebrow %}<span class="tag">{{ s.eyebrow }}</span>{% endif %}
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<div class="home-prose">{{ s.description|linebreaks }}</div>{% endif %}
-    {% if s.published_items %}<ul class="home-focus-list">{% for item in s.published_items %}<li>{{ item.title }}</li>{% endfor %}</ul>{% endif %}
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.community %}{% if s %}
-<section id="community" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-4">{% for item in s.published_items %}<article class="card"><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
-    <p class="home-actions">
-      {% if s.primary_button_text %}<a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a>{% endif %}
-      {% if s.secondary_button_text %}<a class="btn o" href="{{ s.secondary_button_url }}">{{ s.secondary_button_text }}</a>{% endif %}
-    </p>
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{# Legacy news/updates section: its published items are the news, articles and events cards. #}
-{% for section in public_sections %}{% if section.key == 'resources' and section.published_items %}
-<section id="resources">
-  <div class="w">
-    <h2>{{ section.heading }}</h2>
-    {% if section.description %}<p class="sub">{{ section.description }}</p>{% endif %}
-    <div class="g3">{% for item in section.published_items %}<article class="card public-resource">
-      {% if item.image %}<img class="public-item-image" src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}{% if item.publication_date %}<small>{{ item.publication_date|date:'F j, Y' }}</small>{% endif %}{% if item.category %}<span class="pill">{{ item.category }}</span>{% endif %}<h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="portal-button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Read more' }}</a>{% endif %}
-    </article>{% endfor %}</div>
-    <p class="home-actions"><a class="btn o" href="{% url 'resources' %}">View all updates</a></p>
-  </div>
-</section>
-{% endif %}{% endfor %}
-
-{% with s=section_by_key.partners %}{% if s %}
-<section id="partners" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <ul class="home-chips">{% for item in s.published_items %}<li>{{ item.title }}</li>{% endfor %}</ul>
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn o" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% for section in public_sections %}{% if section.key == 'testimonials' and section.published_items %}
-<section class="alt">
-  <div class="w">
-    <h2>{{ section.heading }}</h2>
-    {% if section.description %}<p class="sub">{{ section.description }}</p>{% endif %}
-    <div class="g3">{% for item in section.published_items %}<article class="card q">{% if item.image %}<img class="public-testimonial-image" src="{{ item.image.url }}" alt="">{% endif %}<blockquote>{{ item.body|linebreaks }}</blockquote><small>{{ item.display_name|default:'A MindCare client' }}</small></article>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}{% endfor %}
-
-{% with s=section_by_key.join %}{% if s %}
-<section id="join">
-  <div class="w">
-    {% if s.eyebrow %}<span class="tag">{{ s.eyebrow }}</span>{% endif %}
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-3">{% for item in s.published_items %}<article class="card"><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</article>{% endfor %}</div>
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
-
-{% with s=section_by_key.help %}{% if s %}
-<section id="help" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<div class="home-prose">{{ s.description|linebreaks }}</div>{% endif %}
-    <p class="home-actions">
-      {% if s.primary_button_text %}<a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a>{% endif %}
-      {% if s.secondary_button_text %}<a class="btn o" href="{{ s.secondary_button_url }}">{{ s.secondary_button_text }}</a>{% endif %}
-    </p>
-  </div>
-</section>
-{% endif %}{% endwith %}
 
 {% with s=section_by_key.contact_cta %}{% if s %}
 <section id="contact">
@@ -189,36 +65,6 @@
   </div>
 </section>
 {% endif %}{% endwith %}
-
-{# Earlier homepage sections the admin already manages. They stay on the homepage so anything published there still shows. #}
-{% for section in public_sections %}{% if section.published_items %}{% if section.key == 'care' or section.key == 'wellbeing' or section.key == 'steps' or section.key == 'clinicians' %}
-<section id="legacy-{{ section.key }}" class="{% if section.key == 'wellbeing' or section.key == 'clinicians' %}alt{% endif %}">
-  <div class="w">
-    <h2>{{ section.heading }}</h2>
-    {% if section.description %}<p class="sub">{{ section.description }}</p>{% endif %}
-    <div class="g3">{% for item in section.published_items %}<article class="card">
-      {% if item.image %}<img class="public-item-image" src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}
-      {% if item.category %}<span class="pill">{{ item.category }}</span>{% endif %}
-      <h3>{{ item.title|default:item.display_name }}</h3>
-      {% if item.subtitle %}<strong>{{ item.subtitle }}</strong>{% endif %}
-      {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-      {% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}
-      {% if item.url %}<a class="btn o" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Learn more' }}</a>{% endif %}
-    </article>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}{% endif %}{% endfor %}
-
-{% for section in public_sections %}{% if section.key == 'faqs' and section.published_items %}
-<section id="faq">
-  <div class="w public-faq-width">
-    <h2>{{ section.heading }}</h2>
-    {% if section.description %}<p class="sub">{{ section.description }}</p>{% endif %}
-    {% for item in section.published_items %}<details class="public-faq"><summary>{{ item.title }}</summary><div>{{ item.body|linebreaks }}</div>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'More information' }}</a>{% endif %}</details>{% endfor %}
-  </div>
-</section>
-{% endif %}{% endfor %}
-
 <style>
 .public-faq-width{max-width:760px}.public-faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-bottom:.7rem}.public-faq summary{font-weight:700}.public-faq div{color:var(--mut);margin-top:.65rem}.public-item-image{width:100%;max-height:210px;object-fit:cover;border-radius:10px;margin-bottom:.75rem}.public-testimonial-image{width:52px;height:52px;object-fit:cover;border-radius:50%}.public-resource small{display:block;color:var(--mut)}
 .home-prose{color:var(--mut);max-width:760px;margin:.6rem 0 1rem}.home-prose p{margin:0 0 .8rem}.home-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.25rem 0 0}

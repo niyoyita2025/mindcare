@@ -67,10 +67,11 @@ class HomepageStructureTests(TestCase):
         self.assertNotIn('Creating Change, One Community at a Time', content)
 
     def test_partners_section_shows_categories_not_named_partners(self):
-        content = html.unescape(self.client.get(reverse('startpage')).content.decode())
-        self.assertIn('Mental Health Professionals', content)
-        self.assertIn('Corporate and Social Impact Partners', content)
-        self.assertIn('Only organizations that have formally agreed', content)
+        # The homepage card links to the full section, which carries the categories and the policy note.
+        detail = html.unescape(self.client.get(reverse('public_section_detail', args=['partners'])).content.decode())
+        self.assertIn('Mental Health Professionals', detail)
+        self.assertIn('Corporate and Social Impact Partners', detail)
+        self.assertIn('Only organizations that have formally agreed', detail)
 
     def test_unmasking_page_renders_section_content(self):
         response = self.client.get(reverse('public_unmasking'))

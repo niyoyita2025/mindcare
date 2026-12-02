@@ -56,19 +56,6 @@
         .site-footer-bottom-inner p { margin:0; }
         .site-footer-legal { display:flex; flex-wrap:wrap; gap:1rem; }
         .site-footer-legal a:hover { color:#fff; }
-        .site-header { background:rgba(255,255,255,.9); border-bottom:1px solid #e1eaf0; }
-        .site-header-inner { width:min(1180px,calc(100% - 2rem)); min-height:72px; margin:0 auto; display:flex; align-items:center; gap:1rem; }
-        .site-brand { display:flex; align-items:center; gap:.7rem; min-width:0; color:var(--clinic-primary,#1e6f5c); text-decoration:none; }
-        .site-logo,.site-logo-fallback { width:46px; height:46px; flex:0 0 46px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid #e0e9ee; padding:4px; }
-        .site-logo-fallback { display:grid; place-items:center; background:var(--clinic-primary,#1e6f5c); color:#fff; }
-        .site-logo-fallback[hidden] { display:none; }
-        .site-brand-copy { display:grid; gap:.1rem; }
-        .site-brand-copy strong { font-size:.95rem; }
-        .site-brand-copy small { color:#667b89; font-size:.72rem; }
-        .site-header-nav { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.35rem; margin-left:auto; }
-        .site-header-nav a { padding:.55rem .7rem; border-radius:999px; color:#38546a; font-size:.82rem; font-weight:600; text-decoration:none; }
-        .site-header-nav a:hover { background:#edf5f6; }
-        .site-header-nav a.site-nav-primary { background:var(--clinic-primary,#1e6f5c); color:#fff; }
         .site-brand-strip { min-height:58px; display:flex; align-items:center; padding:0 max(1rem,calc((100% - 1180px)/2)); background:#fff; border-bottom:1px solid #e1eaf0; }
         .site-brand-strip-link { display:flex; align-items:center; gap:.65rem; color:var(--clinic-primary,#1e6f5c); font-weight:700; }
         .site-brand-strip-logo,.site-brand-strip-fallback { width:38px; height:38px; flex:0 0 38px; object-fit:contain; border-radius:50%; padding:3px; background:#fff; border:1px solid #e0e9ee; }
@@ -118,11 +105,6 @@
         .password-toggle { position:absolute; right:.45rem; top:50%; transform:translateY(-50%); border:0; background:transparent; color:#607f98; padding:.4rem; cursor:pointer; }
         .password-toggle:focus-visible { outline:2px solid #3b91a0; outline-offset:2px; }
         @media (max-width:600px) {
-            .site-header-inner { width:calc(100% - 1rem); min-height:62px; flex-wrap:wrap; padding:.45rem 0; }
-            .site-brand-copy small { display:none; }
-            .site-logo,.site-logo-fallback { width:40px; height:40px; flex-basis:40px; }
-            .site-header-nav { width:100%; justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; gap:0; margin-left:0; }
-            .site-header-nav a { flex:0 0 auto; padding:.45rem .5rem; font-size:.75rem; }
             .site-brand-strip { padding:0 .75rem; }
             .portal { width:calc(100% - 1rem); margin:1rem auto; }
             .portal-section { padding:1rem; }

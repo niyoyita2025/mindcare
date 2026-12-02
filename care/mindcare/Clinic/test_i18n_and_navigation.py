@@ -74,7 +74,7 @@ class PublicMenuTests(TestCase):
         self.assertIn(f'href="{reverse("public_about")}"', html)
         self.assertIn(f'href="{reverse("login")}"', html)
         self.assertIn(f'href="{reverse("register")}"', html)
-        self.assertIn('#assessments"', html)
+        self.assertIn('#assess"', html)
         self.assertIn('#resources"', html)
         self.assertIn('#contact"', html)
 

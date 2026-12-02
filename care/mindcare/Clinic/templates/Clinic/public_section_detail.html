@@ -1,0 +1,64 @@
+{% extends 'Clinic/base.html' %}
+{% block title %}{{ section.heading }} · {{ website_settings.clinic_name }}{% endblock %}
+{% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.section-detail { padding: 2.5rem 0 4rem; }
+.section-detail-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.section-detail h1 { margin: .5rem 0 .6rem; font-size: clamp(1.9rem, 4.5vw, 2.9rem); line-height: 1.12; }
+.section-detail-intro { max-width: 760px; color: var(--mut); line-height: 1.7; }
+.section-detail-intro p { margin: .4rem 0; }
+.section-detail-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.75rem; }
+.section-detail-item { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.section-detail-item h3 { margin: .3rem 0 .1rem; font-size: 1.02rem; }
+.section-detail-item p { margin: .3rem 0; color: var(--mut); font-size: .94rem; line-height: 1.6; }
+.section-detail-item img { width: 100%; border-radius: 10px; margin-bottom: .4rem; }
+.section-detail-item .home-read-more { margin-top: auto; padding-top: .4rem; }
+.section-detail-faq { display: grid; gap: .6rem; margin-top: 1.5rem; max-width: 820px; }
+.section-detail-faq details { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: .9rem 1.1rem; }
+.section-detail-faq summary { cursor: pointer; font-weight: 700; }
+.section-detail-faq details > div { color: var(--mut); line-height: 1.65; margin-top: .5rem; }
+.section-detail-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.75rem; }
+.section-manage { font-size: .9rem; color: var(--mut); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: .4rem .9rem; background: #fff; }
+.section-back { color: var(--clinic-primary, #1e6f5c); font-weight: 700; text-decoration: none; }
+</style>{% endblock %}
+{% block content %}
+<main class="section-detail">
+  <div class="w">
+    <div class="section-detail-top">
+      <a class="section-back" href="{% url 'startpage' %}#{{ section.key }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to home</a>
+      {% if request.user.is_superuser %}<a class="section-manage" href="{% url 'admin_public_page' section.key %}">Manage this section</a>{% endif %}
+    </div>
+    {% if section.eyebrow %}<span class="tag">{{ section.eyebrow }}</span>{% endif %}
+    <h1>{{ section.heading }}</h1>
+    {% if section.description %}<div class="section-detail-intro">{{ section.description|linebreaks }}</div>{% endif %}
+
+    {% if section.key == 'faqs' %}
+      <div class="section-detail-faq">
+        {% for item in section.published_items %}<details><summary>{{ item.title }}</summary><div>{{ item.body|linebreaks }}</div></details>{% endfor %}
+      </div>
+    {% elif section.published_items %}
+      <div class="section-detail-items">
+        {% for item in section.published_items %}
+        <article class="section-detail-item">
+          {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}
+          {% if item.category %}<span class="pill">{{ item.category }}</span>{% endif %}
+          {% if item.title %}<h3>{{ item.title }}</h3>{% endif %}
+          {% if item.subtitle %}<strong>{{ item.subtitle }}</strong>{% endif %}
+          {% if item.publication_date %}<small class="text-muted">{{ item.publication_date|date:'F j, Y' }}</small>{% endif %}
+          {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+          {% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}
+          {% if item.url %}<a class="home-read-more" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Learn more' }}</a>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if section.primary_button_text or section.secondary_button_text %}
+    <div class="section-detail-actions">
+      {% if section.primary_button_text %}<a class="btn" href="{{ section.primary_button_url }}">{{ section.primary_button_text }}</a>{% endif %}
+      {% if section.secondary_button_text %}<a class="btn o" href="{{ section.secondary_button_url }}">{{ section.secondary_button_text }}</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
