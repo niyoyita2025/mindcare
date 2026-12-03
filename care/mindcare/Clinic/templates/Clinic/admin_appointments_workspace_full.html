@@ -1,14 +1,89 @@
 {% extends 'Clinic/portal_shell.html' %}
+{% load static %}
 {% block title %}Appointments · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading"><div><h1>Appointments</h1><p>Review requests, approve or reject them, and update session times.</p></div><a class="portal-button" href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-arrow-left"></i> Dashboard</a></header>
-<section class="portal-panel" style="margin-bottom:1rem"><div class="portal-panel-body">
-  <nav class="portal-topnav" aria-label="Appointment date filter"><a href="{% url 'admin_appointments' %}?range=today">Today</a><a href="{% url 'admin_appointments' %}?range=upcoming">Upcoming</a><a href="{% url 'admin_appointments' %}?range=past">Past</a><a href="{% url 'admin_appointments' %}">All appointments</a></nav>
-  <div class="portal-grid metrics" style="grid-template-columns:repeat(5,minmax(0,1fr));margin:1rem 0"><a class="portal-stat" href="{% url 'admin_appointments' %}?status=requested"><span class="stat-label">Requested</span><strong>{{ status_counts.requested|default:0 }}</strong></a><a class="portal-stat" href="{% url 'admin_appointments' %}?status=confirmed"><span class="stat-label">Confirmed</span><strong>{{ status_counts.confirmed|default:0 }}</strong></a><a class="portal-stat" href="{% url 'admin_appointments' %}?status=rejected"><span class="stat-label">Rejected</span><strong>{{ status_counts.rejected|default:0 }}</strong></a><a class="portal-stat" href="{% url 'admin_appointments' %}?status=completed"><span class="stat-label">Completed</span><strong>{{ status_counts.completed|default:0 }}</strong></a><a class="portal-stat" href="{% url 'admin_appointments' %}?status=cancelled"><span class="stat-label">Cancelled</span><strong>{{ status_counts.cancelled|default:0 }}</strong></a></div>
-  <form method="get" class="portal-inline-form"><input type="hidden" name="range" value="{{ date_filter }}"><input class="portal-search" type="search" name="q" value="{{ search_query }}" placeholder="Search clients or appointments"><select name="status"><option value="">All statuses</option>{% for status,label in appointment_statuses %}<option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="portal-button primary" type="submit"><i class="fa-solid fa-filter"></i> Filter</button><a class="portal-button" href="{% url 'admin_appointments' %}?range={{ date_filter }}&amp;q={{ search_query|urlencode }}&amp;status={{ status_filter }}&amp;format=csv"><i class="fa-solid fa-download"></i> Export CSV</a></form>
-</div></section>
-<section class="portal-panel"><div class="portal-panel-head"><h2>Appointment requests</h2><span class="portal-muted">{{ appointments|length }} shown</span></div><div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Client</th><th>Date &amp; time</th><th>Service / clinician</th><th>Notes</th><th>Decision</th></tr></thead><tbody>
-{% for appointment in appointments %}<tr id="appointment-{{ appointment.id }}"><td><strong>{{ appointment.user.get_full_name|default:appointment.user.username }}</strong><br><span class="portal-muted">{{ appointment.user.email }}</span></td><td>{{ appointment.date|date:'M j, Y' }}<br><span class="portal-muted">{{ appointment.time|time:'g:i A' }}</span></td><td>{{ appointment.title }}<br><span class="portal-muted">{{ appointment.clinician }}</span></td><td>{{ appointment.notes|default:'—'|truncatechars:100 }}</td><td><span class="portal-status {{ appointment.status }}">{{ appointment.get_status_display }}</span><form method="post" class="portal-inline-form" style="margin-top:.45rem">{% csrf_token %}<input type="hidden" name="action" value="status_update"><input type="hidden" name="appointment_id" value="{{ appointment.id }}"><select name="status" aria-label="Appointment status">{% for status,label in appointment_statuses %}<option value="{{ status }}" {% if appointment.status == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><select name="clinician" class="appointment-clinician-select" aria-label="Assign clinician"><option value="{{ appointment.clinician }}">{{ appointment.clinician|default:'Unassigned clinician' }}</option>{% for staff_member in staff_members %}{% if staff_member.full_name != appointment.clinician %}<option value="{{ staff_member.full_name }}">{{ staff_member.full_name }}</option>{% endif %}{% endfor %}</select><input type="hidden" name="notes" value="{{ appointment.notes }}"><button class="portal-button primary" type="submit">Save</button></form><details class="reschedule"><summary>Reschedule</summary><form method="post">{% csrf_token %}<input type="hidden" name="action" value="reschedule"><input type="hidden" name="appointment_id" value="{{ appointment.id }}"><input type="hidden" name="title" value="{{ appointment.title }}"><input type="hidden" name="clinician" value="{{ appointment.clinician }}"><input type="hidden" name="notes" value="{{ appointment.notes }}"><label>Date<input type="date" name="date" value="{{ appointment.date|date:'Y-m-d' }}" required></label><label>Time<input type="time" name="time" value="{{ appointment.time|time:'H:i' }}" required></label><button class="portal-button" type="submit">Save new time</button></form></details></td></tr>{% empty %}<tr><td colspan="5" class="portal-empty">No appointments match these filters.</td></tr>{% endfor %}
-</tbody></table></div></section>
+<div class="am-page">
+  <header class="am-head">
+    <div><h1>Appointments</h1><p>Review requests, approve or reject them, and update session times.</p></div>
+    <div class="am-head-actions">
+      <a class="am-btn am-btn-light" href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+      <a class="am-btn am-btn-primary" href="{% url 'admin_appointments' %}?range={{ date_filter }}&amp;q={{ search_query|urlencode }}&amp;status={{ status_filter }}&amp;format=csv"><i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV</a>
+    </div>
+  </header>
+
+  <section class="am-stats" aria-label="Appointment summary">
+    <a class="am-stat" href="{% url 'admin_appointments' %}"><span class="am-stat-ico b"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span><div><strong>{{ total_appointments }}</strong><span>Total Appointments</span></div></a>
+    <a class="am-stat" href="{% url 'admin_appointments' %}?status=confirmed"><span class="am-stat-ico o"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span><div><strong>{{ status_counts.confirmed|default:0 }}</strong><span>Upcoming</span></div></a>
+    <a class="am-stat" href="{% url 'admin_appointments' %}?status=completed"><span class="am-stat-ico g"><i class="fa-solid fa-check" aria-hidden="true"></i></span><div><strong>{{ status_counts.completed|default:0 }}</strong><span>Completed</span></div></a>
+    <a class="am-stat" href="{% url 'admin_appointments' %}?status=cancelled"><span class="am-stat-ico" style="background:#E5484D"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span><div><strong>{{ status_counts.cancelled|default:0 }}</strong><span>Cancelled</span></div></a>
+    <a class="am-stat" href="{% url 'admin_appointments' %}?status=requested"><span class="am-stat-ico p"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></span><div><strong>{{ status_counts.requested|default:0 }}</strong><span>Pending</span></div></a>
+  </section>
+
+  <section class="am-card">
+    <div class="am-body">
+      <form method="get" class="am-search-grid" style="grid-template-columns:minmax(220px,2fr) minmax(160px,1fr) auto auto auto">
+        <input type="hidden" name="range" value="{{ date_filter }}">
+        <div class="am-field">
+          <label for="appointment-search" class="sr-only">Search clients or appointments</label>
+          <div class="am-input-wrap"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="appointment-search" type="search" name="q" value="{{ search_query }}" placeholder="Search by service, clinician..."></div>
+        </div>
+        <div class="am-field">
+          <label for="appointment-status">Status</label>
+          <select id="appointment-status" name="status" class="am-input"><option value="">All statuses</option>{% for status,label in appointment_statuses %}<option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        <button class="am-btn am-btn-primary" type="submit"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filter</button>
+        <a class="am-btn am-btn-light" href="{% url 'admin_appointments' %}"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Clear</a>
+        <nav class="am-head-actions" aria-label="Appointment date filter" style="align-self:end">
+          <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_appointments' %}?range=today">Today</a>
+          <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_appointments' %}?range=upcoming">Upcoming</a>
+          <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_appointments' %}?range=past">Past</a>
+        </nav>
+      </form>
+    </div>
+  </section>
+
+  <section class="am-card">
+    <div class="am-banner">
+      <h2><i class="fa-regular fa-calendar" aria-hidden="true"></i> Appointment requests</h2>
+      <span class="am-count">{{ appointments|length }} shown</span>
+    </div>
+    <div class="am-table-wrap">
+      <table class="am-table">
+        <thead><tr><th>Client</th><th>Date &amp; Time</th><th>Service</th><th>Clinician</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for appointment in appointments %}
+          <tr id="appointment-{{ appointment.id }}">
+            <td><div class="am-person"><span class="am-avatar">{{ appointment.user.first_name|default:appointment.user.username|slice:":1"|upper }}</span><div><strong>{{ appointment.user.get_full_name|default:appointment.user.username }}</strong><small>{{ appointment.user.email }}</small></div></div></td>
+            <td><strong>{{ appointment.date|date:'M j, Y' }}</strong><small>{{ appointment.time|time:'g:i A' }}</small></td>
+            <td>{{ appointment.title }}</td>
+            <td>{{ appointment.clinician|default:'Unassigned' }}</td>
+            <td><span class="am-pill {% if appointment.status == 'confirmed' %}ok{% elif appointment.status == 'requested' %}wait{% elif appointment.status == 'completed' %}info{% elif appointment.status == 'rejected' or appointment.status == 'cancelled' %}bad{% else %}off{% endif %}">{{ appointment.get_status_display }}</span></td>
+            <td>{{ appointment.notes|default:'—'|truncatechars:80 }}</td>
+            <td>
+              <form method="post" class="am-actions">{% csrf_token %}
+                <input type="hidden" name="action" value="status_update"><input type="hidden" name="appointment_id" value="{{ appointment.id }}">
+                <select name="status" aria-label="Appointment status" class="am-input" style="height:36px;min-width:130px">{% for status,label in appointment_statuses %}<option value="{{ status }}" {% if appointment.status == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                <select name="clinician" class="am-input appointment-clinician-select" aria-label="Assign clinician" style="height:36px;min-width:150px"><option value="{{ appointment.clinician }}">{{ appointment.clinician|default:'Unassigned clinician' }}</option>{% for staff_member in staff_members %}{% if staff_member.full_name != appointment.clinician %}<option value="{{ staff_member.full_name }}">{{ staff_member.full_name }}</option>{% endif %}{% endfor %}</select>
+                <input type="hidden" name="notes" value="{{ appointment.notes }}">
+                <button class="am-btn am-btn-sm am-btn-primary" type="submit">Save</button>
+              </form>
+              <details class="reschedule">
+                <summary>Reschedule</summary>
+                <form method="post" class="reschedule-form">{% csrf_token %}
+                  <input type="hidden" name="action" value="reschedule"><input type="hidden" name="appointment_id" value="{{ appointment.id }}"><input type="hidden" name="title" value="{{ appointment.title }}"><input type="hidden" name="clinician" value="{{ appointment.clinician }}"><input type="hidden" name="notes" value="{{ appointment.notes }}">
+                  <label>Date<input class="am-input" type="date" name="date" value="{{ appointment.date|date:'Y-m-d' }}" required></label>
+                  <label>Time<input class="am-input" type="time" name="time" value="{{ appointment.time|time:'H:i' }}" required></label>
+                  <button class="am-btn am-btn-sm am-btn-light" type="submit">Save new time</button>
+                </form>
+              </details>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="7" class="am-empty">No appointments match these filters.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 {% endblock %}
-{% block extra_css %}{{ block.super }}<style>.reschedule{margin-top:.45rem;font-size:.78rem}.reschedule summary{cursor:pointer;color:var(--portal-primary);font-weight:700}.reschedule form{display:grid;gap:.4rem;margin-top:.45rem}.reschedule label{display:grid;gap:.2rem;color:var(--portal-muted)}.reschedule input{min-height:34px;border:1px solid var(--portal-line);border-radius:5px;padding:.35rem}.portal-status.rejected{color:#a84a55;background:#fbe9e9}@media(max-width:700px){.portal-grid.metrics[style*="repeat(5"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style>{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.reschedule{margin-top:.5rem;font-size:.84rem}.reschedule summary{cursor:pointer;color:var(--am-blue-dark);font-weight:700}.reschedule-form{display:grid;gap:.5rem;margin-top:.5rem;max-width:260px}.reschedule-form label{display:grid;gap:.25rem;color:#5A6B85;font-weight:600}.reschedule-form .am-input{height:38px}@media(max-width:700px){.am-page .am-search-grid{grid-template-columns:1fr!important}}</style>{% endblock %}

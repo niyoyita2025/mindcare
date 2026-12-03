@@ -1,50 +1,96 @@
 {% extends 'Clinic/portal_shell.html' %}
+{% load static %}
 {% block title %}Activity time · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading">
-  <div><h1>Activity time</h1><p>Total active time and recent session records for clients and staff.</p></div>
-</header>
-<form method="get" class="portal-panel portal-form-grid" style="grid-template-columns:2fr 1fr 1fr auto auto;align-items:end;padding:1rem;margin-bottom:1rem">
-  <p><label for="activity-search">Search by name, username, or email</label><input id="activity-search" class="portal-search" type="search" name="q" value="{{ search_term }}" placeholder="Search accounts"></p>
-  <p><label for="activity-start-date">From</label><input id="activity-start-date" type="date" name="start_date" value="{{ start_date }}"></p>
-  <p><label for="activity-end-date">To</label><input id="activity-end-date" type="date" name="end_date" value="{{ end_date }}"></p>
-  <button class="portal-button primary" type="submit">Search</button>
-  <a class="portal-button" href="{% url 'admin_activity' %}">Clear</a>
-</form>
-<section class="portal-panel" style="margin-bottom:1rem">
-  <div class="portal-panel-head"><h2>Active time by account</h2><span class="portal-muted">Totals reflect the selected search and date range.</span><a href="{% url 'admin_users' %}">Manage accounts</a></div>
-  <div class="portal-table-wrap"><table class="portal-table">
-    <thead><tr><th>Name</th><th>Email</th><th>Total active time</th><th>Sessions</th><th>Last active</th></tr></thead>
-    <tbody>
-      {% for account in participants %}
-      <tr>
-        <td>{{ account.get_full_name|default:account.username }}</td>
-        <td>{{ account.email|default:'—' }}</td>
-        <td><strong>{{ account.active_time_display }}</strong></td>
-        <td>{{ account.activity_session_count }}</td>
-        <td>{% if account.last_activity %}{{ account.last_activity|date:'M j, Y H:i' }}{% else %}No activity recorded{% endif %}</td>
-      </tr>
-      {% empty %}<tr><td colspan="5" class="portal-empty">No accounts found.</td></tr>{% endfor %}
-    </tbody>
-  </table></div>
-</section>
-<section class="portal-panel">
-  <div class="portal-panel-head"><div><h2>Session records</h2><span class="portal-muted">{{ sessions_page.paginator.count }} matching sessions.</span></div></div>
-  <div class="portal-table-wrap"><table class="portal-table">
-    <thead><tr><th>Account</th><th>Started</th><th>Last activity</th><th>Ended</th><th>Active duration</th><th>Action</th></tr></thead>
-    <tbody>
-      {% for session in activity_sessions %}
-      <tr>
-        <td>{{ session.user.get_full_name|default:session.user.username }}<small class="portal-muted" style="display:block">{{ session.user.email }}</small></td>
-        <td>{{ session.started_at|date:'M j, Y H:i:s' }}</td>
-        <td>{{ session.last_seen_at|date:'M j, Y H:i:s' }}</td>
-        <td>{% if session.ended_at %}{{ session.ended_at|date:'M j, Y H:i:s' }}{% else %}<span class="portal-status confirmed">Active</span>{% endif %}</td>
-        <td><strong>{{ session.duration_display }}</strong></td>
-        <td><form method="post" onsubmit="return confirm('Delete this activity record? The account total will decrease too.')">{% csrf_token %}<input type="hidden" name="action" value="delete_session"><input type="hidden" name="session_id" value="{{ session.pk }}"><input type="hidden" name="q" value="{{ search_term }}"><input type="hidden" name="start_date" value="{{ start_date }}"><input type="hidden" name="end_date" value="{{ end_date }}"><input type="hidden" name="page" value="{{ sessions_page.number }}"><button class="portal-button danger" type="submit">Delete</button></form></td>
-      </tr>
-      {% empty %}<tr><td colspan="6" class="portal-empty">No activity sessions match your search.</td></tr>{% endfor %}
-    </tbody>
-  </table></div>
-  {% if sessions_page.has_other_pages %}<nav class="portal-panel-body" aria-label="Activity record pages" style="display:flex;justify-content:center;gap:.7rem;align-items:center">{% if sessions_page.has_previous %}<a class="portal-button" href="?q={{ search_term|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;page={{ sessions_page.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ sessions_page.number }} of {{ sessions_page.paginator.num_pages }}</span>{% if sessions_page.has_next %}<a class="portal-button" href="?q={{ search_term|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;page={{ sessions_page.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
-</section>
+<div class="am-page">
+  <header class="am-head">
+    <div><h1>Activity Time</h1><p>Track your active time and session records for clients and staff.</p></div>
+  </header>
+
+  <section class="am-card">
+    <div class="am-banner"><h2><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search by name, username, or email</h2></div>
+    <form method="get" class="am-body">
+      <div class="am-search-grid">
+        <div class="am-field">
+          <label for="activity-search" class="sr-only">Search accounts</label>
+          <div class="am-input-wrap"><i class="fa-solid fa-users" aria-hidden="true"></i><input id="activity-search" type="search" name="q" value="{{ search_term }}" placeholder="Search accounts..."></div>
+        </div>
+        <div class="am-field"><label for="activity-start-date">From</label><input id="activity-start-date" class="am-input" type="date" name="start_date" value="{{ start_date }}"></div>
+        <div class="am-field"><label for="activity-end-date">To</label><input id="activity-end-date" class="am-input" type="date" name="end_date" value="{{ end_date }}"></div>
+        <button class="am-btn am-btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+        <a class="am-btn am-btn-light" href="{% url 'admin_activity' %}"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="am-stats" aria-label="Activity summary">
+    <div class="am-stat"><span class="am-stat-ico b"><i class="fa-regular fa-clock" aria-hidden="true"></i></span><div><strong>{{ activity_stats.total_sessions }}</strong><span>Total Sessions</span></div></div>
+    <div class="am-stat"><span class="am-stat-ico g"><i class="fa-solid fa-users" aria-hidden="true"></i></span><div><strong>{{ activity_stats.active_users }}</strong><span>Active Users</span></div></div>
+    <div class="am-stat"><span class="am-stat-ico o"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i></span><div><strong>{{ activity_stats.total_active_time }}</strong><span>Total Active Time</span></div></div>
+    <div class="am-stat"><span class="am-stat-ico p"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span><div><strong style="font-size:1.1rem">{{ activity_stats.range_label }}</strong><span>Last Activity Range</span></div></div>
+  </section>
+
+  <section class="am-card">
+    <div class="am-banner">
+      <h2><i class="fa-solid fa-list" aria-hidden="true"></i> Activity Records</h2>
+      <a class="am-btn am-btn-sm am-btn-white" href="{% url 'admin_users' %}"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Manage accounts</a>
+    </div>
+    <div class="am-table-wrap">
+      <table class="am-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Total Active Time</th><th>Sessions</th><th>Last Active</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for account in participants %}
+          <tr>
+            <td><div class="am-person"><span class="am-avatar">{{ account.first_name|default:account.username|slice:":1"|upper }}</span><strong>{{ account.get_full_name|default:account.username }}</strong></div></td>
+            <td>{{ account.email|default:'—' }}</td>
+            <td><strong>{{ account.active_time_display }}</strong></td>
+            <td>{{ account.activity_session_count }}</td>
+            <td>{% if account.last_activity %}{{ account.last_activity|date:'M j, Y H:i' }}{% else %}No activity recorded{% endif %}</td>
+            <td>{% if account.is_recently_active %}<span class="am-pill ok">Active</span>{% else %}<span class="am-pill off">Inactive</span>{% endif %}</td>
+            <td><a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_users' %}?edit={{ account.id }}"><i class="fa-regular fa-eye" aria-hidden="true"></i> View Details</a></td>
+          </tr>
+          {% empty %}<tr><td colspan="7" class="am-empty">No accounts found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="am-card">
+    <div class="am-banner">
+      <h2><i class="fa-solid fa-table-list" aria-hidden="true"></i> Session records</h2>
+      <span class="am-count">{{ sessions_page.paginator.count }} matching sessions</span>
+    </div>
+    <div class="am-table-wrap">
+      <table class="am-table">
+        <thead><tr><th>Account</th><th>Started</th><th>Last activity</th><th>Ended</th><th>Active duration</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for session in activity_sessions %}
+          <tr>
+            <td><strong>{{ session.user.get_full_name|default:session.user.username }}</strong><small>{{ session.user.email }}</small></td>
+            <td>{{ session.started_at|date:'M j, Y H:i:s' }}</td>
+            <td>{{ session.last_seen_at|date:'M j, Y H:i:s' }}</td>
+            <td>{% if session.ended_at %}{{ session.ended_at|date:'M j, Y H:i:s' }}{% else %}<span class="am-pill ok">Active</span>{% endif %}</td>
+            <td><strong>{{ session.duration_display }}</strong></td>
+            <td>
+              <form method="post" onsubmit="return confirm('Delete this activity record? The account total will decrease too.')">{% csrf_token %}<input type="hidden" name="action" value="delete_session"><input type="hidden" name="session_id" value="{{ session.pk }}"><input type="hidden" name="q" value="{{ search_term }}"><input type="hidden" name="start_date" value="{{ start_date }}"><input type="hidden" name="end_date" value="{{ end_date }}"><input type="hidden" name="page" value="{{ sessions_page.number }}"><button class="am-btn am-btn-sm am-btn-danger" type="submit"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button></form>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="6" class="am-empty">No activity sessions match your search.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if sessions_page.has_other_pages %}
+    <nav class="am-pager" aria-label="Activity record pages">
+      <span>Showing page {{ sessions_page.number }} of {{ sessions_page.paginator.num_pages }}</span>
+      <div class="am-pager-buttons">
+        {% if sessions_page.has_previous %}<a class="am-btn am-btn-sm am-btn-light" href="?q={{ search_term|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;page={{ sessions_page.previous_page_number }}">Previous</a>{% else %}<span class="am-btn am-btn-sm am-btn-light" aria-disabled="true">Previous</span>{% endif %}
+        <span class="am-pager-num">{{ sessions_page.number }}</span>
+        {% if sessions_page.has_next %}<a class="am-btn am-btn-sm am-btn-light" href="?q={{ search_term|urlencode }}&amp;start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;page={{ sessions_page.next_page_number }}">Next</a>{% else %}<span class="am-btn am-btn-sm am-btn-light" aria-disabled="true">Next</span>{% endif %}
+      </div>
+    </nav>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
+<style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>{% endblock %}

@@ -1401,7 +1401,26 @@ def admin_activity(request):
             else f'{hours:02}:{minutes:02}:{remainder:02}'
         )
 
+    active_cutoff = timezone.now() - timedelta(days=7)
+    total_seconds = sum(row.get('seconds') or 0 for row in totals.values())
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes = remainder // 60
+    for account in participants:
+        account.is_recently_active = bool(account.last_activity and account.last_activity >= active_cutoff)
+    activity_stats = {
+        'total_sessions': session_records.count(),
+        'active_users': sum(1 for account in participants if account.activity_session_count),
+        'total_active_time': f'{hours}h {minutes:02}m',
+        'range_label': (
+            f'{start_value} – {end_value}' if start_value and end_value
+            else f'From {start_value}' if start_value
+            else f'Until {end_value}' if end_value
+            else 'All activity'
+        ),
+    }
+
     return render(request, 'Clinic/admin_activity.html', {
+        'activity_stats': activity_stats,
         'participants': participants,
         'activity_sessions': sessions,
         'sessions_page': sessions_page,
@@ -2131,6 +2150,7 @@ def admin_appointments(request):
         'date_filter': date_filter,
         'search_query': search_query,
         'status_counts': status_counts,
+        'total_appointments': sum(status_counts.values()),
         'appointment_statuses': Appointment._meta.get_field('status').choices,
         'staff_members': StaffMember.objects.filter(is_active=True).order_by('full_name'),
         'unread_messages': Message.objects.filter(sender__is_staff=False, recipient__is_staff=True, is_read=False).count(),
