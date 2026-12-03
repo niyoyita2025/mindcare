@@ -437,11 +437,19 @@ details p{margin:10px 0 0;color:var(--mut)}
   </section>{% endif %}
 
   <section style="padding-top:0">
-    <div class="w"><div class="cta">
+    <div class="w"><div class="cta-band">
       <h2>Your mental wellness matters</h2>
       <p>Take the first step today. A clinician is ready when you are.</p>
-      <a class="btn" href="{% url 'register' %}">Book your first session</a>
+      <a class="cta-band-btn" href="{% url 'register' %}">Book your first session <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
     </div></div>
+    <style>
+      .cta-band{position:relative;overflow:hidden;border-radius:24px;padding:56px 48px;background:linear-gradient(120deg,#1F6FE5 0%,#0A5FD6 50%,#00B4E6 100%);color:#fff;box-shadow:0 22px 50px -20px rgba(31,111,229,.55)}
+      .cta-band h2{color:#fff;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em;margin:0 0 .5rem}
+      .cta-band p{color:#E6F0FF;margin:0 0 1.6rem;max-width:none;font-size:1.05rem;opacity:1}
+      .cta-band-btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.5rem;border-radius:14px;background:#fff;color:#0E4FB8;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+      .cta-band-btn:hover{color:#0E4FB8;opacity:.95}
+      @media(max-width:600px){.cta-band{padding:36px 24px}}
+    </style>
   </section>
   {% if legal_documents %}
   <section class="policy-picker" aria-labelledby="policy-picker-title">
