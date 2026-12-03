@@ -749,6 +749,7 @@ def dashboard(request):
         'wellness_checkins': list(WellnessCheckIn.objects.filter(
             user=request.user, day__gte=today - timedelta(days=6), day__lte=today,
         ).order_by('day')),
+        'wellness_percent': round(len(list(WellnessCheckIn.objects.filter(user=request.user, day__gte=today - timedelta(days=6), day__lte=today))) * 100 / 7),
         'announcements': user_announcements,
         'assigned_forms': assigned_forms,
         'journey_items': journey_items,
@@ -1181,6 +1182,7 @@ def admin_dashboard(request):
         'assignment_status_counts': assignment_status_counts,
         'assignment_submitted_count': sum(bool(assignment.submitted_at) for assignment in assignment_records),
         'assignment_graded_count': sum(assignment.status == 'completed' for assignment in assignment_records),
+        'form_count': ClinicForm.objects.count(),
         'assignment_student_count': len(assignment_records),
         'assignment_average_percentage': round(sum(assignment_percentages) / len(assignment_percentages), 1) if assignment_percentages else None,
         'pending_assignment_count': assignment_status_counts['active'] + assignment_status_counts['upcoming'],

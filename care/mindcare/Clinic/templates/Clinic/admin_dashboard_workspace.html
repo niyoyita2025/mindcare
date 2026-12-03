@@ -1,34 +1,123 @@
 {% extends 'Clinic/portal_shell.html' %}
-{% block title %}Dashboard · {{ website_settings.clinic_name }}{% endblock %}
+{% block title %}Admin dashboard · {{ website_settings.clinic_name }}{% endblock %}
 {% block extra_css %}{{ block.super }}<style>
-  .admin-dashboard{--admin-shadow:0 12px 30px rgba(38,67,78,.06)}.admin-dashboard-hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:145px;margin:0 0 1.1rem;padding:1.45rem 1.6rem;border:1px solid #dce8ed;border-radius:18px;background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.8),transparent 24%),linear-gradient(112deg,#e8f4f7,#eef2fb 62%,#f7f0f7);box-shadow:var(--admin-shadow)}.admin-dashboard-hero:after{content:"";position:absolute;width:180px;height:180px;right:13%;bottom:-132px;border:1px solid rgba(56,112,137,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(56,112,137,.035),0 0 0 44px rgba(56,112,137,.025)}.admin-dashboard-hero h1{margin:.45rem 0 .25rem;font-size:clamp(1.55rem,3vw,2rem);letter-spacing:-.035em;color:#253d4b}.admin-dashboard-hero p{margin:0;color:#607585;font-size:.9rem}.admin-dashboard-kicker{display:inline-flex;align-items:center;gap:.4rem;color:#32748d;font-size:.7rem;font-weight:800;letter-spacing:.11em}.admin-dashboard-date{position:relative;z-index:1;display:inline-flex;align-items:center;gap:.45rem;padding:.65rem .85rem;border:1px solid rgba(95,130,145,.18);border-radius:10px;background:rgba(255,255,255,.68);color:#607585;font-size:.8rem;font-weight:650;white-space:nowrap}
-  .admin-dashboard .portal-panel{overflow:hidden;border-radius:15px;box-shadow:var(--admin-shadow)}.admin-dashboard .portal-panel-head{min-height:58px;padding:.9rem 1.1rem;background:linear-gradient(100deg,#eff7f9,#f2f3fb 72%,#faf5ef)}.admin-dashboard .portal-panel-head h2{color:#2d4652}.admin-dashboard>.portal-grid.metrics{gap:.8rem}.admin-dashboard .portal-stat{position:relative;overflow:hidden;min-height:118px;padding:1rem 1.05rem;border-radius:14px;transition:transform .18s ease,box-shadow .18s ease}.admin-dashboard .portal-stat:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(38,67,78,.1)}.admin-dashboard .portal-stat .stat-label{display:flex;align-items:center;gap:.45rem;font-weight:650}.admin-dashboard .portal-stat .stat-label i{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.8)}.admin-dashboard .portal-stat strong{color:#293e4b}.admin-dashboard .portal-table th{background:#f8fafb}.admin-dashboard .portal-table tr:hover td{background:#f8fbfc}.admin-dashboard .assignment-dashboard-row{border:1px solid #e4ebef;border-radius:12px;background:#fff;box-shadow:0 4px 12px rgba(31,61,71,.035)}.admin-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:0 0 1.15rem}.admin-shortcut{display:flex;align-items:center;gap:.7rem;padding:.8rem .95rem;border:1px solid #e0e9ed;border-radius:12px;background:rgba(255,255,255,.87);color:#344f5a;text-decoration:none;font-size:.81rem;font-weight:700;box-shadow:0 4px 14px rgba(38,67,78,.035);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.admin-shortcut:hover{transform:translateY(-2px);border-color:#b8d4dc;box-shadow:0 9px 20px rgba(38,67,78,.085)}.admin-shortcut i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eaf4f6;color:#32748d}
-  @media(max-width:760px){.admin-dashboard-hero{align-items:flex-start;flex-direction:column;gap:.8rem;padding:1.2rem}.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard .portal-panel-head{align-items:flex-start;flex-wrap:wrap}}
-  @media(max-width:440px){.admin-shortcuts{grid-template-columns:1fr 1fr;gap:.5rem}.admin-shortcut{padding:.65rem;font-size:.74rem}.admin-dashboard .assignment-extension-form{grid-template-columns:1fr}}
+.ad-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.ad-top h1{margin:0 0 .25rem;font-size:clamp(1.4rem,2.6vw,1.9rem);color:#102a50}
+.ad-top p{margin:0;color:#5b6b82}
+.ad-date{background:#fff;border:1px solid #e3e9f2;border-radius:10px;padding:.45rem .8rem;font-size:.85rem;color:#102a50;font-weight:600}
+.ad-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
+.ad-stat{background:#fff;border:1px solid #e3e9f2;border-radius:14px;padding:.9rem;box-shadow:0 4px 14px rgba(16,42,80,.06);text-decoration:none;color:#102a50;display:block}
+.ad-stat i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#e8f1fd;color:#1d6fe0;margin-bottom:.5rem}
+.ad-stat small{display:block;color:#5b6b82;font-size:.78rem}
+.ad-stat strong{display:block;font-size:1.45rem;margin:.1rem 0}
+.ad-stat span{color:#15803d;font-size:.78rem;font-weight:600}
+.ad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+.ad-card{background:#fff;border:1px solid #e3e9f2;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(16,42,80,.06);display:flex;flex-direction:column}
+.ad-card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.8rem 1rem;border-bottom:1px solid #eef2f8}
+.ad-card-head h2{margin:0;font-size:.95rem;color:#102a50}
+.ad-card-head a{color:#1d6fe0;font-size:.8rem;text-decoration:none;font-weight:600}
+.ad-card-body{padding:.85rem 1rem;flex:1}
+.ad-row{display:flex;justify-content:space-between;gap:.6rem;padding:.5rem 0;border-bottom:1px solid #eef2f8;font-size:.9rem}
+.ad-row:last-child{border-bottom:0}
+.ad-row small{display:block;color:#5b6b82}
+.ad-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.ad-action{border-radius:12px;padding:.85rem .6rem;text-align:center;text-decoration:none;color:#102a50;font-weight:700;font-size:.85rem;background:#f4f8fd;border:1px solid #e3e9f2}
+.ad-action i{display:block;font-size:1.25rem;color:#1d6fe0;margin-bottom:.3rem}
+.ad-action span{display:block;font-weight:400;color:#5b6b82;font-size:.75rem}
+.ad-pill{font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;background:#fff4e5;color:#b45309;white-space:nowrap;align-self:center}
+.ad-pill.ok{background:#e3f6ea;color:#15803d}
+@media (max-width:1180px){.ad-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.ad-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.ad-stats,.ad-grid,.ad-actions{grid-template-columns:1fr 1fr}}
 </style>{% endblock %}
 {% block portal_content %}
 <div class="admin-dashboard">
-<header class="admin-dashboard-hero"><div><span class="admin-dashboard-kicker"><i class="fa-solid fa-chart-line"></i> CLINIC OVERVIEW</span><h1>Good day, {{ request.user.first_name|default:request.user.username }}</h1><p>Here is the latest activity and work that needs your attention.</p></div><span class="admin-dashboard-date"><i class="fa-regular fa-calendar"></i> {{ today|date:'l, F j, Y' }}</span></header>
-<nav class="admin-shortcuts" aria-label="Quick actions"><a class="admin-shortcut" href="{% url 'admin_appointments' %}?status=requested"><i class="fa-regular fa-calendar-check"></i>Review requests</a><a class="admin-shortcut" href="{% url 'admin_messages' %}"><i class="fa-regular fa-message"></i>Open inbox</a><a class="admin-shortcut" href="{% url 'admin_users' %}"><i class="fa-solid fa-user-group"></i>Manage clients</a><a class="admin-shortcut" href="{% url 'admin_public_pages' %}"><i class="fa-solid fa-window-maximize"></i>Edit public page</a></nav>
-<section class="portal-panel" style="margin-bottom:1rem"><div class="portal-panel-head"><h2>Public Page Management</h2><a href="{% url 'admin_public_pages' %}">Manage public content <i class="fa-solid fa-arrow-right"></i></a></div><div class="portal-panel-body"><p class="portal-muted">Edit section copy, cards, clinicians, resources, testimonials, FAQs, links, and publication order.</p></div></section>
-<div class="portal-grid metrics" style="margin-bottom:1rem">
-  <article class="portal-stat"><span class="stat-label"><i class="fa-regular fa-calendar-check"></i> Today's appointments</span><strong>{{ today_appointments }}</strong><small>Scheduled for today</small></article>
-  <article class="portal-stat"><span class="stat-label"><i class="fa-solid fa-users"></i> Active clients</span><strong>{{ total_users }}</strong><small>{{ new_clients }} joined in the last 7 days</small></article>
-  <article class="portal-stat"><span class="stat-label"><i class="fa-regular fa-clipboard"></i> Submitted assessments</span><strong>{{ total_assessments }}</strong><small>Client-owned clinical records</small></article>
-  <article class="portal-stat"><span class="stat-label"><i class="fa-regular fa-message"></i> Unread messages</span><strong>{{ unread_messages }}</strong><small><a href="{% url 'admin_messages' %}">Open staff inbox</a></small></article>
-</div>
-<section class="portal-panel assignment-dashboard" style="margin-bottom:1rem"><div class="portal-panel-head"><div><h2>Assignment monitor</h2><span class="portal-muted">{{ assignment_submitted_count }} of {{ assignment_student_count }} submissions &middot; {{ assignment_graded_count }} graded{% if assignment_average_percentage != None %} &middot; {{ assignment_average_percentage }}% average{% endif %}</span></div><a class="portal-button" href="{% url 'admin_assignments' %}">Manage assignments and grades</a></div><div class="portal-panel-body"><div class="portal-grid metrics" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:.8rem"><article class="portal-stat"><span class="stat-label">Active</span><strong>{{ assignment_status_counts.active }}</strong></article><article class="portal-stat"><span class="stat-label">Upcoming</span><strong>{{ assignment_status_counts.upcoming }}</strong></article><article class="portal-stat"><span class="stat-label">Closed</span><strong>{{ assignment_status_counts.closed }}</strong></article></div>{% for assignment in assignments %}{% with assignment.scheduling_status as state %}<article class="assignment-dashboard-row" data-assignment-card><div><strong>{{ assignment.title }}</strong><small class="portal-muted">{{ assignment.client.get_full_name|default:assignment.client.username }}</small><small>Due {{ assignment.due_date|date:'M j, Y' }}{% if assignment.due_time %} at {{ assignment.due_time|time:'g:i A' }}{% else %} by end of day{% endif %}</small></div><span class="portal-status" data-assignment-status>{{ assignment.scheduling_label }}</span>{% if state == 'scheduled' or state == 'available' or state == 'in_progress' %}<span class="assignment-countdown" data-countdown-target="{% if state == 'scheduled' %}{{ assignment.start_datetime|date:'c' }}{% else %}{{ assignment.due_datetime|date:'c' }}{% endif %}" data-countdown-kind="{% if state == 'scheduled' %}start{% else %}deadline{% endif %}">Calculating...</span>{% endif %}<span class="portal-muted">{% if assignment.submitted_at %}Submitted{% else %}Not submitted{% endif %}{% if assignment.obtained_marks != None %} &middot; {{ assignment.obtained_marks }}/{{ assignment.total_marks }} &middot; Grade {{ assignment.grade }}{% endif %}</span>{% if not assignment.submitted_at %}<form method="post" action="{% url 'admin_assignments' %}" class="assignment-extension-form">{% csrf_token %}<input type="hidden" name="action" value="extend_deadline"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><label>New due date <input type="date" name="new_due_date" value="{{ assignment.due_date|date:'Y-m-d' }}" required></label><label>New due time <input type="time" name="new_due_time" value="{{ assignment.due_time|time:'H:i' }}"></label><button class="portal-button" type="submit">Extend</button></form>{% endif %}</article>{% endwith %}{% empty %}<p class="portal-empty">No published assignments yet.</p>{% endfor %}<p class="portal-muted" style="margin-bottom:0">Showing the next eight assignments. Open Manage assignments and grades to view the full list.</p></div></section><section class="portal-panel" style="margin-bottom:1rem"><div class="portal-panel-head"><h2>New appointment requests</h2><a href="{% url 'admin_appointments' %}?status=requested">Review all {{ pending_appointments }}</a></div><div class="portal-panel-body">{% for appointment in appointment_notifications %}<a href="{% url 'admin_appointments' %}?status=requested#appointment-{{ appointment.id }}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;padding:.65rem 0;border-bottom:1px solid #e9eff3;color:inherit;text-decoration:none"><span><strong>{{ appointment.user.get_full_name|default:appointment.user.username }}</strong><small class="portal-muted" style="display:block">{{ appointment.title }} · {{ appointment.date|date:'M j, Y' }} at {{ appointment.time|time:'g:i A' }}</small></span><span class="portal-status requested">Requested</span></a>{% empty %}<p class="portal-empty">No appointment requests need review.</p>{% endfor %}</div></section>
-<div class="portal-grid two" style="margin-bottom:1rem">
-  <section class="portal-panel"><div class="portal-panel-head"><h2>Appointment overview</h2><a href="{% url 'admin_appointments' %}">Manage appointments <i class="fa-solid fa-arrow-right"></i></a></div><div class="portal-panel-body">
-    <div class="portal-grid metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))"><a class="portal-stat" href="{% url 'admin_appointments' %}?status=requested"><span class="stat-label">Requested</span><strong>{{ pending_appointments }}</strong><small>Awaiting clinic review</small></a><a class="portal-stat" href="{% url 'admin_appointments' %}?status=confirmed"><span class="stat-label">Confirmed</span><strong>{{ status_counts.confirmed|default:0 }}</strong><small>Upcoming sessions</small></a><a class="portal-stat" href="{% url 'admin_appointments' %}?range=upcoming"><span class="stat-label">Upcoming</span><strong>{{ upcoming_appointment_count }}</strong><small>Not cancelled</small></a></div>
-    <h3 style="margin:1.15rem 0 .4rem;font-size:.92rem">Next appointments</h3><div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Client</th><th>Session</th><th>Date and time</th><th>Status</th></tr></thead><tbody>{% for appointment in recent_appointments %}<tr><td>{{ appointment.user.get_full_name|default:appointment.user.username }}</td><td>{{ appointment.title }}</td><td>{{ appointment.date|date:'M j' }} · {{ appointment.time|time:'g:i A' }}</td><td><span class="portal-status {{ appointment.status }}">{{ appointment.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="4" class="portal-empty">No upcoming appointment requests.</td></tr>{% endfor %}</tbody></table></div>
-  </div></section>
-  <section class="portal-panel"><div class="portal-panel-head"><h2>Recent messages</h2><a href="{% url 'admin_messages' %}">View all</a></div><div class="portal-panel-body">{% for message in recent_messages %}<a href="{% url 'admin_message_detail' message.sender.id %}" style="display:block;padding:.75rem 0;border-bottom:1px solid #e9eff3;color:inherit;text-decoration:none"><strong>{{ message.sender.get_full_name|default:message.sender.username }}</strong><small class="portal-muted" style="float:right">{{ message.created_at|timesince }} ago</small><p class="portal-muted" style="margin:.35rem 0 0;font-size:.82rem">{{ message.content|truncatechars:125 }}</p></a>{% empty %}<p class="portal-empty">No client messages yet.</p>{% endfor %}</div></section>
-</div>
-<div class="portal-grid two">
-  <section class="portal-panel"><div class="portal-panel-head"><h2>Recent clients</h2><a href="{% url 'admin_users' %}">Manage clients</a></div><div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Client</th><th>Email</th><th>Joined</th></tr></thead><tbody>{% for client in recent_users %}<tr><td>{{ client.get_full_name|default:client.username }}</td><td>{{ client.email }}</td><td>{{ client.date_joined|date:'M j, Y' }}</td></tr>{% empty %}<tr><td colspan="3" class="portal-empty">No clients registered yet.</td></tr>{% endfor %}</tbody></table></div></section>
-  <section class="portal-panel"><div class="portal-panel-head"><h2>Latest assessments</h2><a href="{% url 'admin_assessments' %}">Review records</a></div><div class="portal-panel-body">{% for assessment in recent_assessments %}<p style="margin:.25rem 0;padding:.65rem 0;border-bottom:1px solid #e9eff3"><strong>{{ assessment.user.get_full_name|default:assessment.user.username }}</strong><br><span class="portal-muted">{{ assessment.get_assessment_type_display }} · {{ assessment.completed_at|date:'M j, Y' }}</span></p>{% empty %}<p class="portal-empty">No submitted assessments.</p>{% endfor %}</div></section>
-</div>
-<div class="portal-grid metrics" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1rem"><a class="portal-stat" href="{% url 'admin_staff' %}" style="text-decoration:none;color:inherit"><span class="stat-label"><i class="fa-solid fa-user-doctor"></i> Active staff</span><strong>{{ active_staff_count }}</strong><small>Manage clinic directory</small></a><a class="portal-stat" href="{% url 'admin_assignments' %}" style="text-decoration:none;color:inherit"><span class="stat-label"><i class="fa-solid fa-list-check"></i> Pending assignments</span><strong>{{ pending_assignment_count }}</strong><small>Review and publish client work</small></a></div>
+  <header class="ad-top">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Welcome back, {{ request.user.first_name|default:request.user.username }}. Here is what is happening today.</p>
+    </div>
+    <span class="ad-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ today|date:'M j, Y' }}</span>
+  </header>
+
+  <section class="ad-stats" aria-label="Summary">
+    <a class="ad-stat" href="{% url 'admin_users' %}"><i class="fa-solid fa-users" aria-hidden="true"></i><small>Total clients</small><strong>{{ total_users }}</strong><span>+{{ new_clients }} this week</span></a>
+    <a class="ad-stat" href="{% url 'admin_appointments' %}"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><small>Appointments</small><strong>{{ total_appointments }}</strong><span>{{ pending_appointments }} pending</span></a>
+    <a class="ad-stat" href="{% url 'admin_messages' %}"><i class="fa-regular fa-message" aria-hidden="true"></i><small>Unread messages</small><strong>{{ unread_messages }}</strong><span>Open inbox</span></a>
+    <a class="ad-stat" href="{% url 'admin_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><small>Forms</small><strong>{{ form_count }}</strong><span>Manage forms</span></a>
+    <a class="ad-stat" href="{% url 'admin_assessments' %}"><i class="fa-regular fa-clipboard" aria-hidden="true"></i><small>Assessments</small><strong>{{ total_assessments }}</strong><span>Review records</span></a>
+    <a class="ad-stat" href="{% url 'admin_assignments' %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i><small>Assignments</small><strong>{{ assignment_student_count }}</strong><span>{{ pending_assignment_count }} active</span></a>
+  </section>
+
+  <div class="ad-grid">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Appointment requests</h2><a href="{% url 'admin_appointments' %}?status=requested">Review →</a></div>
+      <div class="ad-card-body">
+        {% for appointment in appointment_notifications|slice:":5" %}
+          <div class="ad-row"><div><strong>{{ appointment.title }}</strong><small>{{ appointment.user.get_full_name|default:appointment.user.username }} · {{ appointment.date|date:'M j' }} {{ appointment.time|time:'g:i A' }}</small></div><span class="ad-pill">Pending</span></div>
+        {% empty %}
+          <p class="ad-row" style="border:0;color:#5b6b82">No new appointment requests.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Recent activity</h2><a href="{% url 'admin_activity' %}">View all →</a></div>
+      <div class="ad-card-body">
+        {% for message in recent_messages %}
+          <div class="ad-row"><div><strong>New message from {{ message.sender.get_full_name|default:message.sender.username }}</strong><small>{{ message.created_at|timesince }} ago</small></div></div>
+        {% endfor %}
+        {% for user in recent_users|slice:":3" %}
+          <div class="ad-row"><div><strong>New client registered</strong><small>{{ user.get_full_name|default:user.username }}</small></div></div>
+        {% endfor %}
+        {% if not recent_messages and not recent_users %}<p class="ad-row" style="border:0;color:#5b6b82">No recent activity.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Quick actions</h2></div>
+      <div class="ad-card-body">
+        <div class="ad-actions">
+          <a class="ad-action" href="{% url 'admin_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>Manage forms<span>Create &amp; edit</span></a>
+          <a class="ad-action" href="{% url 'admin_public_pages' %}"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i>Website pages<span>Update content</span></a>
+          <a class="ad-action" href="{% url 'admin_dashboard_content' %}"><i class="fa-solid fa-folder-open" aria-hidden="true"></i>Resources<span>Share resources</span></a>
+          <a class="ad-action" href="{% url 'admin_users' %}"><i class="fa-solid fa-users" aria-hidden="true"></i>Clients<span>View &amp; edit</span></a>
+          <a class="ad-action" href="{% url 'admin_announcements' %}"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Announce<span>Notify clients</span></a>
+          <a class="ad-action" href="{% url 'admin_wellness_checkins' %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>Mood check-ins<span>Client overview</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Next appointments</h2><a href="{% url 'admin_appointments' %}">View all →</a></div>
+      <div class="ad-card-body">
+        {% for appointment in recent_appointments|slice:":5" %}
+          <div class="ad-row"><div><strong>{{ appointment.user.get_full_name|default:appointment.user.username }}</strong><small>{{ appointment.date|date:'M j, Y' }} · {{ appointment.time|time:'g:i A' }}</small></div><span class="ad-pill {% if appointment.status == 'confirmed' %}ok{% endif %}">{{ appointment.get_status_display }}</span></div>
+        {% empty %}
+          <p class="ad-row" style="border:0;color:#5b6b82">No upcoming appointments.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Latest assessments</h2><a href="{% url 'admin_assessments' %}">Review →</a></div>
+      <div class="ad-card-body">
+        {% for assessment in recent_assessments %}
+          <div class="ad-row"><div><strong>{{ assessment.get_assessment_type_display }}</strong><small>{{ assessment.user.get_full_name|default:assessment.user.username }} · {{ assessment.score }}/{{ assessment.max_score }}</small></div></div>
+        {% empty %}
+          <p class="ad-row" style="border:0;color:#5b6b82">No assessments yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>Assignments</h2><a href="{% url 'admin_assignments' %}">Manage →</a></div>
+      <div class="ad-card-body">
+        <div class="ad-row"><div><strong>Submitted</strong><small>Assignments with a submission</small></div><strong>{{ assignment_submitted_count }}</strong></div>
+        <div class="ad-row"><div><strong>Graded</strong><small>Completed reviews</small></div><strong>{{ assignment_graded_count }}</strong></div>
+        <div class="ad-row"><div><strong>Average score</strong><small>Across graded work</small></div><strong>{% if assignment_average_percentage is not None %}{{ assignment_average_percentage }}%{% else %}—{% endif %}</strong></div>
+      </div>
+    </section>
+  </div>
 </div>
 {% endblock %}

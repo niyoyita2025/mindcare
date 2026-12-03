@@ -213,8 +213,8 @@ class ClientPortalTests(TestCase):
     def test_dashboard_welcome_text_matches_brief(self):
         self.client.force_login(self.owner)
         content = self.client.get(reverse('dashboard')).content.decode()
-        self.assertIn('Your personal space for mental health, growth and well-being.', content)
-        self.assertIn("don't have to walk this journey alone", html.unescape(content))
+        self.assertIn('Take care of your mind', content)
+        self.assertIn('You are not alone', html.unescape(content))
 
 
 class SocialLinksAndInnovationTests(TestCase):
@@ -319,3 +319,36 @@ class HomeCarouselTests(TestCase):
         )
         self.client.force_login(admin_user)
         self.assertEqual(self.client.get('/clinic-console/Clinic/homeimage/').status_code, 200)
+
+
+class DashboardRedesignTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_one = User.objects.create_user(username='dash-one', email='d1@example.test', password=PASSWORD, first_name='Robert')
+        self.client_two = User.objects.create_user(username='dash-two', email='d2@example.test', password=PASSWORD, first_name='Grace')
+        self.admin_user = User.objects.create_superuser(username='dash-admin', email='da@example.test', password=PASSWORD)
+
+    def test_client_dashboard_renders_with_new_layout(self):
+        self.client.force_login(self.client_one)
+        response = self.client.get(reverse('dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Take care of your mind')
+        self.assertContains(response, 'My next appointment')
+        self.assertContains(response, 'Wellness progress')
+
+    def test_client_dashboard_never_shows_another_clients_messages(self):
+        from .models import Message
+        staff = User.objects.create_user(username='dash-staff', email='ds@example.test', password=PASSWORD, is_staff=True)
+        Message.objects.create(sender=staff, recipient=self.client_one, content='note for robert only')
+        Message.objects.create(sender=staff, recipient=self.client_two, content='note for grace only')
+        self.client.force_login(self.client_one)
+        content = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('note for robert only', content)
+        self.assertNotIn('note for grace only', content)
+
+    def test_admin_dashboard_renders_with_new_layout(self):
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse('admin_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Admin Dashboard')
+        self.assertContains(response, 'Quick actions')
