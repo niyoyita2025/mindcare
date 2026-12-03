@@ -1,0 +1,22 @@
+/* Navy sidebar for the admin (superuser) portal, matching the MindCare Haven mockups.
+   Applied only when the sidebar carries the admin-sidebar class. */
+.portal-sidebar.admin-sidebar {
+  background: linear-gradient(180deg, #0A2A6B 0%, #0B1F4D 100%);
+  border-right: 0;
+  color: #fff;
+}
+.admin-sidebar .portal-brand { color: #fff; }
+.admin-sidebar .portal-brand-mark { background: #1F6FE5; }
+.admin-sidebar .portal-side-group { color: #8FB3F0; }
+.admin-sidebar .portal-side-nav a { color: #D6E4FF; }
+.admin-sidebar .portal-side-nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.admin-sidebar .portal-side-nav a.active {
+  color: #fff;
+  background: #1F6FE5;
+  box-shadow: 0 8px 18px rgba(31, 111, 229, .35);
+}
+.admin-sidebar .portal-side-nav i { color: inherit; }
+.admin-sidebar .portal-side-bottom { border-top-color: rgba(255, 255, 255, .14); }
+.admin-sidebar .portal-person strong { color: #fff; }
+.admin-sidebar .portal-person small { color: #AFC6F0; }
+.admin-sidebar .portal-logout { color: #D6E4FF; }

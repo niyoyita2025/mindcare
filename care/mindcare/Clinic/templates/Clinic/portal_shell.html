@@ -86,13 +86,14 @@
   @media(max-width:560px) { .portal-content { padding:.65rem; } .portal-grid.metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; } .portal-stat { min-width:0; padding:.7rem; } .portal-stat strong { font-size:1.25rem; } .portal-top-actions .top-user-name { display:none; } .portal-form-grid { grid-template-columns:minmax(0,1fr); } .portal-form-grid p:has(textarea),.portal-form-grid p:has(input[name=notes]) { grid-column:auto; } .portal-page-heading { flex-wrap:wrap; } .portal-panel-head { flex-wrap:wrap; } .portal-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; } }
   @media(max-width:360px) { .portal-grid.metrics { grid-template-columns:minmax(0,1fr); } .portal-top-actions { gap:.35rem; } }
 </style>
+<link rel="stylesheet" href="{% static 'Clinic/admin-sidebar.css' %}">
 {% endblock %}
 {% block site_header %}{% endblock %}
 {% block site_footer %}{% endblock %}
 {% block content %}
 <form id="activity-tracker-csrf" hidden data-activity-url="{% url 'activity_heartbeat' %}">{% csrf_token %}</form>
 <div class="portal-app">
-  <aside class="portal-sidebar">
+  <aside class="portal-sidebar{% if request.user.is_superuser %} admin-sidebar{% endif %}">
     <a class="portal-brand" href="{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% elif request.user.is_staff %}{% url 'admin_messages' %}{% else %}{% url 'dashboard' %}{% endif %}">
       {% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="{{ website_settings.website_name|default:website_settings.clinic_name }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="portal-brand-mark" hidden aria-hidden="true"><i class="fa-solid fa-brain"></i></span>{% else %}<span class="portal-brand-mark" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>{% endif %}<span>{{ website_settings.website_name|default:website_settings.clinic_name }}</span>
     </a>
