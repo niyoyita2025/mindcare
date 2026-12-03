@@ -36,6 +36,7 @@ from rest_framework.response import Response
 from .mental_tests import progress_summary, test_summary, available_tests
 from .smart_wellness import latest_by_category
 from .models import ConnectedDevice
+from .client_snapshot import wellness_snapshot
 from .forms import (
     RegistrationForm, EmailLoginForm, TwoFactorCodeForm, TwoFactorDisableForm, PasswordChangeForm,
     AppointmentForm, AssessmentForm, ClientAssessmentBuilderForm, MessageForm, AnnouncementForm,
@@ -794,6 +795,7 @@ def dashboard(request):
         'mental_progress': progress_summary(request.user)[:3],
         'smart_rows': latest_by_category(request.user),
         'smart_device_count': ConnectedDevice.objects.filter(user=request.user, connection_status='connected').count(),
+        'wellness_snapshot': wellness_snapshot(request.user),
     }
     return render(request, 'Clinic/client_home_workspace.html', {**context, 'portal_active': 'dashboard'})
 

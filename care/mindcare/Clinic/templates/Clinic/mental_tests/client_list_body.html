@@ -1,0 +1,49 @@
+<header class="mt-head mt-head-row">
+  <div>
+    <span class="mt-eyebrow"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> My Assessments</span>
+    <h1>Your assessments</h1>
+    <p>Take a test, see where you stand, and open past results. Each result is kept on your account.</p>
+  </div>
+  <div class="mt-head-actions">
+    <a class="mt-btn-sm mt-btn-light" href="{% url 'my_test_results' %}"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> My results</a>
+  </div>
+</header>
+
+{% if cards %}
+<div class="mt-grid">
+  {% for card in cards %}
+  <article class="mt-card mt-client-card">
+    <div class="mt-card-top">
+      <span class="mt-icon" aria-hidden="true"><i class="fa-solid {% if card.test.category == 'phq9' %}fa-cloud-rain{% elif card.test.category == 'gad7' %}fa-bolt{% elif card.test.category == 'k10' %}fa-spa{% elif card.test.category == 'pss10' %}fa-wind{% elif card.test.category == 'burnout' %}fa-fire{% else %}fa-clipboard-check{% endif %}"></i></span>
+      {% if card.last %}
+        <span class="mt-status done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completed {{ card.last.completed_at|date:"M j, Y" }}</span>
+      {% else %}
+        <span class="mt-status"><i class="fa-regular fa-circle" aria-hidden="true"></i> Not taken yet</span>
+      {% endif %}
+    </div>
+    <h2>{{ card.test.title }}</h2>
+    <p>{{ card.test.description }}</p>
+    {% if card.last %}
+    <div class="mt-last">
+      <span>Latest score</span>
+      <strong>{{ card.last.total_score }}</strong>
+      <em>{{ card.last.interpretation }}</em>
+    </div>
+    {% endif %}
+    <ul class="mt-meta">
+      <li><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ card.question_count }} questions</li>
+      <li><i class="fa-regular fa-clock" aria-hidden="true"></i> About {{ card.test.estimated_minutes }} min</li>
+      {% if card.count %}<li><i class="fa-solid fa-rotate" aria-hidden="true"></i> Completed {{ card.count }} time{{ card.count|pluralize }}</li>{% endif %}
+    </ul>
+    <div class="mt-card-actions">
+      <a class="mt-take" href="{% url 'take_mental_test' card.test.id %}"><i class="fa-solid fa-play" aria-hidden="true"></i> {% if card.last %}Retake{% else %}Take test{% endif %}</a>
+      {% if card.last %}<a class="mt-btn-sm mt-btn-light" href="{% url 'mental_test_result' card.last.id %}">View result</a>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="mt-empty">No assessments are available right now. Please check back soon.</p>
+{% endif %}
+
+<div class="mt-disclaimer"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> These assessments are screening and self-reflection tools. They do not replace professional mental health evaluation or diagnosis. If you are in crisis, contact local emergency services or a crisis line straight away.</div>

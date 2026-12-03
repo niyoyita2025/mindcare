@@ -240,3 +240,20 @@ def progress_summary(user):
         })
     rows.sort(key=lambda row: row['latest'].completed_at, reverse=True)
     return rows
+
+
+def client_test_cards(user):
+    """Each available test with this client's latest completed attempt and how many times they completed it."""
+    latest = {}
+    counts = {}
+    for attempt in TestAttempt.objects.filter(user=user, test__isnull=False).order_by('completed_at', 'id'):
+        latest[attempt.test_id] = attempt
+        counts[attempt.test_id] = counts.get(attempt.test_id, 0) + 1
+    cards = []
+    for test in available_tests():
+        cards.append({
+            **test_summary(test),
+            'last': latest.get(test.id),
+            'count': counts.get(test.id, 0),
+        })
+    return cards

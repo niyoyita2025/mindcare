@@ -3,14 +3,17 @@ from uuid import uuid4
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Count
+from datetime import timedelta
+
+from django.db.models import Count, Q
+from django.utils import timezone
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from .forms import MentalHealthTestForm, TestQuestionForm
 from .mental_tests import (
-    DISCLAIMER, EMERGENCY_NOTE, available_tests, draft_snapshot, interpret, latest_version,
+    DISCLAIMER, EMERGENCY_NOTE, available_tests, client_test_cards, draft_snapshot, interpret, latest_version,
     progress_summary, publish_test, save_attempt, score_submission, test_summary,
 )
 from .models import MentalHealthTest, TestAnswerOption, TestAttempt, TestQuestion
@@ -76,6 +79,12 @@ def mental_tests_list(request):
     role_redirect = non_client_redirect(request.user)
     if role_redirect:
         return role_redirect
+    if _portal_for(request.user):
+        return _render_page(request, 'Clinic/mental_tests/client_list_body.html', {
+            'cards': client_test_cards(request.user),
+            'progress': progress_summary(request.user),
+            'portal_active': 'mental_tests',
+        }, portal=True)
     tests = [test_summary(test) for test in available_tests()]
     return _render_page(request, 'Clinic/mental_tests/list_body.html', {
         'tests': tests,
@@ -270,8 +279,22 @@ def admin_mental_test_results(request):
     test_id = request.GET.get('test', '')
     if test_id.isdigit():
         attempts = attempts.filter(test_id=int(test_id))
+    query = request.GET.get('q', '').strip()
+    if query:
+        attempts = attempts.filter(
+            Q(user__username__icontains=query) | Q(user__first_name__icontains=query)
+            | Q(user__last_name__icontains=query) | Q(test_title__icontains=query)
+        )
+    stats = {
+        'total': attempts.count(),
+        'this_week': attempts.filter(completed_at__gte=timezone.now() - timedelta(days=7)).count(),
+        'clients': attempts.exclude(user__isnull=True).values('user').distinct().count(),
+        'guests': attempts.filter(user__isnull=True).count(),
+    }
     return _render_page(request, 'Clinic/mental_tests/admin_results_body.html', {
         'attempts': attempts[:300],
+        'stats': stats,
+        'query': query,
         'tests': MentalHealthTest.objects.order_by('title'),
         'selected_test': test_id,
         'portal_active': 'mental_tests_results',

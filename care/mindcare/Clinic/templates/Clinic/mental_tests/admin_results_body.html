@@ -1,8 +1,15 @@
 <header class="mt-head">
-  <span class="mt-eyebrow"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Mental Health Tests</span>
-  <h1>Assessment Results</h1>
+  <span class="mt-eyebrow"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Mental Health Assessments</span>
+  <h1>Assessment results</h1>
   <p>Completed assessments from clients and guests. Results are shown to administrators only.</p>
 </header>
+
+<section class="mt-stats" aria-label="Summary">
+  <div class="mt-stat"><small>Completed</small><strong>{{ stats.total }}</strong></div>
+  <div class="mt-stat"><small>Last 7 days</small><strong>{{ stats.this_week }}</strong></div>
+  <div class="mt-stat"><small>Clients with results</small><strong>{{ stats.clients }}</strong></div>
+  <div class="mt-stat"><small>Guest attempts</small><strong>{{ stats.guests }}</strong></div>
+</section>
 
 <form method="get" class="mt-card mt-filter">
   <label for="test-filter">Test</label>
@@ -10,25 +17,29 @@
     <option value="">All tests</option>
     {% for test in tests %}<option value="{{ test.id }}" {% if selected_test == test.id|stringformat:"s" %}selected{% endif %}>{{ test.title }}</option>{% endfor %}
   </select>
+  <label for="result-search">Client or test</label>
+  <input id="result-search" type="search" name="q" value="{{ query }}" placeholder="Name, username or test">
   <button class="mt-btn-sm" type="submit">Filter</button>
+  {% if query or selected_test %}<a class="mt-btn-sm mt-btn-light" href="{% url 'admin_mental_test_results' %}">Clear</a>{% endif %}
 </form>
 
 <section class="mt-card">
   <div class="mt-table-wrap">
     <table class="mt-table">
-      <thead><tr><th>Completed</th><th>Client</th><th>Test</th><th>Version</th><th>Score</th><th>Interpretation</th></tr></thead>
+      <thead><tr><th>Completed</th><th>Client</th><th>Test</th><th>Version</th><th>Score</th><th>Interpretation</th><th>Account</th></tr></thead>
       <tbody>
         {% for attempt in attempts %}
         <tr>
           <td>{{ attempt.completed_at|date:"M j, Y H:i" }}</td>
-          <td>{% if attempt.user %}{{ attempt.user.get_full_name|default:attempt.user.username }}{% else %}<span class="mt-muted">Guest (not saved to an account)</span>{% endif %}</td>
+          <td>{% if attempt.user %}{{ attempt.user.get_full_name|default:attempt.user.username }}{% else %}<span class="mt-muted">Guest</span>{% endif %}</td>
           <td>{{ attempt.test_title }}</td>
           <td>v{{ attempt.test_version.version_number }}</td>
           <td><strong>{{ attempt.total_score }}</strong></td>
           <td>{{ attempt.interpretation }}</td>
+          <td>{% if attempt.user %}<span class="mt-status done">Saved</span>{% else %}<span class="mt-status">Not saved to an account</span>{% endif %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="mt-empty">No completed assessments yet.</td></tr>
+        <tr><td colspan="7" class="mt-empty">{% if query or selected_test %}No results match these filters.{% else %}No completed assessments yet.{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

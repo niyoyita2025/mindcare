@@ -242,7 +242,7 @@ class AssistantChatTests(TestCase):
 
     def test_dashboard_has_ai_assistant_card(self):
         self.client.force_login(self.client_user)
-        self.assertContains(self.client.get(reverse('dashboard')), 'Start AI conversation')
+        self.assertContains(self.client.get(reverse('dashboard')), 'Chat with AI')
 
     def test_conversation_is_reused_across_visits(self):
         self.client.force_login(self.client_user)

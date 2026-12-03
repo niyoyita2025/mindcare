@@ -53,7 +53,23 @@
 .cd-crisis p{margin:0;color:#6b2b2b;font-size:.9rem;max-width:560px}
 .cd-crisis a{background:#d92d20;color:#fff;padding:.6rem 1.1rem;border-radius:999px;text-decoration:none;font-weight:700;white-space:nowrap}
 .cd-crisis a:focus-visible,.cd-quick a:focus-visible,.cd-row a:focus-visible,.cd-card-head a:focus-visible{outline:3px solid var(--cd-blue-2);outline-offset:2px}
-@media (max-width:1180px){.cd-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Wellness snapshot and AI chat card */
+.cd-snap-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;padding:.9rem 1rem}
+.cd-snap{display:flex;flex-direction:column;gap:.2rem;padding:.85rem;border:1px solid var(--cd-line);border-radius:12px;background:#f8fbff;color:var(--cd-ink);text-decoration:none;min-width:0;transition:transform .15s ease,box-shadow .15s ease}
+.cd-snap:hover,.cd-snap:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(16,42,80,.12);outline:none}
+.cd-snap-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#e8f1fd;color:var(--cd-blue-2);margin-bottom:.25rem}
+.cd-snap small{color:var(--cd-mute);font-size:.8rem;font-weight:600}
+.cd-snap strong{font-size:1.45rem;line-height:1.1}
+.cd-snap-unit{font-size:.78rem;font-weight:600;color:var(--cd-mute)}
+.cd-snap em{font-style:normal;color:var(--cd-mute);font-size:.76rem;overflow-wrap:anywhere}
+.cd-snap.is-empty{background:#fbfcfe;border-style:dashed}
+.cd-snap-note{padding:0 1rem .9rem;margin:0}
+.cd-chat{display:grid;gap:.5rem}
+.cd-bubble{max-width:100%;padding:.7rem .9rem;border-radius:14px;font-size:.9rem;line-height:1.5}
+.cd-bubble.bot{background:#eef4fd;color:var(--cd-ink);border-bottom-left-radius:4px}
+.cd-chat-btn{background:var(--cd-blue-2);color:#fff}
+.cd-chat-btn:hover,.cd-chat-btn:focus-visible{color:#fff}
+@media (max-width:1180px){.cd-snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cd-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.cd-stats,.cd-grid,.cd-quick{grid-template-columns:1fr}.cd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-hero{padding:1.4rem 1.2rem;min-height:0}.cd-ring-wrap{flex-direction:column;align-items:center}}
 @media (max-width:420px){.cd-stat{padding:.8rem}.cd-stat strong{font-size:1.25rem}.cd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>{% endblock %}
@@ -71,6 +87,21 @@
     <a class="cd-stat" href="{% url 'client_assessments' %}"><span class="cd-ico violet"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i></span><div><small>Assessments taken</small><strong>{{ assessment_count }}</strong><span class="more">View results →</span></div></a>
     <a class="cd-stat" href="{% url 'contact' %}"><span class="cd-ico teal"><i class="fa-regular fa-message" aria-hidden="true"></i></span><div><small>Unread messages</small><strong>{{ unread_messages }}</strong><span class="more">Open inbox →</span></div></a>
     <a class="cd-stat" href="{% url 'client_wellness' %}"><span class="cd-ico amber"><i class="fa-solid fa-star" aria-hidden="true"></i></span><div><small>Wellness progress</small><strong>{{ wellness_percent }}%</strong><span class="more">Open check-in →</span></div></a>
+  </section>
+
+  <section class="cd-card cd-snapshot" aria-labelledby="cd-snapshot-title">
+    <div class="cd-card-head"><h2 id="cd-snapshot-title"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> My wellness snapshot</h2><a href="{% url 'smart_wellness' %}">Smart Wellness →</a></div>
+    <div class="cd-snap-grid">
+      {% for tile in wellness_snapshot.tiles %}
+        <a class="cd-snap{% if not tile.has_data %} is-empty{% endif %}" href="{% if tile.url_arg %}{% url tile.url tile.url_arg %}{% else %}{% url tile.url %}{% endif %}">
+          <span class="cd-snap-ico" aria-hidden="true"><i class="fa-solid {{ tile.icon }}"></i></span>
+          <small>{{ tile.label }}</small>
+          <strong>{% if tile.has_data %}{{ tile.value }} <span class="cd-snap-unit">{{ tile.unit }}</span>{% else %}—{% endif %}</strong>
+          <em>{{ tile.caption }}</em>
+        </a>
+      {% endfor %}
+    </div>
+    <p class="cd-empty cd-snap-note">Readings and scores come only from what you have shared or completed. They describe signals and results, not a diagnosis.</p>
   </section>
 
   <div class="cd-grid">
@@ -126,8 +157,10 @@
     <section class="cd-card" aria-labelledby="cd-ai-assistant">
       <div class="cd-card-head"><h2 id="cd-ai-assistant"><i class="fa-solid fa-robot" aria-hidden="true"></i> AI Assistant</h2><a href="{% url 'ai_assistant' %}">Open →</a></div>
       <div class="cd-card-body">
-        <p class="cd-empty">Start an AI conversation to take a published assessment one question at a time, ask about a question, or summarise your wellness. You choose every answer.</p>
-        <p style="margin-top:.6rem"><a class="cd-pill" href="{% url 'ai_assistant' %}">Start AI conversation</a></p>
+        <div class="cd-chat" aria-label="AI assistant preview">
+          <div class="cd-bubble bot"><i class="fa-solid fa-robot" aria-hidden="true"></i> Hello {{ request.user.first_name|default:request.user.username }}. I can take you through a published assessment one question at a time, explain a result, or help you plan your next step. You choose every answer.</div>
+        </div>
+        <p style="margin-top:.8rem"><a class="cd-btn cd-chat-btn" href="{% url 'ai_assistant' %}"><i class="fa-solid fa-comments" aria-hidden="true"></i> Chat with AI</a></p>
       </div>
     </section>
 
