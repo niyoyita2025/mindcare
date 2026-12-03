@@ -270,7 +270,7 @@ class AdminSidebarTests(TestCase):
         self.client.force_login(self.admin_user)
         response = self.client.get(reverse('admin_dashboard'))
         self.assertEqual(response.status_code, 200)
-        for heading in ['Website management', 'Client management', 'Content management', 'Team &amp; account']:
+        for heading in ['Operations', 'Content management', 'Team &amp; account']:
             self.assertContains(response, heading)
         self.assertContains(response, reverse('admin_forms'))
         self.assertContains(response, reverse('admin_public_pages'))
@@ -466,3 +466,20 @@ class ClientSidebarTests(TestCase):
         self.assertNotIn('My mental wellness', sidebar)
         self.assertNotIn('Get help', sidebar)
         self.assertIn('My assessment results', sidebar)
+
+
+class AdminSidebarGroupsTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.admin_user = User.objects.create_superuser(username='grp-admin', email='grp@example.test', password=PASSWORD)
+
+    def test_admin_sidebar_has_the_requested_groups_and_links(self):
+        self.client.force_login(self.admin_user)
+        html = self.client.get(reverse('admin_dashboard')).content.decode()
+        nav = html[html.index('portal-side-nav'):html.index('</nav>', html.index('portal-side-nav'))]
+        for group in ['Operations', 'Content management', 'Team &amp; account']:
+            self.assertIn(group, nav)
+        for label in ['Appointments', 'Messages', 'Homepage images', 'Mood check-ins', 'Activity time',
+                      'Resources &amp; articles', 'Forms', 'Assessments', 'Assignments', 'Announcements',
+                      'Staff', 'Account security', 'System console']:
+            self.assertIn(label, nav, label)
