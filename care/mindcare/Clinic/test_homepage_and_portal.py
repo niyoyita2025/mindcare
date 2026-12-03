@@ -284,3 +284,38 @@ class AdminSidebarTests(TestCase):
                      'admin_assessments', 'admin_assignments', 'admin_announcements', 'admin_staff',
                      'admin_settings', 'admin_dashboard_content', 'admin_appointments', 'admin_activity']:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+
+class HomeCarouselTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+
+    def _png(self, name):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buffer = io.BytesIO()
+        Image.new('RGB', (20, 10), (30, 120, 110)).save(buffer, format='PNG')
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/png')
+
+    def test_only_active_images_show_in_saved_order(self):
+        from .models import HomeImage
+        HomeImage.objects.create(title='Second', display_order=2, image=self._png('b.png'), is_active=True)
+        HomeImage.objects.create(title='First', display_order=1, image=self._png('a.png'), is_active=True)
+        HomeImage.objects.create(title='Hidden', display_order=0, image=self._png('c.png'), is_active=False)
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertIn('data-carousel', content)
+        self.assertNotIn('Hidden', content)
+        self.assertLess(content.index('>First<'), content.index('>Second<'))
+
+    def test_carousel_is_hidden_when_no_active_images(self):
+        content = self.client.get(reverse('startpage')).content.decode()
+        self.assertNotIn('data-carousel', content)
+
+    def test_admin_can_open_homepage_image_list(self):
+        from django.contrib.auth import get_user_model
+        admin_user = get_user_model().objects.create_superuser(
+            username='carousel-admin', email='carousel@example.test', password=PASSWORD,
+        )
+        self.client.force_login(admin_user)
+        self.assertEqual(self.client.get('/clinic-console/Clinic/homeimage/').status_code, 200)

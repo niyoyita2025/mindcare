@@ -142,7 +142,76 @@ details p{margin:10px 0 0;color:var(--mut)}
   </section>
   {% endif %}
 
-  {% include 'Clinic/_public_page_sections.html' %}
+  {% if home_images %}
+<section class="home-carousel" aria-roledescription="carousel" aria-label="Photos from MindCare Haven" data-carousel>
+  <div class="home-carousel-track">
+    {% for image in home_images %}
+    <figure class="home-carousel-slide{% if forloop.first %} is-active{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ home_images|length }}" {% if forloop.first %}aria-hidden="false"{% else %}aria-hidden="true"{% endif %}>
+      <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:image.title }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" width="1200" height="600">
+      {% if image.title or image.caption %}<figcaption><strong>{{ image.title }}</strong>{% if image.caption %} <span>{{ image.caption }}</span>{% endif %}</figcaption>{% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+  {% if home_images|length > 1 %}
+  <div class="home-carousel-controls">
+    <button type="button" class="home-carousel-btn" data-carousel-prev aria-label="Previous photo"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+    <div class="home-carousel-dots" role="group" aria-label="Choose a photo">
+      {% for image in home_images %}<button type="button" class="home-carousel-dot{% if forloop.first %} is-active{% endif %}" data-carousel-dot="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }}"></button>{% endfor %}
+    </div>
+    <button type="button" class="home-carousel-btn" data-carousel-next aria-label="Next photo"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+  </div>
+  {% endif %}
+</section>
+<script>
+(function () {
+  var root = document.querySelector('[data-carousel]');
+  if (!root) return;
+  var slides = root.querySelectorAll('.home-carousel-slide');
+  var dots = root.querySelectorAll('[data-carousel-dot]');
+  if (slides.length < 2) return;
+  var index = 0, timer = null, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(next) {
+    index = (next + slides.length) % slides.length;
+    slides.forEach(function (slide, i) {
+      var on = i === index;
+      slide.classList.toggle('is-active', on);
+      slide.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+    dots.forEach(function (dot, i) { dot.classList.toggle('is-active', i === index); });
+  }
+  function start() { if (!reduce) timer = setInterval(function () { show(index + 1); }, 6000); }
+  function stop() { clearInterval(timer); timer = null; }
+  root.querySelector('[data-carousel-next]').addEventListener('click', function () { show(index + 1); });
+  root.querySelector('[data-carousel-prev]').addEventListener('click', function () { show(index - 1); });
+  dots.forEach(function (dot, i) { dot.addEventListener('click', function () { show(i); }); });
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') show(index + 1);
+    if (e.key === 'ArrowLeft') show(index - 1);
+  });
+  root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start);
+  root.addEventListener('focusin', stop); root.addEventListener('focusout', start);
+  start();
+})();
+</script>
+<style>
+.home-carousel{position:relative;width:min(1180px,calc(100% - 2rem));margin:2rem auto;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(32,68,61,.12);background:#e9f1ee}
+.home-carousel-track{position:relative;aspect-ratio:16/8;min-height:220px}
+.home-carousel-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.home-carousel-slide.is-active{opacity:1;pointer-events:auto}
+.home-carousel-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.home-carousel-slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.25rem;background:linear-gradient(transparent,rgba(10,30,28,.75));color:#fff;font-size:.95rem}
+.home-carousel-slide figcaption span{opacity:.9}
+.home-carousel-controls{position:absolute;left:0;right:0;bottom:.75rem;display:flex;align-items:center;justify-content:center;gap:.75rem}
+.home-carousel-btn{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1f4f47;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.home-carousel-btn:focus-visible,.home-carousel-dot:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.home-carousel-dots{display:flex;gap:.45rem}
+.home-carousel-dot{width:10px;height:10px;border-radius:50%;border:0;background:rgba(255,255,255,.6);cursor:pointer;padding:0}
+.home-carousel-dot.is-active{background:#fff;transform:scale(1.25)}
+@media (prefers-reduced-motion: reduce){.home-carousel-slide{transition:none}}
+@media (max-width:640px){.home-carousel-track{aspect-ratio:4/3}.home-carousel{border-radius:14px}}
+</style>
+{% endif %}
+{% include 'Clinic/_public_page_sections.html' %}
   {% if False %}
   <section id="services">
     {% if public_forms %}

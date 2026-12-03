@@ -831,3 +831,38 @@ class SocialLink(models.Model):
             'tiktok': 'fa-brands fa-tiktok',
             'whatsapp': 'fa-brands fa-whatsapp',
         }.get(self.platform, 'fa-solid fa-link')
+
+
+def validate_home_image_size(file):
+    """Keep homepage images small enough to load quickly (5 MB limit)."""
+    from django.core.exceptions import ValidationError
+    if file and file.size > 5 * 1024 * 1024:
+        raise ValidationError('Choose an image that is 5 MB or smaller.')
+
+
+class HomeImage(models.Model):
+    """A photo shown in the homepage carousel. Managed by the administrator."""
+
+    title = models.CharField(max_length=120, blank=True)
+    caption = models.CharField(max_length=200, blank=True)
+    alt_text = models.CharField(
+        max_length=200, blank=True,
+        help_text='Describe the picture for screen-reader users, e.g. "Two people talking in a bright room".',
+    )
+    image = models.ImageField(
+        upload_to='clinic/home-carousel/',
+        validators=[validate_home_image_size],
+        help_text='JPG, PNG or WebP, 5 MB or smaller. Landscape photos work best.',
+    )
+    display_order = models.PositiveIntegerField(default=0, help_text='Lower numbers appear first.')
+    is_active = models.BooleanField(default=True, help_text='Untick to hide the image without deleting it.')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'homepage image'
+        verbose_name_plural = 'homepage images'
+
+    def __str__(self):
+        return self.title or f'Homepage image {self.pk}'

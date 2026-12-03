@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from .models import (
     AccountConsent, ClientProfile, ClientActivitySession, DashboardContent, ClinicForm, ClinicFormField,
-    ClinicFormResponse, ClinicFormAnswer, PublicInquiry, SocialLink,
+    ClinicFormResponse, ClinicFormAnswer, PublicInquiry, SocialLink, HomeImage,
 )
 
 admin.site.index_template = 'Clinic/admin_index.html'
@@ -114,3 +114,22 @@ class SocialLinkAdmin(admin.ModelAdmin):
     list_filter = ('platform', 'is_published')
     search_fields = ('label', 'url')
     ordering = ('display_order', 'id')
+
+
+@admin.register(HomeImage)
+class HomeImageAdmin(admin.ModelAdmin):
+    """Upload, order, activate and replace the photos shown in the homepage carousel."""
+
+    list_display = ('preview', 'title', 'display_order', 'is_active', 'updated_at')
+    list_editable = ('display_order', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('title', 'caption', 'alt_text')
+    ordering = ('display_order', 'id')
+    fields = ('title', 'caption', 'alt_text', 'image', 'display_order', 'is_active')
+
+    @admin.display(description='Preview')
+    def preview(self, obj):
+        from django.utils.html import format_html
+        if not obj.image:
+            return '—'
+        return format_html('<img src="{}" alt="" style="width:96px;height:56px;object-fit:cover;border-radius:6px">', obj.image.url)

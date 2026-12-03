@@ -108,6 +108,7 @@
         <a class="{% if portal_active == 'clients' %}active{% endif %}" href="{% url 'admin_users' %}"><i class="fa-solid fa-users"></i> Clients</a>
         <a class="{% if portal_active == 'appointments' %}active{% endif %}" href="{% url 'admin_appointments' %}"><i class="fa-regular fa-calendar-check"></i> Appointments</a>
         <a class="{% if portal_active == 'messages' %}active{% endif %}" href="{% url 'admin_messages' %}"><i class="fa-regular fa-message"></i> Messages{% if unread_messages %}<span class="portal-status requested">{{ unread_messages }}</span>{% endif %}</a>
+        <a class="{% if portal_active == 'home_images' %}active{% endif %}" href="{% url 'admin:Clinic_homeimage_changelist' %}"><i class="fa-regular fa-images"></i> Homepage images</a>
         <a class="{% if portal_active == 'wellness_admin' %}active{% endif %}" href="{% url 'admin_wellness_checkins' %}"><i class="fa-solid fa-heart-pulse"></i> Mood check-ins</a>
         <a class="{% if portal_active == 'activity' %}active{% endif %}" href="{% url 'admin_activity' %}"><i class="fa-regular fa-clock"></i> Activity time</a>
         <div class="portal-side-group"><small>Content management</small></div>

@@ -55,7 +55,7 @@ from .models import (
     ClientAssessmentSubmission, ClientAssessmentAnswer, ClinicNotification, Message, Announcement, DashboardContent, AccountConsent, ClinicForm,
     ClinicFormField, ClinicFormResponse, ClinicFormAnswer, WebsiteSettings, TwoFactorDevice,
     ClientProfile, ClientActivitySession, StaffMember, Assignment, PasswordResetOTP,
-    PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument, LegalDocumentSection, PublicInquiry,
+    PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument, LegalDocumentSection, PublicInquiry, HomeImage,
 )
 
 User = get_user_model()
@@ -92,6 +92,7 @@ def startpage(request):
         # Lookup by key so the homepage can show each brief section in the brief's order.
         'section_by_key': {section.key: section for section in public_section_list},
         'public_inquiry_form': PublicInquiryForm(),
+        'home_images': HomeImage.objects.filter(is_active=True).order_by('display_order', 'id'),
         'public_hero': public_hero,
         'legal_documents': LegalDocument.objects.filter(is_published=True),
         'public_stats': {
