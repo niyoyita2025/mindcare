@@ -2,6 +2,22 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import admin_insights, views
 
+# Both password-reset confirmation pages share one template; only the wording differs.
+PASSWORD_RESET_SENT_PAGE = {
+    'page_title': 'Password Reset Sent',
+    'page_icon': 'fa-envelope-open-text',
+    'page_heading': 'Check your email',
+    'page_copy': 'A password reset link has been sent to your email address. Click the link in that message to choose a new password.',
+    'button_label': 'Back to login',
+}
+PASSWORD_RESET_COMPLETE_PAGE = {
+    'page_title': 'Password Reset Complete',
+    'page_icon': 'fa-check-circle',
+    'page_heading': 'Password reset complete',
+    'page_copy': 'Your password has been successfully changed. You can now sign in with your new password.',
+    'button_label': 'Go to login',
+}
+
 urlpatterns = [
     path('', views.startpage, name='startpage'),
     path('about/', views.public_about, name='public_about'),
@@ -33,9 +49,15 @@ urlpatterns = [
     path('password-reset/', views.password_reset_request, name='password_reset'),
     path('password-reset/verify/', views.password_reset_verify, name='password_reset_verify'),
     path('password-reset/new-password/', views.password_reset_new_password, name='password_reset_new_password'),
-    path('password-reset/done/', auth_views.PasswordResetDoneView.as_view(template_name='Clinic/password_reset_done.html'), name='password_reset_done'),
+    path('password-reset/done/', auth_views.PasswordResetDoneView.as_view(
+        template_name='Clinic/password_reset_message.html',
+        extra_context=PASSWORD_RESET_SENT_PAGE,
+    ), name='password_reset_done'),
     path('password-reset-confirm/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(template_name='Clinic/password_reset_confirm.html'), name='password_reset_confirm'),
-    path('password-reset-complete/', auth_views.PasswordResetCompleteView.as_view(template_name='Clinic/password_reset_complete.html'), name='password_reset_complete'),
+    path('password-reset-complete/', auth_views.PasswordResetCompleteView.as_view(
+        template_name='Clinic/password_reset_message.html',
+        extra_context=PASSWORD_RESET_COMPLETE_PAGE,
+    ), name='password_reset_complete'),
 
     path('unmasking/', views.public_unmasking, name='public_unmasking'),
     path('sections/<slug:section_key>/', views.public_section_detail, name='public_section_detail'),

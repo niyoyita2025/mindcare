@@ -506,12 +506,6 @@ class ClientProfile(models.Model):
     message_alerts = models.BooleanField(default=True)
     anonymous_data_sharing = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
-    email_notifications = models.BooleanField(default=False)
-    appointment_reminders = models.BooleanField(default=False)
-    message_alerts = models.BooleanField(default=True)
-    anonymous_data_sharing = models.BooleanField(default=False)
-    updated_at = models.DateTimeField(auto_now=True)
-
     def __str__(self):
         return f'Profile for {self.user}'
 

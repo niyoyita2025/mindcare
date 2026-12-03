@@ -109,15 +109,18 @@ class PublicInquiryAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def _set_handled(self, request, queryset, handled):
+        updated = queryset.update(is_handled=handled)
+        state = 'handled' if handled else 'not handled'
+        self.message_user(request, f'{updated} inquiry(ies) marked as {state}.')
+
     @admin.action(description='Mark selected inquiries as handled')
     def mark_handled(self, request, queryset):
-        updated = queryset.update(is_handled=True)
-        self.message_user(request, f'{updated} inquiry(ies) marked as handled.')
+        self._set_handled(request, queryset, True)
 
     @admin.action(description='Mark selected inquiries as not handled')
     def mark_not_handled(self, request, queryset):
-        updated = queryset.update(is_handled=False)
-        self.message_user(request, f'{updated} inquiry(ies) marked as not handled.')
+        self._set_handled(request, queryset, False)
 
 
 @admin.register(SocialLink)

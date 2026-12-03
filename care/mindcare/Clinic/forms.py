@@ -17,6 +17,53 @@ from .models import (
 
 User = get_user_model()
 
+IMAGE_UPLOAD_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp')
+HEX_COLOR_ERROR = 'Enter a valid six-digit hex color.'
+
+
+def validate_image_upload(image, *, max_bytes, too_large_message, extensions=IMAGE_UPLOAD_EXTENSIONS,
+                          type_message='Upload a PNG, JPG, or WebP image.'):
+    """Size and extension check shared by every image upload field. Returns the value unchanged."""
+    if isinstance(image, UploadedFile):
+        if image.size > max_bytes:
+            raise forms.ValidationError(too_large_message)
+        if not image.name.lower().endswith(extensions):
+            raise forms.ValidationError(type_message)
+    return image
+
+
+def validate_chat_image(attachment):
+    """Chat attachments must be an 8 MB or smaller JPEG, PNG, GIF or WebP, checked by file signature."""
+    if not attachment:
+        return attachment
+    if attachment.size > 8 * 1024 * 1024:
+        raise forms.ValidationError('Images must be 8 MB or smaller.')
+    header = attachment.read(12)
+    attachment.seek(0)
+    signatures = (b'\xff\xd8\xff', b'\x89PNG\r\n\x1a\n', b'GIF87a', b'GIF89a')
+    is_webp = header[:4] == b'RIFF' and header[8:12] == b'WEBP'
+    if not is_webp and not any(header.startswith(signature) for signature in signatures):
+        raise forms.ValidationError('Choose a valid JPEG, PNG, GIF, or WebP image.')
+    return attachment
+
+
+def split_full_name(full_name):
+    """Split 'First Last Surname' into (first_name, last_name); the last name may be empty."""
+    parts = full_name.strip().split(maxsplit=1)
+    return parts[0], (parts[1] if len(parts) > 1 else '')
+
+
+def ensure_unique_email(email, exclude_pk):
+    if User.objects.filter(email__iexact=email).exclude(pk=exclude_pk).exists():
+        raise forms.ValidationError('A user with this email already exists.')
+    return email
+
+
+def validate_hex_color(value):
+    if len(value) != 7 or not value.startswith('#') or any(character not in '0123456789abcdefABCDEF' for character in value[1:]):
+        raise forms.ValidationError(HEX_COLOR_ERROR)
+    return value
+
 
 class EmailLoginForm(AuthenticationForm):
     remember_me = forms.BooleanField(required=False, label='Remember me')
@@ -85,9 +132,7 @@ class RegistrationForm(UserCreationForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        full_name_parts = self.cleaned_data['full_name'].strip().split(maxsplit=1)
-        user.first_name = full_name_parts[0]
-        user.last_name = full_name_parts[1] if len(full_name_parts) > 1 else ''
+        user.first_name, user.last_name = split_full_name(self.cleaned_data['full_name'])
         user.email = self.cleaned_data['email']
         user.username = self.username_for_email(self.cleaned_data['email'])
         if commit:
@@ -237,23 +282,7 @@ class MessageForm(forms.ModelForm):
         }
 
     def clean_attachment(self):
-        attachment = self.cleaned_data.get('attachment')
-        if not attachment:
-            return attachment
-        if attachment.size > 8 * 1024 * 1024:
-            raise forms.ValidationError('Images must be 8 MB or smaller.')
-        signatures = (
-            (b'\xff\xd8\xff', 'image/jpeg'),
-            (b'\x89PNG\r\n\x1a\n', 'image/png'),
-            (b'GIF87a', 'image/gif'),
-            (b'GIF89a', 'image/gif'),
-        )
-        header = attachment.read(12)
-        attachment.seek(0)
-        is_webp = header[:4] == b'RIFF' and header[8:12] == b'WEBP'
-        if not is_webp and not any(header.startswith(signature) for signature, _ in signatures):
-            raise forms.ValidationError('Choose a valid JPEG, PNG, GIF, or WebP image.')
-        return attachment
+        return validate_chat_image(self.cleaned_data.get('attachment'))
 
     def __init__(self, *args, **kwargs):
         user = kwargs.pop('user', None)
@@ -325,18 +354,7 @@ class ContactForm(forms.Form):
             self.fields['recipient'].queryset = User.objects.filter(is_staff=True, is_active=True)
 
     def clean_attachment(self):
-        attachment = self.cleaned_data.get('attachment')
-        if not attachment:
-            return attachment
-        if attachment.size > 8 * 1024 * 1024:
-            raise forms.ValidationError('Images must be 8 MB or smaller.')
-        header = attachment.read(12)
-        attachment.seek(0)
-        signatures = (b'\xff\xd8\xff', b'\x89PNG\r\n\x1a\n', b'GIF87a', b'GIF89a')
-        is_webp = header[:4] == b'RIFF' and header[8:12] == b'WEBP'
-        if not is_webp and not any(header.startswith(signature) for signature in signatures):
-            raise forms.ValidationError('Choose a valid JPEG, PNG, GIF, or WebP image.')
-        return attachment
+        return validate_chat_image(self.cleaned_data.get('attachment'))
 
 
 class DashboardContentForm(forms.ModelForm):
@@ -364,13 +382,10 @@ class DashboardContentForm(forms.ModelForm):
         self.fields['active'].label = 'Active'
 
     def clean_image(self):
-        image = self.cleaned_data.get('image')
-        if isinstance(image, UploadedFile):
-            if image.size > 4 * 1024 * 1024:
-                raise forms.ValidationError('Resource images must be 4 MB or smaller.')
-            if not image.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return image
+        return validate_image_upload(
+            self.cleaned_data.get('image'), max_bytes=4 * 1024 * 1024,
+            too_large_message='Resource images must be 4 MB or smaller.',
+        )
 
 
 class UserManagementForm(forms.ModelForm):
@@ -379,10 +394,7 @@ class UserManagementForm(forms.ModelForm):
         fields = ['username', 'first_name', 'last_name', 'email', 'is_active', 'is_staff']
 
     def clean_email(self):
-        email = self.cleaned_data['email']
-        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('A user with this email already exists.')
-        return email
+        return ensure_unique_email(self.cleaned_data['email'], self.instance.pk)
 
 
 class ClinicFormBuilder(forms.ModelForm):
@@ -479,52 +491,6 @@ class ClinicFormBuilder(forms.ModelForm):
         return cleaned_questions
 
 
-class WebsiteSettingsForm(forms.ModelForm):
-    remove_logo = forms.BooleanField(required=False, label='Remove current logo')
-
-    class Meta:
-        model = WebsiteSettings
-        fields = [
-            'clinic_name', 'website_name', 'contact_email', 'contact_phone', 'contact_address',
-            'primary_color', 'secondary_color', 'homepage_heading', 'homepage_intro',
-            'homepage_meet_title', 'homepage_meet_intro', 'homepage_clinicians',
-            'homepage_featured_resource', 'homepage_resources', 'homepage_next_session',
-            'homepage_mood_prompt', 'logo',
-        ]
-        widgets = {
-            'primary_color': forms.TextInput(attrs={'type': 'color'}),
-            'secondary_color': forms.TextInput(attrs={'type': 'color'}),
-            'logo': forms.FileInput(attrs={'accept': 'image/png,image/jpeg,image/webp'}),
-            'homepage_intro': forms.Textarea(attrs={'rows': 4}),
-            'homepage_meet_intro': forms.Textarea(attrs={'rows': 2}),
-            'homepage_clinicians': forms.Textarea(attrs={'rows': 8}),
-            'homepage_featured_resource': forms.Textarea(attrs={'rows': 6}),
-            'homepage_resources': forms.Textarea(attrs={'rows': 8}),
-            'homepage_next_session': forms.Textarea(attrs={'rows': 6}),
-        }
-
-    def clean_primary_color(self):
-        return self._clean_color('primary_color')
-
-    def clean_secondary_color(self):
-        return self._clean_color('secondary_color')
-
-    def _clean_color(self, field_name):
-        value = self.cleaned_data[field_name]
-        if len(value) != 7 or not value.startswith('#') or any(character not in '0123456789abcdefABCDEF' for character in value[1:]):
-            raise forms.ValidationError('Enter a valid six-digit hex color.')
-        return value
-
-    def clean_logo(self):
-        logo = self.cleaned_data.get('logo')
-        if isinstance(logo, UploadedFile):
-            if logo.size > 2 * 1024 * 1024:
-                raise forms.ValidationError('Logo files must be 2 MB or smaller.')
-            if not logo.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return logo
-
-
 class WelcomeAudioSettingsForm(forms.ModelForm):
     class Meta:
         model = WebsiteSettings
@@ -572,13 +538,10 @@ class WebsiteLogoForm(forms.ModelForm):
         widgets = {'logo': forms.FileInput(attrs={'accept': 'image/png,image/jpeg,image/webp'})}
 
     def clean_logo(self):
-        logo = self.cleaned_data.get('logo')
-        if isinstance(logo, UploadedFile):
-            if logo.size > 2 * 1024 * 1024:
-                raise forms.ValidationError('Logo files must be 2 MB or smaller.')
-            if not logo.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return logo
+        return validate_image_upload(
+            self.cleaned_data.get('logo'), max_bytes=2 * 1024 * 1024,
+            too_large_message='Logo files must be 2 MB or smaller.',
+        )
 
     def clean(self):
         cleaned_data = super().clean()
@@ -602,16 +565,10 @@ class WebsiteDetailsForm(forms.ModelForm):
         }
 
     def clean_primary_color(self):
-        return self._clean_color('primary_color')
+        return validate_hex_color(self.cleaned_data['primary_color'])
 
     def clean_secondary_color(self):
-        return self._clean_color('secondary_color')
-
-    def _clean_color(self, field_name):
-        value = self.cleaned_data[field_name]
-        if len(value) != 7 or not value.startswith('#') or any(character not in '0123456789abcdefABCDEF' for character in value[1:]):
-            raise forms.ValidationError('Enter a valid six-digit hex color.')
-        return value
+        return validate_hex_color(self.cleaned_data['secondary_color'])
 
 
 class UrgentHelpSettingsForm(forms.ModelForm):
@@ -690,18 +647,6 @@ class AppointmentStatusForm(forms.ModelForm):
         fields = ['status', 'clinician', 'notes']
 
 
-class ProfileForm(forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ['username', 'first_name', 'last_name', 'email']
-
-    def clean_email(self):
-        email = self.cleaned_data['email']
-        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('A user with this email already exists.')
-        return email
-
-
 class ClientAccountForm(forms.ModelForm):
     full_name = forms.CharField(max_length=150, label='Full name')
     phone = forms.CharField(max_length=40, required=False, label='Phone number')
@@ -716,16 +661,11 @@ class ClientAccountForm(forms.ModelForm):
             self.fields['full_name'].initial = self.instance.get_full_name()
 
     def clean_email(self):
-        email = self.cleaned_data['email'].strip()
-        if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('A user with this email already exists.')
-        return email
+        return ensure_unique_email(self.cleaned_data['email'].strip(), self.instance.pk)
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        name_parts = self.cleaned_data['full_name'].strip().split(maxsplit=1)
-        user.first_name = name_parts[0]
-        user.last_name = name_parts[1] if len(name_parts) > 1 else ''
+        user.first_name, user.last_name = split_full_name(self.cleaned_data['full_name'])
         if commit:
             user.save()
         return user
@@ -739,13 +679,10 @@ class ClientProfileForm(forms.ModelForm):
         fields = ['phone', 'image']
 
     def clean_image(self):
-        image = self.cleaned_data.get('image')
-        if isinstance(image, UploadedFile):
-            if image.size > 3 * 1024 * 1024:
-                raise forms.ValidationError('Profile images must be 3 MB or smaller.')
-            if not image.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return image
+        return validate_image_upload(
+            self.cleaned_data.get('image'), max_bytes=3 * 1024 * 1024,
+            too_large_message='Profile images must be 3 MB or smaller.',
+        )
 
 
 class NotificationPreferencesForm(forms.ModelForm):
@@ -774,13 +711,10 @@ class StaffManagementForm(forms.ModelForm):
         self.fields['user'].required = False
 
     def clean_image(self):
-        image = self.cleaned_data.get('image')
-        if isinstance(image, UploadedFile):
-            if image.size > 4 * 1024 * 1024:
-                raise forms.ValidationError('Staff photos must be 4 MB or smaller.')
-            if not image.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return image
+        return validate_image_upload(
+            self.cleaned_data.get('image'), max_bytes=4 * 1024 * 1024,
+            too_large_message='Staff photos must be 4 MB or smaller.',
+        )
 
 
 class AssignmentForm(forms.ModelForm):
@@ -943,26 +877,22 @@ class WellnessCheckInForm(forms.ModelForm):
         }
 
 
+HERO_SECTION_FIELDS = [
+    'heading', 'description', 'eyebrow', 'primary_button_text', 'primary_button_url',
+    'secondary_button_text', 'secondary_button_url', 'trust_point_one',
+    'trust_point_two', 'trust_point_three', 'session_label', 'session_name',
+    'session_detail', 'session_status', 'session_initials', 'mood_prompt',
+    'mood_emoji_one', 'mood_emoji_two', 'mood_emoji_three', 'mood_emoji_four',
+    'mood_emoji_five', 'is_published',
+]
+
+
 class PublicPageSectionForm(forms.ModelForm):
-    HERO_FIELDS = [
-        'heading', 'description', 'eyebrow', 'primary_button_text', 'primary_button_url',
-        'secondary_button_text', 'secondary_button_url', 'trust_point_one',
-        'trust_point_two', 'trust_point_three', 'session_label', 'session_name',
-        'session_detail', 'session_status', 'session_initials', 'mood_prompt',
-        'mood_emoji_one', 'mood_emoji_two', 'mood_emoji_three', 'mood_emoji_four',
-        'mood_emoji_five', 'is_published',
-    ]
+    HERO_FIELDS = HERO_SECTION_FIELDS
 
     class Meta:
         model = PublicPageSection
-        fields = [
-            'heading', 'description', 'eyebrow', 'primary_button_text', 'primary_button_url',
-            'secondary_button_text', 'secondary_button_url', 'trust_point_one',
-            'trust_point_two', 'trust_point_three', 'session_label', 'session_name',
-            'session_detail', 'session_status', 'session_initials', 'mood_prompt',
-            'mood_emoji_one', 'mood_emoji_two', 'mood_emoji_three', 'mood_emoji_four',
-            'mood_emoji_five', 'is_published',
-        ]
+        fields = HERO_SECTION_FIELDS
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),
             'primary_button_url': forms.TextInput(attrs={'placeholder': '/register/ or https://example.com'}),
@@ -1039,13 +969,12 @@ class PublicPageItemForm(forms.ModelForm):
         }
 
     def clean_image(self):
-        image = self.cleaned_data.get('image')
-        if isinstance(image, UploadedFile):
-            if image.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Public page images must be 5 MB or smaller.')
-            if not image.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.gif')):
-                raise forms.ValidationError('Upload a PNG, JPG, WebP, or GIF image.')
-        return image
+        return validate_image_upload(
+            self.cleaned_data.get('image'), max_bytes=5 * 1024 * 1024,
+            too_large_message='Public page images must be 5 MB or smaller.',
+            extensions=IMAGE_UPLOAD_EXTENSIONS + ('.gif',),
+            type_message='Upload a PNG, JPG, WebP, or GIF image.',
+        )
 
     def clean(self):
         cleaned_data = super().clean()
@@ -1068,13 +997,10 @@ class LegalDocumentForm(forms.ModelForm):
         }
 
     def clean_image(self):
-        image = self.cleaned_data.get('image')
-        if isinstance(image, UploadedFile):
-            if image.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Image must be 5 MB or smaller.')
-            if not image.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return image
+        return validate_image_upload(
+            self.cleaned_data.get('image'), max_bytes=5 * 1024 * 1024,
+            too_large_message='Image must be 5 MB or smaller.',
+        )
 
 
 class LegalDocumentSectionForm(forms.ModelForm):
@@ -1087,13 +1013,10 @@ class LegalDocumentSectionForm(forms.ModelForm):
         }
 
     def clean_image(self):
-        image = self.cleaned_data.get('image')
-        if isinstance(image, UploadedFile):
-            if image.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Image must be 5 MB or smaller.')
-            if not image.name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-                raise forms.ValidationError('Upload a PNG, JPG, or WebP image.')
-        return image
+        return validate_image_upload(
+            self.cleaned_data.get('image'), max_bytes=5 * 1024 * 1024,
+            too_large_message='Image must be 5 MB or smaller.',
+        )
 
 
 class DeleteAccountForm(forms.Form):

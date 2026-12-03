@@ -37,7 +37,7 @@ from .forms import (
     RegistrationForm, EmailLoginForm, TwoFactorCodeForm, TwoFactorDisableForm, PasswordChangeForm,
     AppointmentForm, AssessmentForm, ClientAssessmentBuilderForm, MessageForm, AnnouncementForm,
     ContactForm, DashboardContentForm, UserManagementForm, ClinicFormBuilder,
-    WebsiteSettingsForm, UrgentHelpSettingsForm, AppointmentStatusForm, ClientAccountForm, build_submission_form,
+    UrgentHelpSettingsForm, AppointmentStatusForm, ClientAccountForm, build_submission_form,
     build_client_assessment_form,
     ClientProfileForm, NotificationPreferencesForm, DataSharingPreferenceForm,
     StaffManagementForm, AssignmentForm, AssignmentGradeForm, AssignmentGradeScaleForm, DeleteAccountForm,
@@ -73,6 +73,11 @@ def non_client_redirect(user):
 
 
 # Homepage cards, in the order the brief sets. Each card links to its full section page.
+def _unread_message_count(user):
+    """Unread direct messages addressed to this user (used by the portal navigation badges)."""
+    return Message.objects.filter(recipient=user, is_read=False).count()
+
+
 HOMEPAGE_CARD_ORDER = [
     'welcome', 'why', 'services', 'awareness', 'featured', 'assess', 'unmasking', 'community',
     'resources', 'partners', 'testimonials', 'join', 'help', 'faqs', 'care', 'wellbeing', 'steps', 'clinicians',
@@ -408,14 +413,17 @@ def verify_signup_email(request):
     })
 
 
+def _render_legal_document(request, document_type):
+    document = LegalDocument.objects.filter(document_type=document_type, is_published=True).first()
+    return render(request, 'Clinic/legal_document.html', {'document': document, 'document_type': document_type})
+
+
 def privacy_view(request):
-    document = LegalDocument.objects.filter(document_type='privacy', is_published=True).first()
-    return render(request, 'Clinic/legal_document.html', {'document': document, 'document_type': 'privacy'})
+    return _render_legal_document(request, 'privacy')
 
 
 def terms_view(request):
-    document = LegalDocument.objects.filter(document_type='terms', is_published=True).first()
-    return render(request, 'Clinic/legal_document.html', {'document': document, 'document_type': 'terms'})
+    return _render_legal_document(request, 'terms')
 
 
 PASSWORD_RESET_REQUEST_MESSAGE = (
@@ -657,7 +665,7 @@ def dashboard(request):
             is_read=False,
         ).count()
     else:
-        unread_messages = Message.objects.filter(recipient=request.user, is_read=False).count()
+        unread_messages = _unread_message_count(request.user)
 
     assignments = list(Assignment.objects.filter(
         client=request.user,
@@ -784,7 +792,7 @@ def dashboard(request):
         'assigned_forms': assigned_forms,
         'journey_items': journey_items,
         'journey_next_step': journey_next_steps[0]['title'] if journey_next_steps else 'You are all caught up',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
         'latest_appointment': latest_appointment,
         'recent_messages': recent_messages,
         # Completed = self-screening results plus clinic assessments the client has submitted or that were graded.
@@ -858,7 +866,7 @@ def appointments(request):
         'appointment_notifications': clinic_notifications,
         'new_clinic_notification_count': new_clinic_notification_count,
         'unread_clinic_notifications': 0,
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
         'portal_active': 'appointments',
     })
 
@@ -906,7 +914,7 @@ def assessments(request):
     context = {
         'form': form,
         'assessments': user_assessments,
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
         'portal_active': 'assessments',
         'website_settings': WebsiteSettings.current(),
     }
@@ -926,7 +934,7 @@ def client_assessments(request):
     return render(request, 'Clinic/client_assessments.html', {
         'submissions': submissions,
         'portal_active': 'assessments',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -991,7 +999,7 @@ def take_client_assessment(request, submission_id):
         'assessment': submission.assessment,
         'form': response_form,
         'portal_active': 'assessments',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -1011,7 +1019,7 @@ def client_assessment_result(request, submission_id):
     return render(request, 'Clinic/client_assessment_result.html', {
         'submission': submission,
         'portal_active': 'assessments',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -1039,7 +1047,7 @@ def resources(request):
         'categories': DashboardContent.RESOURCE_CATEGORIES,
         'active_category': category,
         'search_query': search_query,
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
         'portal_active': 'resources',
     })
 
@@ -1137,7 +1145,7 @@ def contact(request):
         'client_profile': ClientProfile.objects.filter(user=request.user).first(),
         'chat_preference': preference,
         'portal_active': 'messages',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -2126,7 +2134,7 @@ def staff_appointments(request):
             'requested_count': 0,
             'confirmed_count': 0,
             'portal_active': 'appointments',
-            'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+            'unread_messages': _unread_message_count(request.user),
         })
 
     assigned_appointments = Appointment.objects.select_related('user').filter(
@@ -2154,7 +2162,7 @@ def staff_appointments(request):
         'requested_count': assigned_appointments.filter(status='requested').count(),
         'confirmed_count': assigned_appointments.filter(status='confirmed').count(),
         'portal_active': 'appointments',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -2432,7 +2440,7 @@ def client_forms(request):
         'clinic_forms': available_forms,
         'completed_responses': completed_responses,
         'portal_active': 'forms',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -2482,7 +2490,7 @@ def client_form_response(request, response_id):
     return render(request, 'Clinic/client_form_response.html', {
         'response': response,
         'portal_active': 'forms',
-        'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
+        'unread_messages': _unread_message_count(request.user),
     })
 
 
@@ -2681,7 +2689,7 @@ def profile(request):
             is_read=False,
         ).count()
     else:
-        unread_messages = Message.objects.filter(recipient=request.user, is_read=False).count()
+        unread_messages = _unread_message_count(request.user)
     context = {
         'profile_form': profile_form,
         'client_profile': client_profile,
@@ -2789,7 +2797,7 @@ def admin_messages(request):
             is_read=False,
         ).count()
     else:
-        unread_messages = Message.objects.filter(recipient=request.user, is_read=False).count()
+        unread_messages = _unread_message_count(request.user)
 
     archived_view = request.GET.get('view') == 'archived'
     conversation_items = [
@@ -2916,7 +2924,7 @@ def admin_message_detail(request, user_id):
     if request.user.is_superuser:
         unread_messages = Message.objects.filter(sender__is_staff=False, recipient__is_staff=True, is_read=False).count()
     else:
-        unread_messages = Message.objects.filter(recipient=request.user, is_read=False).count()
+        unread_messages = _unread_message_count(request.user)
 
     return render(request, 'Clinic/admin_chat_workspace.html', {
         'form': form,
@@ -3117,10 +3125,12 @@ def _public_section(key):
     ).first()
 
 
+def _render_public_section_page(request, template_name, section_key, context_name):
+    return render(request, template_name, {context_name: _public_section(section_key)})
+
+
 def public_unmasking(request):
-    return render(request, 'Clinic/public_unmasking.html', {
-        'unmasking_section': _public_section('unmasking'),
-    })
+    return _render_public_section_page(request, 'Clinic/public_unmasking.html', 'unmasking', 'unmasking_section')
 
 
 def public_section_detail(request, section_key):
@@ -3211,9 +3221,7 @@ def client_help(request):
 
 def public_innovation(request):
     """AI, IoT and machine-learning work, managed by the administrator as a public section."""
-    return render(request, 'Clinic/public_innovation.html', {
-        'innovation_section': _public_section('innovation'),
-    })
+    return _render_public_section_page(request, 'Clinic/public_innovation.html', 'innovation', 'innovation_section')
 
 
 @user_passes_test(lambda user: user.is_superuser)
