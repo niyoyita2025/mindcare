@@ -1,0 +1,29 @@
+<header class="mt-head">
+  <a class="mt-back" href="{% url 'admin_mental_tests' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Test Management</a>
+  <span class="mt-eyebrow"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Mental Health Tests</span>
+  <h1>{% if test %}Edit Test{% else %}Create New Test{% endif %}</h1>
+  {% if test and test.status == 'published' %}<p class="mt-banner"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> This test is published. Clients keep using the current version until you publish again, so past results stay linked to their original questions.</p>{% endif %}
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+<form method="post" class="mt-card mt-form-card">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="mt-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="mt-form-grid">
+    {% for field in form %}
+    <div class="mt-field{% if field.name == 'description' or field.name == 'instructions' or field.name == 'bands_text' %} mt-field-wide{% endif %}{% if field.field.widget.input_type == 'checkbox' %} mt-field-check{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<small class="mt-help">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<small class="mt-error" role="alert">{{ error }}</small>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Scoring bands are optional. Burnout and other tests without published score ranges show the total score only.</div>
+  <div class="mt-nav">
+    <button class="mt-btn-light" type="submit" name="action" value="save_draft"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Save Draft</button>
+    <button class="mt-btn-go" type="submit" name="action" value="publish"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish Test</button>
+    {% if test %}<a class="mt-btn" href="{% url 'admin_mental_test_questions' test.id %}"><i class="fa-solid fa-list-ol" aria-hidden="true"></i> Add / Manage Questions</a>{% else %}<span class="mt-muted">After saving, you can add questions.</span>{% endif %}
+  </div>
+</form>

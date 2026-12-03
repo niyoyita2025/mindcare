@@ -123,6 +123,20 @@
       </div>
     </section>
 
+    <section class="cd-card" aria-labelledby="cd-mental-progress">
+      <div class="cd-card-head"><h2 id="cd-mental-progress"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> My Mental Wellness Progress</h2><a href="{% url 'my_test_results' %}">View results →</a></div>
+      <div class="cd-card-body">
+        {% for row in mental_progress %}
+          <div class="cd-row">
+            <div><strong>{{ row.title }}</strong><small>Latest: {{ row.latest.interpretation }} (score {{ row.latest.total_score }}){% if row.change is not None %} · {% if row.change > 0 %}up {{ row.change }}{% elif row.change < 0 %}down {{ row.change|cut:"-" }}{% else %}no change{% endif %} from last time{% endif %}</small></div>
+            <a class="cd-pill" href="{% url 'mental_test_result' row.latest.id %}">Open</a>
+          </div>
+        {% empty %}
+          <p class="cd-empty">No mental health test results yet. <a href="{% url 'mental_tests' %}">Take a test</a> to start tracking your progress.</p>
+        {% endfor %}
+      </div>
+    </section>
+
     <section class="cd-card" aria-labelledby="cd-messages">
       <div class="cd-card-head"><h2 id="cd-messages"><i class="fa-regular fa-message" aria-hidden="true"></i> Messages</h2><a href="{% url 'contact' %}">View all →</a></div>
       <div class="cd-card-body">

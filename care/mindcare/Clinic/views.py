@@ -33,6 +33,7 @@ from rest_framework import viewsets, permissions, mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from .mental_tests import progress_summary, test_summary, available_tests
 from .forms import (
     RegistrationForm, EmailLoginForm, TwoFactorCodeForm, TwoFactorDisableForm, PasswordChangeForm,
     AppointmentForm, AssessmentForm, ClientAssessmentBuilderForm, MessageForm, AnnouncementForm,
@@ -92,6 +93,7 @@ def startpage(request):
         # Lookup by key so the homepage can show each brief section in the brief's order.
         'section_by_key': {section.key: section for section in public_section_list},
         'public_inquiry_form': PublicInquiryForm(),
+        'mental_test_summaries': [test_summary(test) for test in available_tests()[:4]],
         'home_images': HomeImage.objects.filter(is_active=True).order_by('display_order', 'id'),
         'public_hero': public_hero,
         'legal_documents': LegalDocument.objects.filter(is_published=True),
@@ -774,6 +776,7 @@ def dashboard(request):
         'completed_assignments': completed_assignments,
         'client_assessments': client_assessments,
         'staff_members': StaffMember.objects.filter(is_active=True),
+        'mental_progress': progress_summary(request.user)[:3],
     }
     return render(request, 'Clinic/client_home_workspace.html', {**context, 'portal_active': 'dashboard'})
 

@@ -1,0 +1,56 @@
+<header class="mt-head">
+  <a class="mt-back" href="{% url 'admin_mental_tests' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Test Management</a>
+  <span class="mt-eyebrow"><i class="fa-solid fa-list-ol" aria-hidden="true"></i> {{ test.title }}</span>
+  <h1>Manage Questions</h1>
+  <p>Add, edit, reorder and delete questions. Each answer option has a score; the total of the selected scores is the test score.</p>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+<div class="mt-split">
+  <section class="mt-card mt-form-card">
+    <div class="mt-card-head"><h2>{% if editing %}Edit question{% else %}Add question{% endif %}</h2>{% if editing %}<a class="mt-btn-sm" href="{% url 'admin_mental_test_questions' test.id %}">Cancel edit</a>{% endif %}</div>
+    <form method="post" action="{% url 'admin_mental_test_questions' test.id %}" class="mt-form-stack">
+      {% csrf_token %}
+      {% if editing %}<input type="hidden" name="question_id" value="{{ editing.id }}">{% endif %}
+      {% if form.non_field_errors %}<div class="mt-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="mt-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="mt-help">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<small class="mt-error" role="alert">{{ error }}</small>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="mt-nav"><button class="mt-btn" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {% if editing %}Save question{% else %}Add question{% endif %}</button></div>
+    </form>
+  </section>
+
+  <section class="mt-card">
+    <div class="mt-card-head"><h2>Questions in order</h2><span class="mt-muted">{{ questions|length }} question{{ questions|length|pluralize }}</span></div>
+    <ol class="mt-question-list">
+      {% for question in questions %}
+      <li class="mt-question">
+        <div class="mt-question-copy">
+          <strong>{{ forloop.counter }}. {{ question.question_text }}</strong>
+          <small class="mt-muted">{{ question.get_question_type_display }} · {% if question.is_required %}Required{% else %}Optional{% endif %} · {{ question.options.count }} option{{ question.options.count|pluralize }}</small>
+          <ul class="mt-option-preview">{% for option in question.options.all %}<li>{{ option.option_text }} <em>({{ option.score_value }})</em></li>{% endfor %}</ul>
+        </div>
+        <div class="mt-actions">
+          <form method="post" action="{% url 'admin_mental_test_questions' test.id %}">{% csrf_token %}<input type="hidden" name="question_id" value="{{ question.id }}"><input type="hidden" name="action" value="move_up"><button class="mt-btn-sm" type="submit" aria-label="Move up" {% if forloop.first %}disabled{% endif %}><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button></form>
+          <form method="post" action="{% url 'admin_mental_test_questions' test.id %}">{% csrf_token %}<input type="hidden" name="question_id" value="{{ question.id }}"><input type="hidden" name="action" value="move_down"><button class="mt-btn-sm" type="submit" aria-label="Move down" {% if forloop.last %}disabled{% endif %}><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button></form>
+          <a class="mt-btn-sm" href="{% url 'admin_mental_test_questions' test.id %}?edit={{ question.id }}">Edit</a>
+          <form method="post" action="{% url 'admin_mental_test_questions' test.id %}" onsubmit="return confirm('Delete this question?')">{% csrf_token %}<input type="hidden" name="question_id" value="{{ question.id }}"><input type="hidden" name="action" value="delete_question"><button class="mt-btn-sm mt-btn-danger" type="submit">Delete</button></form>
+        </div>
+      </li>
+      {% empty %}
+      <li class="mt-empty">No questions yet. Add the first question using the form.</li>
+      {% endfor %}
+    </ol>
+    <div class="mt-nav">
+      <a class="mt-btn-light" href="{% url 'admin_mental_test_preview' test.id %}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Preview Test</a>
+      <a class="mt-btn-light" href="{% url 'admin_mental_test_edit' test.id %}">Edit Test</a>
+      <form method="post" action="{% url 'admin_mental_tests' %}">{% csrf_token %}<input type="hidden" name="test_id" value="{{ test.id }}"><input type="hidden" name="action" value="publish"><button class="mt-btn-go" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish Test</button></form>
+    </div>
+  </section>
+</div>

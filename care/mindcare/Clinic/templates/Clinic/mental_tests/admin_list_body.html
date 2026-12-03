@@ -1,0 +1,49 @@
+<header class="mt-head mt-head-row">
+  <div>
+    <span class="mt-eyebrow"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Mental Health Tests</span>
+    <h1>Test Management</h1>
+    <p>Create, publish and update screening tests. Published tests appear automatically on the homepage and the Mental Health Tests page.</p>
+  </div>
+  <div class="mt-head-actions">
+    <a class="mt-btn" href="{% url 'admin_mental_test_new' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create New Test</a>
+    <a class="mt-btn-light" href="{% url 'admin_mental_test_results' %}"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Assessment Results</a>
+  </div>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+<section class="mt-card">
+  <div class="mt-card-head"><h2>Published Assessments</h2><span class="mt-muted">{{ tests|length }} test{{ tests|length|pluralize }}</span></div>
+  <div class="mt-table-wrap">
+    <table class="mt-table">
+      <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Questions</th><th>Results</th><th>Updated</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for test in tests %}
+        <tr>
+          <td><strong>{{ test.title }}</strong><small class="mt-muted">{{ test.frequency|default:"As needed" }} · {{ test.estimated_minutes }} min</small></td>
+          <td>{{ test.get_category_display }}</td>
+          <td><span class="mt-pill mt-pill-{{ test.status }}">{{ test.get_status_display }}</span></td>
+          <td>{{ test.question_total }}</td>
+          <td>{{ test.attempt_total }}</td>
+          <td>{{ test.updated_at|date:"M j, Y" }}</td>
+          <td>
+            <div class="mt-actions">
+              <a class="mt-btn-sm" href="{% url 'admin_mental_test_edit' test.id %}">Edit</a>
+              <a class="mt-btn-sm" href="{% url 'admin_mental_test_questions' test.id %}">Manage Questions</a>
+              <a class="mt-btn-sm" href="{% url 'admin_mental_test_preview' test.id %}">Preview</a>
+              {% if test.status == 'published' %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="test_id" value="{{ test.id }}"><input type="hidden" name="action" value="unpublish"><button class="mt-btn-sm mt-btn-warn" type="submit">Unpublish Test</button></form>
+              {% else %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="test_id" value="{{ test.id }}"><input type="hidden" name="action" value="publish"><button class="mt-btn-sm mt-btn-go" type="submit">Publish Test</button></form>
+              {% endif %}
+              <form method="post" onsubmit="return confirm('Delete this test? This cannot be undone.')">{% csrf_token %}<input type="hidden" name="test_id" value="{{ test.id }}"><input type="hidden" name="action" value="delete"><button class="mt-btn-sm mt-btn-danger" type="submit">Delete Test</button></form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="mt-empty">No tests yet. Create the first one to get started.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

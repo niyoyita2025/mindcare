@@ -1,0 +1,47 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-list-check" aria-hidden="true"></i> My Test Results</span>
+  <h1>My Test Results</h1>
+  <p>Only your own completed assessments are shown here.</p>
+</header>
+
+{% if progress %}
+<section class="mt-progress-cards" aria-label="My Mental Wellness Progress">
+  <h2>My Mental Wellness Progress</h2>
+  <div class="mt-grid">
+    {% for row in progress %}
+    <article class="mt-card mt-progress-card">
+      <h3>{{ row.title }}</h3>
+      <strong>{{ row.latest.total_score }}</strong>
+      <span>{{ row.latest.interpretation }}</span>
+      <small>
+        {% if row.change is None %}First result{% elif row.change == 0 %}Same as last time{% elif row.change < 0 %}{{ row.change|stringformat:"d" }} since last time{% else %}+{{ row.change }} since last time{% endif %}
+        · {{ row.count }} result{{ row.count|pluralize }}
+      </small>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="mt-card">
+  <div class="mt-table-wrap">
+    <table class="mt-table">
+      <thead><tr><th>Test</th><th>Score</th><th>Interpretation</th><th>Completed</th><th></th></tr></thead>
+      <tbody>
+        {% for attempt in attempts %}
+        <tr>
+          <td>{{ attempt.test_title }}</td>
+          <td>{{ attempt.total_score }}</td>
+          <td>{{ attempt.interpretation }}</td>
+          <td>{{ attempt.completed_at|date:"M j, Y" }}</td>
+          <td><a class="mt-btn-sm" href="{% url 'mental_test_result' attempt.id %}">View Results</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="mt-empty">You have not completed any assessments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="mt-disclaimer"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> This assessment is a screening and self-reflection tool. It does not replace professional mental health evaluation or diagnosis.</div>

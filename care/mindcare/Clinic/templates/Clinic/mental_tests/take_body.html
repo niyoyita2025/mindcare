@@ -1,0 +1,107 @@
+<header class="mt-head">
+  <a class="mt-back" href="{% if preview %}{% url 'admin_mental_tests' %}{% else %}{% url 'mental_tests' %}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% if preview %}Back to Test Management{% else %}Choose a Test{% endif %}</a>
+  <span class="mt-eyebrow"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Mental Health Assessments</span>
+  <h1>{{ test.title }}</h1>
+  {% if preview %}<p class="mt-banner"><i class="fa-solid fa-eye" aria-hidden="true"></i> Preview only. Answers are not saved and clients do not see this version until it is published.</p>{% endif %}
+  {% if is_guest and not preview %}<p class="mt-muted">You are not logged in. Your result will be shown after submission, but it is not saved to an account. <a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to save future progress.</p>{% endif %}
+  <div class="mt-instructions"><strong>Instructions</strong><p>{{ test.instructions|linebreaksbr }}</p></div>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+{% if errors %}<div class="mt-alert" role="alert">Please answer every required question before submitting.</div>{% endif %}
+
+<form method="post" class="mt-form" id="mt-form" data-preview="{% if preview %}1{% else %}0{% endif %}" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="form_token" value="{{ token }}">
+
+  <div class="mt-progress" aria-hidden="true"><div class="mt-progress-bar" id="mt-progress-bar"></div></div>
+  <p class="mt-progress-label" id="mt-progress-label" aria-live="polite"></p>
+
+  {% for question in questions %}
+  <fieldset class="mt-step" data-step data-required="{% if question.required %}1{% else %}0{% endif %}">
+    <legend>{{ forloop.counter }}. {{ question.text }}{% if question.required %} <span class="mt-req">*</span>{% endif %}</legend>
+    <div class="mt-options">
+      {% for option in question.options %}
+      <label class="mt-option">
+        <input type="{% if question.type == 'multiple' %}checkbox{% else %}radio{% endif %}" name="q{{ question.id }}" value="{{ option.id }}"{% if option.id|stringformat:'s' in question.chosen %} checked{% endif %}>
+        <span>{{ option.text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="mt-step-warn" hidden>Please choose an answer to continue.</p>
+  </fieldset>
+  {% empty %}
+  <p class="mt-empty">This test has no questions yet.</p>
+  {% endfor %}
+
+  {% if questions %}
+  <div class="mt-nav">
+    <button type="button" class="mt-btn-light" id="mt-prev"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Previous</button>
+    <button type="button" class="mt-btn" id="mt-next">Next <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    {% if not preview %}<button type="submit" class="mt-btn-submit" id="mt-submit" hidden><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit Test</button>{% endif %}
+  </div>
+  {% endif %}
+</form>
+
+<script>
+(function () {
+  var form = document.getElementById('mt-form');
+  if (!form) return;
+  var steps = Array.prototype.slice.call(form.querySelectorAll('[data-step]'));
+  if (!steps.length) return;
+  var prev = document.getElementById('mt-prev');
+  var next = document.getElementById('mt-next');
+  var submit = document.getElementById('mt-submit');
+  var bar = document.getElementById('mt-progress-bar');
+  var label = document.getElementById('mt-progress-label');
+  var current = 0;
+
+  function answered(step) { return step.querySelectorAll('input:checked').length > 0; }
+  function missingRequired() {
+    return steps.filter(function (step) { return step.dataset.required === '1' && !answered(step); });
+  }
+  function show(index) {
+    current = index;
+    steps.forEach(function (step, i) { step.hidden = i !== index; });
+    prev.disabled = index === 0;
+    var last = index === steps.length - 1;
+    next.hidden = last;
+    if (submit) submit.hidden = !last;
+    bar.style.width = ((index + 1) / steps.length * 100) + '%';
+    label.textContent = 'Question ' + (index + 1) + ' of ' + steps.length;
+  }
+  next.addEventListener('click', function () {
+    var step = steps[current];
+    if (step.dataset.required === '1' && !answered(step)) {
+      step.querySelector('.mt-step-warn').hidden = false;
+      return;
+    }
+    show(Math.min(current + 1, steps.length - 1));
+  });
+  prev.addEventListener('click', function () { show(Math.max(current - 1, 0)); });
+  form.addEventListener('change', function () {
+    var step = steps[current];
+    var warn = step.querySelector('.mt-step-warn');
+    if (warn && answered(step)) warn.hidden = true;
+  });
+  form.addEventListener('submit', function (event) {
+    if (form.dataset.preview === '1') { event.preventDefault(); return; }
+    var missing = missingRequired();
+    if (missing.length) {
+      event.preventDefault();
+      show(steps.indexOf(missing[0]));
+      missing[0].querySelector('.mt-step-warn').hidden = false;
+      return;
+    }
+    if (form.dataset.submitting === '1') { event.preventDefault(); return; }
+    if (!window.confirm('Submit your answers now? You will not be able to change them after submission.')) {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.submitting = '1';
+    if (submit) { submit.disabled = true; submit.textContent = 'Submitting...'; }
+  });
+  var missing = missingRequired();
+  show(missing.length ? steps.indexOf(missing[0]) : 0);
+})();
+</script>

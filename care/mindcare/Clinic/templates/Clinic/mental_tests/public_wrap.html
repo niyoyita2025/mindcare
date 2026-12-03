@@ -1,0 +1,10 @@
+{% extends 'Clinic/base.html' %}
+{% load static %}
+{% block title %}Mental Health Tests · {{ website_settings.clinic_name }}{% endblock %}
+{% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/mental-tests.css' %}">{% endblock %}
+{% block content %}
+<main class="mt-page mt-public">
+  {% include body %}
+</main>
+{% endblock %}

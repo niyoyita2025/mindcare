@@ -12,8 +12,9 @@ from .models import (
     Appointment, Assessment, Message, Announcement, DashboardContent, ClinicForm,
     ClinicFormField, WebsiteSettings, ClientProfile, StaffMember, Assignment,
     ClientAssessment, PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument,
-    LegalDocumentSection, PublicInquiry,
+    LegalDocumentSection, PublicInquiry, MentalHealthTest, TestQuestion,
 )
+from .mental_tests import bands_text, parse_bands
 
 User = get_user_model()
 
@@ -1224,3 +1225,81 @@ class PublicInquiryForm(forms.ModelForm):
         if not self.cleaned_data.get('consent_to_contact'):
             raise forms.ValidationError('Please confirm consent so we can reply to you.')
         return True
+
+
+class MentalHealthTestForm(forms.ModelForm):
+    bands_text = forms.CharField(
+        label='Score interpretation',
+        required=False,
+        widget=forms.Textarea(attrs={'rows': 6, 'placeholder': '0-4 | Minimal | Guidance text | Next steps'}),
+        help_text='One band per line: min-max | Label | guidance | next steps. Leave empty for tests without published score ranges.',
+    )
+
+    class Meta:
+        model = MentalHealthTest
+        fields = ['title', 'category', 'description', 'instructions', 'estimated_minutes', 'frequency', 'allow_guests']
+        labels = {
+            'estimated_minutes': 'Estimated completion time (minutes)',
+            'allow_guests': 'Allow guests (not logged in) to take this test',
+        }
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+            'instructions': forms.Textarea(attrs={'rows': 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and not self.is_bound:
+            self.fields['bands_text'].initial = bands_text(self.instance.scoring_configuration)
+
+    def clean_bands_text(self):
+        try:
+            return parse_bands(self.cleaned_data.get('bands_text', ''))
+        except ValueError as error:
+            raise forms.ValidationError(str(error))
+
+    def save(self, commit=True):
+        test = super().save(commit=False)
+        test.scoring_configuration = self.cleaned_data.get('bands_text') or {}
+        if commit:
+            test.save()
+        return test
+
+
+class TestQuestionForm(forms.ModelForm):
+    options_text = forms.CharField(
+        label='Answer options',
+        widget=forms.Textarea(attrs={'rows': 6, 'placeholder': 'Not at all | 0\nSeveral days | 1'}),
+        help_text='One option per line: Option text | score. Scores are added together for the total.',
+    )
+
+    class Meta:
+        model = TestQuestion
+        fields = ['question_text', 'question_type', 'is_required']
+        labels = {'question_text': 'Question text', 'question_type': 'Question type', 'is_required': 'Required'}
+        widgets = {'question_text': forms.Textarea(attrs={'rows': 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and not self.is_bound:
+            self.fields['options_text'].initial = '\n'.join(
+                f'{option.option_text} | {option.score_value}' for option in self.instance.options.all()
+            )
+
+    def clean_options_text(self):
+        options = []
+        for line_number, raw in enumerate((self.cleaned_data.get('options_text') or '').splitlines(), start=1):
+            line = raw.strip()
+            if not line:
+                continue
+            text, _, score_text = line.rpartition('|')
+            if not text:
+                text, score_text = line, '0'
+            try:
+                score = int(score_text.strip())
+            except ValueError:
+                raise forms.ValidationError(f'Option line {line_number}: the score must be a whole number.')
+            options.append((text.strip(), score))
+        if not options:
+            raise forms.ValidationError('Add at least one answer option.')
+        return options

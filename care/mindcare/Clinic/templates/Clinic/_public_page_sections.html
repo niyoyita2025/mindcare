@@ -38,6 +38,32 @@
 
 
 
+{% load static %}
+{% if mental_test_summaries %}
+<link rel="stylesheet" href="{% static 'Clinic/mental-tests.css' %}">
+<section id="mental-tests" class="alt">
+  <div class="w">
+    <h2>Mental Health Assessments</h2>
+    <p class="sub">Understand your wellbeing. Short, structured screening tools with instant results.</p>
+    <div class="mt-grid">
+      {% for item in mental_test_summaries %}
+      <article class="mt-card">
+        <span class="mt-icon" aria-hidden="true"><i class="fa-solid {% if item.test.category == 'phq9' %}fa-cloud-rain{% elif item.test.category == 'gad7' %}fa-bolt{% elif item.test.category == 'k10' %}fa-spa{% elif item.test.category == 'pss10' %}fa-wind{% else %}fa-clipboard-check{% endif %}"></i></span>
+        <h3>{{ item.test.title }}</h3>
+        <p>{{ item.test.description }}</p>
+        <ul class="mt-meta">
+          <li><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ item.question_count }} questions</li>
+          <li><i class="fa-regular fa-clock" aria-hidden="true"></i> About {{ item.test.estimated_minutes }} min</li>
+        </ul>
+        <a class="mt-take" href="{% url 'mental_tests' %}"><i class="fa-solid fa-play" aria-hidden="true"></i> Take Test</a>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="home-actions"><a class="btn o" href="{% url 'mental_tests' %}">View all assessments</a></p>
+  </div>
+</section>
+{% endif %}
+
 {# Legacy news/updates section: its published items are the news, articles and events cards. #}
 {% for section in public_sections %}{% if section.key == 'resources' and section.published_items %}
 <section id="resources">

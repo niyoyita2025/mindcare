@@ -1,0 +1,36 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Mental Health Tests</span>
+  <h1>Assessment Results</h1>
+  <p>Completed assessments from clients and guests. Results are shown to administrators only.</p>
+</header>
+
+<form method="get" class="mt-card mt-filter">
+  <label for="test-filter">Test</label>
+  <select id="test-filter" name="test">
+    <option value="">All tests</option>
+    {% for test in tests %}<option value="{{ test.id }}" {% if selected_test == test.id|stringformat:"s" %}selected{% endif %}>{{ test.title }}</option>{% endfor %}
+  </select>
+  <button class="mt-btn-sm" type="submit">Filter</button>
+</form>
+
+<section class="mt-card">
+  <div class="mt-table-wrap">
+    <table class="mt-table">
+      <thead><tr><th>Completed</th><th>Client</th><th>Test</th><th>Version</th><th>Score</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        {% for attempt in attempts %}
+        <tr>
+          <td>{{ attempt.completed_at|date:"M j, Y H:i" }}</td>
+          <td>{% if attempt.user %}{{ attempt.user.get_full_name|default:attempt.user.username }}{% else %}<span class="mt-muted">Guest (not saved to an account)</span>{% endif %}</td>
+          <td>{{ attempt.test_title }}</td>
+          <td>v{{ attempt.test_version.version_number }}</td>
+          <td><strong>{{ attempt.total_score }}</strong></td>
+          <td>{{ attempt.interpretation }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="mt-empty">No completed assessments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
+from . import views_mental_tests as mt
 
 urlpatterns = [
     path('', views.startpage, name='startpage'),
@@ -73,4 +74,16 @@ urlpatterns = [
     path('api/mark-messages-read/', views.mark_messages_read, name='mark_messages_read'),
     path('activity/heartbeat/', views.activity_heartbeat, name='activity_heartbeat'),
     path('api/welcome-audio-settings/', views.welcome_audio_settings, name='welcome_audio_settings'),
+    # Mental Health Tests (client)
+    path('tests/', mt.mental_tests_list, name='mental_tests'),
+    path('tests/<int:test_id>/take/', mt.take_mental_test, name='take_mental_test'),
+    path('tests/results/<int:attempt_id>/', mt.mental_test_result, name='mental_test_result'),
+    path('my-test-results/', mt.my_test_results, name='my_test_results'),
+    # Mental Health Tests (administrator)
+    path('admin/mental-tests/', mt.admin_mental_tests, name='admin_mental_tests'),
+    path('admin/mental-tests/new/', mt.admin_mental_test_form, name='admin_mental_test_new'),
+    path('admin/mental-tests/<int:test_id>/edit/', mt.admin_mental_test_form, name='admin_mental_test_edit'),
+    path('admin/mental-tests/<int:test_id>/questions/', mt.admin_mental_test_questions, name='admin_mental_test_questions'),
+    path('admin/mental-tests/<int:test_id>/preview/', mt.admin_mental_test_preview, name='admin_mental_test_preview'),
+    path('admin/mental-tests/results/', mt.admin_mental_test_results, name='admin_mental_test_results'),
 ]

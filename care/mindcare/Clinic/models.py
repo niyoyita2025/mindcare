@@ -866,3 +866,119 @@ class HomeImage(models.Model):
 
     def __str__(self):
         return self.title or f'Homepage image {self.pk}'
+
+
+class MentalHealthTest(models.Model):
+    """An administrator-managed screening test. Clients only see the snapshot of its latest published version."""
+    CATEGORY_CHOICES = [
+        ('phq9', 'Patient Health Questionnaire (PHQ-9)'),
+        ('gad7', 'Generalized Anxiety Disorder (GAD-7)'),
+        ('k10', 'Kessler Psychological Distress Scale (K-10)'),
+        ('pss10', 'Perceived Stress Scale (PSS-10)'),
+        ('burnout', 'Burnout Self-Assessment'),
+        ('other', 'Other self-reflection tool'),
+    ]
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('published', 'Published'),
+        ('unpublished', 'Unpublished'),
+    ]
+    title = models.CharField(max_length=200)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other')
+    description = models.TextField(blank=True)
+    instructions = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    estimated_minutes = models.PositiveSmallIntegerField(default=5, validators=[MinValueValidator(1), MaxValueValidator(120)])
+    frequency = models.CharField(max_length=100, blank=True, help_text='For example: Every 2 weeks')
+    scoring_configuration = models.JSONField(default=dict, blank=True, help_text='List of score bands with min, max, label, guidance and next_steps.')
+    allow_guests = models.BooleanField(default=False, help_text='Let visitors who are not logged in take this test. Their results are not saved to an account.')
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_mental_tests')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['title', 'id']
+
+    def __str__(self):
+        return self.title
+
+
+class TestQuestion(models.Model):
+    TYPE_CHOICES = [
+        ('single', 'Single choice'),
+        ('multiple', 'Multiple choice'),
+        ('rating', 'Rating scale'),
+        ('yes_no', 'Yes / No'),
+    ]
+    test = models.ForeignKey(MentalHealthTest, on_delete=models.CASCADE, related_name='questions')
+    question_text = models.TextField()
+    question_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='single')
+    question_order = models.PositiveIntegerField(default=1)
+    is_required = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['question_order', 'id']
+
+    def __str__(self):
+        return self.question_text[:80]
+
+
+class TestAnswerOption(models.Model):
+    question = models.ForeignKey(TestQuestion, on_delete=models.CASCADE, related_name='options')
+    option_text = models.CharField(max_length=200)
+    score_value = models.IntegerField(default=0)
+    option_order = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ['option_order', 'id']
+
+    def __str__(self):
+        return f'{self.option_text} ({self.score_value})'
+
+
+class TestVersion(models.Model):
+    """Frozen copy of a test taken at publish time, so old results keep their original questions and scoring."""
+    test = models.ForeignKey(MentalHealthTest, on_delete=models.CASCADE, related_name='versions')
+    version_number = models.PositiveIntegerField()
+    scoring_configuration = models.JSONField(default=dict, blank=True)
+    snapshot = models.JSONField(default=dict)
+    published_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-version_number']
+        constraints = [models.UniqueConstraint(fields=['test', 'version_number'], name='unique_test_version_number')]
+
+    def __str__(self):
+        return f'{self.test.title} v{self.version_number}'
+
+
+class TestAttempt(models.Model):
+    """One completed test. user is empty for guest attempts, which are only shown to the browser session that made them."""
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='mental_test_attempts')
+    test = models.ForeignKey(MentalHealthTest, on_delete=models.SET_NULL, null=True, related_name='attempts')
+    test_version = models.ForeignKey(TestVersion, on_delete=models.PROTECT, related_name='attempts')
+    test_title = models.CharField(max_length=200)
+    total_score = models.IntegerField(default=0)
+    interpretation = models.CharField(max_length=200, blank=True)
+    guidance = models.TextField(blank=True)
+    next_steps = models.TextField(blank=True)
+    completion_status = models.CharField(max_length=20, default='completed')
+    completed_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-completed_at', '-id']
+
+    def __str__(self):
+        return f'{self.test_title} · {self.total_score}'
+
+
+class TestAnswer(models.Model):
+    attempt = models.ForeignKey(TestAttempt, on_delete=models.CASCADE, related_name='answers')
+    question = models.ForeignKey(TestQuestion, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    selected_option = models.ForeignKey(TestAnswerOption, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    question_text = models.TextField()
+    option_text = models.CharField(max_length=200)
+    score_value = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['id']

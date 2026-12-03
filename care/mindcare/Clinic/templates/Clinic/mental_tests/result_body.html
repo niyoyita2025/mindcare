@@ -1,0 +1,52 @@
+<header class="mt-head">
+  <a class="mt-back" href="{% url 'mental_tests' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Choose a Test</a>
+  <span class="mt-eyebrow"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Your result</span>
+  <h1>{{ attempt.test_title }}</h1>
+  <p class="mt-muted">Completed {{ attempt.completed_at|date:"F j, Y, H:i" }}</p>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+{% if is_guest %}
+<div class="mt-alert mt-info">
+  This result is shown only in this browser session. It is not saved to an account. <a href="{% url 'login' %}">Log in</a> or <a href="{% url 'register' %}">create an account</a> to save future progress.
+</div>
+{% endif %}
+
+<section class="mt-result-grid">
+  <div class="mt-score-card">
+    <span>Total score</span>
+    <strong>{{ attempt.total_score }}</strong>
+    <small>{{ attempt.interpretation }}</small>
+  </div>
+  <div class="mt-detail">
+    <h2>What this means</h2>
+    <p>{% if attempt.guidance %}{{ attempt.guidance }}{% else %}No general guidance is configured for this score range.{% endif %}</p>
+    <h2>Recommended next steps</h2>
+    <p>{% if attempt.next_steps %}{{ attempt.next_steps }}{% else %}Talk with your care team if you have questions about this result.{% endif %}</p>
+  </div>
+</section>
+
+<section class="mt-disclaimer mt-disclaimer-strong">
+  <p><strong>Important:</strong> {{ disclaimer }}</p>
+  <p>{{ emergency_note }}</p>
+</section>
+
+<section class="mt-card mt-answers">
+  <h2>Your answers</h2>
+  <div class="mt-table-wrap">
+    <table class="mt-table">
+      <thead><tr><th>Question</th><th>Your answer</th><th>Score</th></tr></thead>
+      <tbody>
+        {% for answer in answers %}
+        <tr><td>{{ answer.question_text }}</td><td>{{ answer.option_text }}</td><td>{{ answer.score_value }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="mt-nav">
+  <a class="mt-btn-light" href="{% url 'mental_tests' %}">Back to tests</a>
+  {% if not is_guest %}<a class="mt-btn" href="{% url 'my_test_results' %}">My Test Results</a>{% else %}<a class="mt-btn" href="{% url 'register' %}">Create an account</a>{% endif %}
+</div>

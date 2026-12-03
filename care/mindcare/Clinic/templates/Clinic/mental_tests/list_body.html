@@ -1,0 +1,33 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Mental Health Assessments</span>
+  <h1>Choose a Test</h1>
+  <p>Minimal, clinically structured tools with instant scoring. Log in if you want your results saved to your progress history.</p>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+{% if tests %}
+<div class="mt-grid">
+  {% for item in tests %}
+  <article class="mt-card">
+    <span class="mt-icon" aria-hidden="true"><i class="fa-solid {% if item.test.category == 'phq9' %}fa-cloud-rain{% elif item.test.category == 'gad7' %}fa-bolt{% elif item.test.category == 'k10' %}fa-spa{% elif item.test.category == 'pss10' %}fa-wind{% elif item.test.category == 'burnout' %}fa-fire{% else %}fa-clipboard-check{% endif %}"></i></span>
+    <h2>{{ item.test.title }}</h2>
+    <p>{{ item.test.description }}</p>
+    <ul class="mt-meta">
+      <li><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ item.test.frequency|default:"As needed" }}</li>
+      <li><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ item.question_count }} questions</li>
+      <li><i class="fa-regular fa-clock" aria-hidden="true"></i> About {{ item.test.estimated_minutes }} min</li>
+    </ul>
+    {% if request.user.is_authenticated or item.test.allow_guests %}
+      <a class="mt-take" href="{% url 'take_mental_test' item.test.id %}"><i class="fa-solid fa-play" aria-hidden="true"></i> Take Test</a>
+    {% else %}
+      <a class="mt-take mt-take-alt" href="{% url 'login' %}?next={% url 'take_mental_test' item.test.id %}"><i class="fa-solid fa-lock" aria-hidden="true"></i> Log in to take this test</a>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="mt-empty">No assessments are available right now. Please check back soon.</p>
+{% endif %}
+
+<div class="mt-disclaimer"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> {{ disclaimer|default:"This assessment is a screening and self-reflection tool. It does not replace professional mental health evaluation or diagnosis." }}</div>
