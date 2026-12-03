@@ -17,7 +17,6 @@ User = get_user_model()
 PASSWORD = 'StrongPass123!'
 
 HOMEPAGE_ORDER = [
-    'Welcome to MindCare Haven',
     'Why Choose MindCare Haven?',
     'How We Can Support You',
     "Let's Talk About Mental Health",
