@@ -2,7 +2,16 @@
 {% block title %}{{ website_settings.clinic_name }} · Your Mental Wellness Matters{% endblock %}
 {% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
 {% block extra_css %}
-<style>.mood-choice{display:inline-flex;text-decoration:none;color:inherit}.mood-choice:focus-visible{outline:2px solid var(--teal-d,#1f6f5c);outline-offset:3px;border-radius:10px}
+<style>.home-tiles{width:min(1180px,calc(100% - 2rem));margin:-2.5rem auto 1.5rem;position:relative;z-index:2}
+.home-tiles-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.9rem}
+.home-tile{display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;padding:1.1rem .8rem;background:#fff;border:1px solid #e3e9f2;border-radius:14px;box-shadow:0 6px 18px rgba(16,42,80,.08);color:#102a50;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.home-tile:hover,.home-tile:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px rgba(16,42,80,.14);outline:none}
+.home-tile i{font-size:1.6rem;color:#1d6fe0;margin-bottom:.2rem}
+.home-tile strong{font-size:.92rem}
+.home-tile span{font-size:.78rem;color:#5b6b82;line-height:1.4}
+@media (max-width:960px){.home-tiles-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.home-tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.home-tiles{margin-top:-1rem}}
+.mood-choice{display:inline-flex;text-decoration:none;color:inherit}.mood-choice:focus-visible{outline:2px solid var(--teal-d,#1f6f5c);outline-offset:3px;border-radius:10px}
 :root{
   --bg: #f7f7f0;
   --card: #fff;
@@ -142,7 +151,17 @@ details p{margin:10px 0 0;color:var(--mut)}
   </section>
   {% endif %}
 
-  {% if home_images %}
+  <section class="home-tiles" aria-label="Quick links">
+  <div class="home-tiles-grid">
+    <a class="home-tile" href="{% url 'public_services' %}"><i class="fa-solid fa-brain" aria-hidden="true"></i><strong>Our Services</strong><span>Therapy, counseling and more</span></a>
+    <a class="home-tile" href="{% url 'startpage' %}#resources"><i class="fa-solid fa-seedling" aria-hidden="true"></i><strong>Wellness Resources</strong><span>Tips for a healthier mind</span></a>
+    <a class="home-tile" href="{% url 'startpage' %}#assessments"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><strong>Self Assessment</strong><span>Check your mental wellness</span></a>
+    <a class="home-tile" href="{% url 'startpage' %}#help"><i class="fa-solid fa-headset" aria-hidden="true"></i><strong>Get Help 24/7</strong><span>You are not alone</span></a>
+    <a class="home-tile" href="{% url 'public_about' %}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><strong>About Us</strong><span>Our mission &amp; vision</span></a>
+    <a class="home-tile" href="{% url 'startpage' %}#contact"><i class="fa-solid fa-phone" aria-hidden="true"></i><strong>Contact Us</strong><span>Reach out anytime</span></a>
+  </div>
+</section>
+{% if home_images %}
 <section class="home-carousel" aria-roledescription="carousel" aria-label="Photos from MindCare Haven" data-carousel>
   <div class="home-carousel-track">
     {% for image in home_images %}
