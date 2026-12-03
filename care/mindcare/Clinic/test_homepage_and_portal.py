@@ -418,3 +418,22 @@ class HealthResourcesPageTests(TestCase):
         filtered = self.client.get(reverse('resources') + '?category=guide')
         self.assertContains(filtered, 'Calm guide')
         self.assertNotContains(filtered, 'Breathing article')
+
+
+class ClientFormsPageTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_user = User.objects.create_user(username='mf-client', email='mf@example.test', password=PASSWORD)
+        self.staff = User.objects.create_user(username='mf-staff', email='ms@example.test', password=PASSWORD, is_staff=True)
+
+    def test_forms_show_completed_status_and_fill_links(self):
+        from .models import ClinicForm, ClinicFormResponse
+        done = ClinicForm.objects.create(title='Intake form', created_by=self.staff, is_published=True)
+        ClinicForm.objects.create(title='Feedback form', created_by=self.staff, is_published=True)
+        ClinicFormResponse.objects.create(form=done, user=self.client_user)
+        self.client.force_login(self.client_user)
+        response = self.client.get(reverse('client_forms'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual((response.context['form_totals']['available'], response.context['form_totals']['completed']), (2, 1))
+        self.assertContains(response, 'Fill form')
+        self.assertContains(response, 'View response')

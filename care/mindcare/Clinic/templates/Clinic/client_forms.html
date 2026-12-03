@@ -1,3 +1,86 @@
 {% extends 'Clinic/portal_shell.html' %}
 {% block title %}My forms · {{ website_settings.clinic_name }}{% endblock %}
-{% block portal_content %}<main class="portal"><header class="portal-header"><div><h1>Forms for you</h1><p class="text-muted">Your form submissions are private to your account and authorized clinic staff.</p></div></header><section class="portal-section"><h2>Available forms</h2>{% for clinic_form in clinic_forms %}<article style="border-bottom:1px solid #e7eeeb;padding:1rem 0"><h3>{{ clinic_form.title }}</h3><p>{{ clinic_form.description }}</p>{% if clinic_form.attachment %}<p><a href="{{ clinic_form.attachment.url }}" target="_blank" rel="noopener">Download attached file</a></p>{% endif %}<p class="text-muted">{{ clinic_form.fields.count }} questions</p><a class="button-link" href="{% url 'submit_clinic_form' clinic_form.id %}">Open form</a></article>{% empty %}<p>No forms are available right now.</p>{% endfor %}</section><section class="portal-section"><h2>Your submissions</h2>{% for response in completed_responses %}<p><a href="{% url 'client_form_response' response.id %}">{{ response.form.title }}</a> · Submitted {{ response.submitted_at|date:'M j, Y H:i' }}</p>{% empty %}<p>You have not submitted any forms.</p>{% endfor %}</section></main>{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.mf-banner{display:flex;align-items:center;gap:1.1rem;padding:1.4rem 1.6rem;border-radius:16px;margin-bottom:1rem;background:linear-gradient(110deg,#062B59 0%,#075BC8 62%,#0875F9 100%);color:#fff}
+.mf-banner-ico{width:58px;height:58px;flex:0 0 58px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:1.6rem}
+.mf-banner h1{margin:0 0 .25rem;font-size:clamp(1.35rem,2.6vw,1.8rem)}
+.mf-banner p{margin:0;opacity:.92;max-width:620px}
+.mf-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+.mf-stat{display:flex;align-items:center;gap:.8rem;background:#fff;border:1px solid #DCE6F2;border-radius:14px;padding:1rem;box-shadow:0 4px 14px rgba(6,43,89,.06)}
+.mf-ico{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1.1rem}
+.mf-stat small{display:block;color:#64748B;font-size:.82rem}
+.mf-stat strong{display:block;font-size:1.6rem;color:#142B49}
+.mf-card{background:#fff;border:1px solid #DCE6F2;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(6,43,89,.06);margin-bottom:1rem}
+.mf-card-head{padding:.8rem 1.1rem;background:#075BC8;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.mf-card-head h2{margin:0;font-size:1rem}
+.mf-row{display:flex;align-items:center;gap:.9rem;padding:.95rem 1.1rem;border-top:1px solid #EEF3FA;flex-wrap:wrap}
+.mf-row:first-child{border-top:0}
+.mf-row-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#EAF3FF;color:#0875F9;display:grid;place-items:center;font-size:1.1rem}
+.mf-row-main{flex:1 1 220px;min-width:0}
+.mf-row-main h3{margin:0 0 .2rem;font-size:.98rem;color:#142B49;overflow-wrap:anywhere}
+.mf-row-main p{margin:0;color:#64748B;font-size:.84rem;line-height:1.45}
+.mf-row-main a{color:#075BC8;font-size:.82rem;font-weight:600}
+.mf-badge{display:inline-block;padding:.25rem .65rem;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.mf-badge.done{background:#E8F8F0;color:#16A66A}
+.mf-badge.todo{background:#EAF3FF;color:#075BC8}
+.mf-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem .9rem;border-radius:10px;background:#0875F9;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.mf-btn.ghost{background:#EAF3FF;color:#075BC8}
+.mf-btn:focus-visible{outline:3px solid #0875F9;outline-offset:2px}
+.mf-empty{padding:1.2rem 1.1rem;color:#64748B}
+@media (max-width:620px){.mf-banner{padding:1.1rem;gap:.8rem}.mf-banner-ico{width:46px;height:46px;flex-basis:46px}.mf-btn{width:100%;justify-content:center}}
+</style>{% endblock %}
+{% block portal_content %}
+<div class="mf-page">
+  <header class="mf-banner">
+    <div class="mf-banner-ico" aria-hidden="true"><i class="fa-regular fa-file-lines"></i></div>
+    <div>
+      <h1>Your Forms</h1>
+      <p>Fill out the required forms for better care. Your submissions are private to you and authorised clinic staff.</p>
+    </div>
+  </header>
+
+  <section class="mf-stats" aria-label="Form summary">
+    <div class="mf-stat"><span class="mf-ico" style="background:#0875F9"><i class="fa-regular fa-file-lines"></i></span><div><small>Available forms</small><strong>{{ form_totals.available }}</strong></div></div>
+    <div class="mf-stat"><span class="mf-ico" style="background:#16A66A"><i class="fa-solid fa-circle-check"></i></span><div><small>Completed</small><strong>{{ form_totals.completed }}</strong></div></div>
+  </section>
+
+  <section class="mf-card" aria-labelledby="mf-available">
+    <div class="mf-card-head"><h2 id="mf-available">Available forms</h2></div>
+    {% for row in form_rows %}
+    <article class="mf-row">
+      <span class="mf-row-ico" aria-hidden="true"><i class="fa-regular fa-file-lines"></i></span>
+      <div class="mf-row-main">
+        <h3>{{ row.form.title }}</h3>
+        <p>{{ row.form.description|default:'Please complete this form.' }}</p>
+        <p>{{ row.questions }} questions{% if row.form.attachment %} · <a href="{{ row.form.attachment.url }}" target="_blank" rel="noopener">Download attached file</a>{% endif %}</p>
+      </div>
+      {% if row.latest %}
+        <span class="mf-badge done">Completed</span>
+        <a class="mf-btn ghost" href="{% url 'client_form_response' row.latest.id %}">View response</a>
+      {% else %}
+        <span class="mf-badge todo">Available</span>
+        <a class="mf-btn" href="{% url 'submit_clinic_form' row.form.id %}">Fill form <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      {% endif %}
+    </article>
+    {% empty %}
+    <p class="mf-empty">No forms are available right now.</p>
+    {% endfor %}
+  </section>
+
+  <section class="mf-card" aria-labelledby="mf-submissions">
+    <div class="mf-card-head"><h2 id="mf-submissions">Your submissions</h2></div>
+    {% for response in completed_responses %}
+    <article class="mf-row">
+      <span class="mf-row-ico" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+      <div class="mf-row-main">
+        <h3>{{ response.form.title }}</h3>
+        <p>Submitted {{ response.submitted_at|date:'M j, Y H:i' }}</p>
+      </div>
+      <a class="mf-btn ghost" href="{% url 'client_form_response' response.id %}">View</a>
+    </article>
+    {% empty %}
+    <p class="mf-empty">You have not submitted any forms.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

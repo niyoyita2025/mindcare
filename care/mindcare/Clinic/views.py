@@ -2452,8 +2452,20 @@ def client_forms(request):
         Q(assigned_users=request.user) | Q(assigned_users__isnull=True),
     ).distinct()
     completed_responses = ClinicFormResponse.objects.filter(user=request.user).select_related('form')
+    latest_by_form = {}
+    for response in completed_responses:  # newest first, so the first one seen is the latest
+        latest_by_form.setdefault(response.form_id, response)
+    form_rows = [
+        {'form': clinic_form, 'latest': latest_by_form.get(clinic_form.id), 'questions': clinic_form.fields.count()}
+        for clinic_form in available_forms
+    ]
     return render(request, 'Clinic/client_forms.html', {
         'clinic_forms': available_forms,
+        'form_rows': form_rows,
+        'form_totals': {
+            'available': len(form_rows),
+            'completed': sum(1 for row in form_rows if row['latest']),
+        },
         'completed_responses': completed_responses,
         'portal_active': 'forms',
         'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
