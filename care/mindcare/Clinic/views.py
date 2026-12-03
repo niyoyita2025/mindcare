@@ -3251,11 +3251,30 @@ def client_wellness(request):
             initial['mood'] = int(tapped)  # mood chosen on the homepage
         form = WellnessCheckInForm(instance=today_checkin, initial=initial)
     history = list(WellnessCheckIn.objects.filter(user=request.user).order_by('-day')[:14])
+    mood_labels = {5: ('Great', '😄'), 4: ('Good', '🙂'), 3: ('Okay', '😐'), 2: ('Sad', '🙁'), 1: ('Very Sad', '😢')}
+    for checkin in history:
+        checkin.mood_label, checkin.mood_emoji = mood_labels.get(checkin.mood, ('', ''))
+    # Oldest first for the chart; each point is placed on a 600x240 canvas (mood 5 at the top).
+    history_asc = list(reversed(history))
+    count = len(history_asc)
+    chart_points = []
+    for index, checkin in enumerate(history_asc):
+        x = 40 + index * (520 / (count - 1)) if count > 1 else 300
+        y = 20 + (5 - checkin.mood) * 50
+        chart_points.append({'x': round(x, 1), 'y': round(y, 1)})
+    overall_checkin = today_checkin or (history[0] if history else None)
+    if overall_checkin is not None:
+        overall_checkin.mood_label, overall_checkin.mood_emoji = mood_labels.get(overall_checkin.mood, ('', ''))
     return render(request, 'Clinic/client_wellness.html', {
         'wellness_form': form,
         'today': today,
         'today_checkin': today_checkin,
         'history': history,
+        'mood_tiles': [(value, *mood_labels[value]) for value in (5, 4, 3, 2, 1)],
+        'chart_points': chart_points,
+        'chart_polyline': ' '.join(f"{p['x']},{p['y']}" for p in chart_points),
+        'overall_checkin': overall_checkin,
+        'month_count': WellnessCheckIn.objects.filter(user=request.user, day__year=today.year, day__month=today.month).count(),
         'strategies_section': _public_section('wellness'),
         'portal_active': 'wellness',
     })

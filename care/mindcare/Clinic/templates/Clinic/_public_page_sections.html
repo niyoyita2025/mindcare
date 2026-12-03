@@ -7,11 +7,27 @@
 
 
 {% with s=section_by_key.why %}{% if s and s.published_items %}
-<section id="why" class="alt">
+<section id="why" class="why-section">
   <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-6">{% for item in s.published_items %}<article class="card home-feature"><span class="home-feature-icon" aria-hidden="true">{{ forloop.counter }}</span><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
+    <div class="svc-head">
+      <span class="svc-eyebrow"><i class="fa-solid fa-heart" aria-hidden="true"></i> Why Choose Us</span>
+      <h2>{{ s.heading }}</h2>
+      {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
+    </div>
+    <div class="why-grid">{% for item in s.published_items %}<article class="why-card{% if item.image %} has-image{% endif %}">
+      {% if item.image %}<img class="why-card-image" src="{{ item.image.url }}" alt="">{% endif %}
+      <div class="why-card-copy">
+        <span class="why-num" aria-hidden="true">{{ forloop.counter }}</span>
+        <h3>{{ item.title }}</h3>
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        {% if item.url %}<a class="why-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.button_text|default:'Learn more' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+      </div>
+    </article>{% endfor %}</div>
+    <div class="why-band">
+      <span class="why-band-icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-heart"></i></span>
+      <div><strong>Your Mental Health Matters</strong><span>We are here to support you on your journey to better mental health.</span></div>
+      <a class="why-band-btn" href="#contact"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Contact Us</a>
+    </div>
   </div>
 </section>
 {% endif %}{% endwith %}
@@ -188,6 +204,25 @@
 .faq-chev{margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#EEF5FF;color:#1F6FE5;flex:none;transition:transform .2s}
 .faq-item[open] .faq-chev{transform:rotate(180deg)}
 .faq-item>div{padding:0 1.3rem 1.2rem 4.2rem;color:#44566F}
+.why-section{background:linear-gradient(180deg,#f7fbff,#eef5ff);padding:64px 0}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.why-card{position:relative;display:flex;min-height:250px;background:#fff;border:1px solid #E3ECF8;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(11,31,77,.08);margin:0}
+.why-card-copy{position:relative;z-index:1;display:flex;flex-direction:column;padding:1.3rem 1.3rem 1.2rem;max-width:62%}
+.why-card:not(.has-image) .why-card-copy{max-width:none}
+.why-card-image{position:absolute;right:0;top:0;width:52%;height:100%;object-fit:cover;margin:0;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.why-num{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#DCEBFF;color:#0E4FB8;font-weight:800;font-size:.85rem;margin-bottom:.7rem}
+.why-card h3{font-size:1.1rem;font-weight:800;color:#0B1F4D;margin:0 0 .4rem;line-height:1.25}
+.why-card p{margin:0;color:#44566F;font-size:.9rem;line-height:1.55}
+.why-link{margin-top:auto;padding-top:.9rem;color:#0E4FB8;font-weight:700;font-size:.88rem;display:inline-flex;gap:.4rem;align-items:center}
+.why-band{margin-top:1.4rem;display:flex;align-items:center;gap:1.2rem;padding:1.2rem 1.5rem;border-radius:20px;background:linear-gradient(90deg,#f1f7ff,#e6f0ff);border:1px solid #DCE6F5;flex-wrap:wrap}
+.why-band-icon{font-size:2.4rem;color:#1F6FE5;padding-right:1.2rem;border-right:2px solid #BFD4F2;line-height:1}
+.why-band div{flex:1;min-width:220px;display:grid;gap:.2rem}
+.why-band strong{color:#0B1F4D;font-size:1.05rem;font-weight:800}
+.why-band span{color:#44566F;font-size:.9rem}
+.why-band-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.2rem;border-radius:12px;background:#1F6FE5;color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(31,111,229,.25)}
+.why-band-btn:hover{background:#0E4FB8;color:#fff}
+@media(max-width:900px){.why-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.why-grid{grid-template-columns:1fr}.why-card-copy{max-width:none}.why-card-image{display:none}}
 @media(max-width:900px){.svc-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.svc-grid{grid-template-columns:1fr}.svc-head{margin-bottom:1.6rem}.faq-item>div{padding-left:1.3rem}}
 </style>

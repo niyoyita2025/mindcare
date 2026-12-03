@@ -21,20 +21,30 @@
                         <span>{% trans "My account" %}</span>
                     </summary>
                     <div class="site-account-panel">
+                        <div class="acct-user">
+                            <span class="acct-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+                            <span class="acct-user-copy">
+                                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                                <small><i class="acct-dot" aria-hidden="true"></i> {% trans "Online" %}</small>
+                                {% if request.user.email %}<small class="acct-email">{{ request.user.email }}</small>{% endif %}
+                            </span>
+                        </div>
                         {% if request.user.is_superuser %}
-                            <a href="{% url 'admin_dashboard' %}">{% trans "Dashboard" %}</a>
-                            <a href="{% url 'admin_forms' %}">{% trans "Forms" %}</a>
-                            <a href="{% url 'admin_announcements' %}">{% trans "Announcements" %}</a>
+                            <a href="{% url 'admin_dashboard' %}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>{% trans "Dashboard" %}</a>
+                            <a href="{% url 'admin_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>{% trans "Forms" %}</a>
+                            <a href="{% url 'admin_announcements' %}"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>{% trans "Announcements" %}</a>
                         {% elif request.user.is_staff %}
-                            <a href="{% url 'admin_messages' %}">{% trans "Messages" %}</a>
+                            <a href="{% url 'admin_messages' %}"><i class="fa-regular fa-envelope" aria-hidden="true"></i>{% trans "Messages" %}</a>
                         {% else %}
-                            <a href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a>
-                            <a href="{% url 'appointments' %}">{% trans "Appointments" %}</a>
-                            <a href="{% url 'resources' %}">{% trans "Resources" %}</a>
-                            <a href="{% url 'client_forms' %}">{% trans "My forms" %}</a>
-                            <a href="{% url 'settings' %}">{% trans "Settings" %}</a>
+                            <a href="{% url 'dashboard' %}"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>{% trans "Dashboard" %}</a>
+                            <a href="{% url 'settings' %}"><i class="fa-regular fa-user" aria-hidden="true"></i>{% trans "My Profile" %}</a>
+                            <a href="{% url 'appointments' %}"><i class="fa-regular fa-calendar" aria-hidden="true"></i>{% trans "Appointments" %}</a>
+                            <a href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>{% trans "My forms" %}</a>
+                            <a href="{% url 'client_wellness' %}"><i class="fa-regular fa-face-smile" aria-hidden="true"></i>{% trans "Mood check-ins" %}</a>
+                            <a href="{% url 'resources' %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>{% trans "Resources" %}</a>
+                            <a href="{% url 'client_help' %}"><i class="fa-solid fa-headset" aria-hidden="true"></i>{% trans "Help & Support" %}</a>
                         {% endif %}
-                        <a class="site-account-signout" href="{% url 'logout' %}">{% trans "Sign out" %}</a>
+                        <a class="site-account-signout" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>{% trans "Sign out" %}</a>
                     </div>
                 </details>
                 <a class="site-nav-logout" href="{% url 'logout' %}">{% trans "Log out" %}</a>

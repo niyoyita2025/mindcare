@@ -1,80 +1,186 @@
 {% extends 'Clinic/portal_shell.html' %}
 {% block title %}My mental wellness · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading">
-  <div>
-    <h1>My mental wellness</h1>
-    <p>A private space for mood check-ins, self-reflection and coping strategies. Your entries are visible only to you.</p>
-  </div>
-</header>
+<div class="mw-page">
+  <header class="mw-head">
+    <div>
+      <h1>Mood Check-ins</h1>
+      <p>Track your mood, reflect on your feelings, and see your progress over time. Your entries are visible only to you.</p>
+    </div>
+  </header>
 
-<section class="portal-panel" style="margin-bottom:1rem">
-  <div class="portal-panel-head">
-    <div><h2><i class="fa-solid fa-heart-pulse"></i> Today's check-in</h2><span class="portal-muted">{{ today|date:'l, F j' }} · optional</span></div>
-    {% if today_checkin %}<span class="portal-status completed">Saved today</span>{% endif %}
-  </div>
-  <div class="portal-panel-body">
-    <form method="post" class="wellness-form">
-      {% csrf_token %}
-      {{ wellness_form.non_field_errors }}
-      <fieldset class="wellness-question">
-        <legend>How is your mood today?</legend>
-        {{ wellness_form.mood }}
-        {{ wellness_form.mood.errors }}
-      </fieldset>
-      <fieldset class="wellness-question">
-        <legend>How stressed do you feel?</legend>
-        {{ wellness_form.stress }}
-        {{ wellness_form.stress.errors }}
-      </fieldset>
-      <label class="wellness-question">Anything you want to reflect on? <span class="portal-muted">(optional)</span>
-        {{ wellness_form.reflection }}
-      </label>
-      <button class="portal-button primary" type="submit">Save check-in</button>
-    </form>
-  </div>
-</section>
+  {% if messages %}<div class="mw-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
 
-<section class="portal-panel" style="margin-bottom:1rem">
-  <div class="portal-panel-head"><h2>Coping strategies</h2></div>
-  <div class="portal-panel-body">
-    {% if strategies_section %}
-      {% if strategies_section.description %}<p class="portal-muted">{{ strategies_section.description }}</p>{% endif %}
-      <ul class="strategy-list">
-        {% for item in strategies_section.published_items %}<li><strong>{{ item.title }}</strong><span>{{ item.description }}</span></li>{% empty %}<li>No strategies have been published yet.</li>{% endfor %}
-      </ul>
-    {% else %}
-      <p class="portal-empty">Coping strategies will appear here.</p>
-    {% endif %}
-  </div>
-</section>
+  <div class="mw-grid">
+    <section class="mw-card">
+      <div class="mw-banner"><h2><i class="fa-regular fa-face-smile" aria-hidden="true"></i> How are you feeling today?</h2>{% if today_checkin %}<span class="mw-saved">Saved today</span>{% endif %}</div>
+      <form method="post" class="mw-body mw-form">
+        {% csrf_token %}
+        {{ wellness_form.non_field_errors }}
 
-<section class="portal-panel">
-  <div class="portal-panel-head"><h2>My recent check-ins</h2><span class="portal-muted">Last 14 days</span></div>
-  <div class="portal-panel-body">
-    {% for checkin in history %}
-    <article class="checkin-row">
-      <span class="checkin-day">{{ checkin.day|date:'M j' }}</span>
-      <span>Mood: <strong>{{ checkin.get_mood_display }}</strong></span>
-      <span>Stress: <strong>{{ checkin.get_stress_display }}</strong></span>
-      {% if checkin.reflection %}<span class="portal-muted">{{ checkin.reflection|truncatechars:90 }}</span>{% endif %}
-    </article>
-    {% empty %}
-    <p class="portal-empty">Your check-ins will be listed here once you save one.</p>
-    {% endfor %}
+        <fieldset class="mw-fieldset">
+          <legend class="sr-only">How has your mood been today?</legend>
+          <div class="mw-moods">
+            {% for value, label, emoji in mood_tiles %}
+              <label class="mw-mood{% if wellness_form.mood.value|stringformat:'s' == value|stringformat:'s' %} is-selected{% endif %}">
+                <input type="radio" name="mood" value="{{ value }}"{% if wellness_form.mood.value|stringformat:'s' == value|stringformat:'s' %} checked{% endif %}>
+                <span class="mw-mood-emoji" aria-hidden="true">{{ emoji }}</span>
+                <span>{{ label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in wellness_form.mood.errors %}<small class="mw-error" role="alert">{{ error }}</small>{% endfor %}
+        </fieldset>
+
+        <label class="mw-field">
+          <span>Add a note <span class="mw-muted">(optional)</span></span>
+          {{ wellness_form.reflection }}
+        </label>
+
+        <fieldset class="mw-fieldset">
+          <legend>How are you feeling about stress today?</legend>
+          <div class="mw-chips">
+            {% for radio in wellness_form.stress %}<label class="mw-chip">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>{% endfor %}
+          </div>
+          {% for error in wellness_form.stress.errors %}<small class="mw-error" role="alert">{{ error }}</small>{% endfor %}
+        </fieldset>
+
+        <div class="mw-actions">
+          <button class="mw-save" type="submit"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Save Mood Check-in</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="mw-card">
+      <div class="mw-banner"><h2><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Your Mood Overview</h2><span class="mw-muted-light">Last 14 check-ins</span></div>
+      <div class="mw-body mw-overview">
+        <div class="mw-chart-wrap">
+          {% if chart_points %}
+            <svg class="mw-chart" viewBox="0 0 600 240" role="img" aria-label="Mood trend over your last check-ins">
+              <line x1="40" y1="20" x2="560" y2="20" class="mw-grid-line"/>
+              <line x1="40" y1="120" x2="560" y2="120" class="mw-grid-line"/>
+              <line x1="40" y1="220" x2="560" y2="220" class="mw-grid-line"/>
+              <polyline points="{{ chart_polyline }}" class="mw-line"/>
+              {% for point in chart_points %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="4.5" class="mw-dot"/>{% endfor %}
+            </svg>
+          {% else %}
+            <p class="mw-empty">Your mood trend will appear here after your first check-in.</p>
+          {% endif %}
+        </div>
+        <aside class="mw-stats">
+          <div class="mw-stat">
+            <span>Overall mood</span>
+            {% if overall_checkin %}
+              <strong class="mw-stat-emoji" aria-hidden="true">{{ overall_checkin.mood_emoji }}</strong>
+              <b>{{ overall_checkin.mood_label }}</b>
+            {% else %}
+              <b>No check-in yet</b>
+            {% endif %}
+          </div>
+          <div class="mw-stat">
+            <span>Check-ins this month</span>
+            <strong class="mw-stat-count">{{ month_count }}</strong>
+          </div>
+        </aside>
+      </div>
+    </section>
   </div>
-</section>
+
+  <div class="mw-grid mw-grid-bottom">
+    <section class="mw-card">
+      <div class="mw-banner"><h2><i class="fa-regular fa-clock" aria-hidden="true"></i> Your Recent Check-ins</h2><span class="mw-muted-light">Last 14 days</span></div>
+      <div class="mw-body mw-list">
+        {% for checkin in history %}
+          <article class="mw-row">
+            <span class="mw-row-emoji" aria-hidden="true">{{ checkin.mood_emoji }}</span>
+            <div class="mw-row-copy">
+              <strong>{{ checkin.mood_label }}</strong>
+              <span>{% if checkin.reflection %}{{ checkin.reflection|truncatechars:90 }}{% else %}Stress: {{ checkin.get_stress_display }}{% endif %}</span>
+            </div>
+            <time class="mw-row-date">{{ checkin.day|date:'M j, Y' }}</time>
+          </article>
+        {% empty %}
+          <p class="mw-empty">Your check-ins will be listed here once you save one.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="mw-card">
+      <div class="mw-banner"><h2><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> Coping strategies</h2></div>
+      <div class="mw-body">
+        {% if strategies_section %}
+          {% if strategies_section.description %}<p class="mw-muted">{{ strategies_section.description }}</p>{% endif %}
+          <ul class="mw-strategies">
+            {% for item in strategies_section.published_items %}<li><strong>{{ item.title }}</strong><span>{{ item.description }}</span></li>{% empty %}<li>No strategies have been published yet.</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="mw-empty">Coping strategies will appear here.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block extra_css %}{{ block.super }}
 <style>
-.wellness-form{display:grid;gap:1rem}
-.wellness-question{border:1px solid #e2ece6;border-radius:12px;padding:.9rem 1rem;background:#fbfdfc;display:grid;gap:.5rem}
-.wellness-question legend{padding:0 .35rem;font-weight:700;font-size:.9rem}
-.wellness-question ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
-.wellness-question li label{display:inline-flex;gap:.35rem;align-items:center;border:1px solid var(--line,#dce8e2);border-radius:999px;padding:.35rem .75rem;cursor:pointer}
-.wellness-question textarea{width:100%;min-height:90px;border:1px solid var(--line,#dce8e2);border-radius:8px;padding:.6rem}
-.strategy-list{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.6rem}
-.strategy-list li{display:grid;gap:.15rem;padding:.7rem .9rem;border:1px solid #e2ece6;border-radius:10px}
-.strategy-list span{color:var(--portal-muted,#66766b);font-size:.9rem}
-.checkin-row{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #e9eff3}
-.checkin-day{font-weight:700;min-width:58px}
+.mw-page{display:grid;gap:1.1rem;max-width:1200px}
+.mw-head h1{margin:0;font-size:1.7rem;font-weight:800;color:#0B1F4D;letter-spacing:-.02em}
+.mw-head p{margin:.35rem 0 0;color:#44566F;font-size:.92rem}
+.mw-messages p{margin:0 0 .5rem;padding:.7rem .9rem;border-radius:12px;background:#EEF5FF;color:#0E4FB8;font-size:.87rem;font-weight:600;border-left:3px solid #1F6FE5}
+.mw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem;align-items:start}
+.mw-grid-bottom{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.mw-card{background:#fff;border:1px solid #DCE6F5;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(11,31,77,.06);min-width:0}
+.mw-banner{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:1rem 1.25rem;background:linear-gradient(90deg,#0A4FBF,#1F6FE5);color:#fff}
+.mw-banner h2{margin:0;font-size:1.02rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.6rem}
+.mw-saved,.mw-muted-light{font-size:.8rem;font-weight:600;color:#DCEBFF}
+.mw-body{padding:1.25rem}
+.mw-form{display:grid;gap:1.1rem}
+.mw-fieldset{border:0;margin:0;padding:0;min-width:0}
+.mw-fieldset legend{font-size:.9rem;font-weight:800;color:#0B1F4D;margin-bottom:.6rem;padding:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.mw-moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}
+.mw-mood{position:relative;display:grid;justify-items:center;gap:.35rem;padding:.9rem .35rem;border:1.5px solid #DCE6F5;border-radius:14px;background:#F7FAFF;cursor:pointer;font-size:.8rem;font-weight:700;color:#0B1F4D;text-align:center}
+.mw-mood input{position:absolute;opacity:0;pointer-events:none}
+.mw-mood-emoji{font-size:1.9rem;line-height:1}
+.mw-mood:has(input:checked){border-color:#1F6FE5;background:#EEF5FF;box-shadow:0 8px 18px rgba(31,111,229,.18)}
+.mw-mood:focus-within{outline:3px solid rgba(31,111,229,.35);outline-offset:2px}
+.mw-field{display:grid;gap:.45rem;font-size:.9rem;font-weight:800;color:#0B1F4D}
+.mw-field span .mw-muted{font-weight:500;color:#5A6B85}
+.mw-field textarea{width:100%;min-height:96px;border:1px solid #CFDCEE;border-radius:12px;padding:.7rem .9rem;font:inherit;font-size:.92rem;font-weight:400;color:#0B1F4D;resize:vertical;box-sizing:border-box}
+.mw-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.mw-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .85rem;border:1px solid #CFDCEE;border-radius:999px;background:#fff;font-size:.84rem;font-weight:600;color:#2B4A7A;cursor:pointer}
+.mw-chip input{accent-color:#1F6FE5}
+.mw-chip:has(input:checked){border-color:#1F6FE5;background:#EEF5FF;color:#0E4FB8}
+.mw-error{display:block;color:#C4404A;font-size:.8rem;font-weight:600;margin-top:.35rem}
+.mw-actions{display:flex;justify-content:center}
+.mw-save{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.6rem;border:0;border-radius:14px;background:#1F6FE5;color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(31,111,229,.28)}
+.mw-save:hover{background:#0E4FB8}
+.mw-overview{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:1rem;align-items:stretch}
+.mw-chart-wrap{min-height:230px;display:flex;align-items:center;justify-content:center}
+.mw-chart{width:100%;height:auto;display:block}
+.mw-grid-line{stroke:#E5EDF7;stroke-width:1}
+.mw-line{fill:none;stroke:#1F6FE5;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.mw-dot{fill:#fff;stroke:#1F6FE5;stroke-width:2.5}
+.mw-stats{display:grid;gap:.8rem;align-content:start}
+.mw-stat{display:grid;justify-items:center;gap:.25rem;padding:1rem .8rem;border:1px solid #DCE6F5;border-radius:14px;background:#F7FAFF;text-align:center}
+.mw-stat span{font-size:.78rem;font-weight:700;color:#5A6B85}
+.mw-stat b{font-size:.95rem;color:#0B1F4D}
+.mw-stat-emoji{font-size:2.2rem;line-height:1}
+.mw-stat-count{font-size:1.9rem;font-weight:800;color:#0E4FB8}
+.mw-list{display:grid;gap:.4rem;padding:.6rem 1.25rem}
+.mw-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.75rem 0;border-bottom:1px solid #EEF3FA}
+.mw-row:last-child{border-bottom:0}
+.mw-row-emoji{font-size:1.7rem;line-height:1}
+.mw-row-copy{min-width:0;display:grid;gap:.15rem}
+.mw-row-copy strong{color:#0B1F4D;font-size:.92rem}
+.mw-row-copy span{color:#5A6B85;font-size:.8rem;overflow-wrap:anywhere}
+.mw-row-date{font-size:.8rem;font-weight:700;color:#0E4FB8;white-space:nowrap}
+.mw-strategies{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.mw-strategies li{display:grid;gap:.15rem;padding:.8rem .95rem;border:1px solid #DCE6F5;border-radius:12px;background:#F7FAFF;color:#0B1F4D;font-size:.9rem}
+.mw-strategies span{color:#5A6B85;font-size:.84rem}
+.mw-muted{color:#5A6B85;font-size:.88rem}
+.mw-empty{color:#5A6B85;font-size:.88rem;text-align:center;padding:1rem 0;margin:0}
+@media(max-width:1000px){.mw-grid,.mw-grid-bottom{grid-template-columns:1fr}}
+@media(max-width:620px){.mw-moods{grid-template-columns:repeat(3,minmax(0,1fr))}.mw-overview{grid-template-columns:1fr}.mw-stats{grid-template-columns:1fr 1fr}.mw-body{padding:1rem}}
 </style>
 {% endblock %}

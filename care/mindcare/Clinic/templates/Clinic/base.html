@@ -39,18 +39,32 @@
             flex: 1;
             width: 100%;
         }
-        .site-footer { margin-top:auto; background:#123b40; color:#d5e5e3; }
+        .site-footer { margin-top:auto; background:linear-gradient(180deg,#062B59,#041F40); color:#d5e5e3; }
+        .site-footer-links { display:grid; align-content:start; gap:.5rem; }
+        .site-footer-links a { display:flex; align-items:center; gap:.5rem; color:#c4d8d6; font-size:.86rem; }
+        .site-footer-links a::before { content:"\203A"; color:#5AA9FF; font-size:1.1rem; line-height:1; }
+        .site-footer-links a:hover { color:#fff; }
+        .acct-user { display:flex; align-items:center; gap:.7rem; padding:.85rem .9rem .9rem; margin:0 0 .35rem; border-bottom:1px solid var(--mc-border); }
+        .acct-avatar { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; border-radius:50%; background:var(--mc-blue); color:#fff; font-weight:800; }
+        .acct-user-copy { display:grid; gap:.1rem; min-width:0; }
+        .acct-user-copy strong { color:var(--mc-text); font-size:.95rem; }
+        .acct-user-copy small { color:var(--mc-muted); font-size:.78rem; overflow-wrap:anywhere; }
+        .acct-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--mc-green); margin-right:.2rem; }
+        .site-header-nav .site-account-panel a { display:flex; align-items:center; gap:.65rem; }
+        .site-header-nav .site-account-panel a i { width:18px; text-align:center; color:var(--mc-blue); }
+        .site-header-nav .site-account-panel a.site-account-signout { color:var(--mc-red); border-top:1px solid var(--mc-border); margin-top:.35rem; }
+        .site-header-nav .site-account-panel a.site-account-signout i { color:var(--mc-red); }
         .site-footer-main { width:min(1180px,calc(100% - 2rem)); margin:0 auto; padding:3rem 0 2.25rem; display:grid; grid-template-columns:minmax(220px,1.5fr) minmax(180px,1fr); gap:2rem; }
         .site-footer-brand { display:flex; align-items:center; gap:.75rem; margin-bottom:.9rem; color:#fff; font-size:1.05rem; font-weight:700; }
         .site-footer-logo,.site-footer-mark { width:42px; height:42px; flex:0 0 42px; border:1px solid rgba(255,255,255,.25); border-radius:50%; object-fit:contain; padding:3px; background:#fff; }
         .site-footer-mark { display:grid; place-items:center; color:#fff; background:var(--clinic-primary,#1e6f5c); }
         .site-footer-intro { max-width:330px; margin:0; color:#b9cfcd; font-size:.88rem; line-height:1.7; }
         .site-footer-social-list{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;margin:0}.site-footer-social-tile{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:1.05rem;text-decoration:none}.site-footer-social-tile:hover,.site-footer-social-tile:focus-visible{background:rgba(255,255,255,.18);outline:2px solid #fff;outline-offset:2px}.site-footer-social-note{margin:.6rem 0 0;color:#b9cfcd;font-size:.8rem}.site-nav-logout{display:inline-flex;align-items:center;padding:.45rem .9rem;border-radius:999px;border:1px solid currentColor;text-decoration:none;font-weight:600}
-        .site-footer h2 { margin:0 0 .9rem; color:#fff; font-size:.88rem; font-weight:700; letter-spacing:.04em; }
+        .site-footer h2 { margin:0 0 .9rem; color:#fff; font-size:.82rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
         .site-footer-contact { display:grid; align-content:start; gap:.65rem; }
         .site-footer-contact a,.site-footer-contact span { display:flex; align-items:flex-start; gap:.55rem; color:#c4d8d6; font-size:.84rem; line-height:1.5; overflow-wrap:anywhere; }
         .site-footer-contact a:hover { color:#fff; }
-        .site-footer-contact i { width:16px; margin-top:.15rem; color:#8dd3c1; text-align:center; }
+        .site-footer-contact i { width:16px; margin-top:.15rem; color:#5AA9FF; text-align:center; }
         .site-footer-bottom { border-top:1px solid rgba(255,255,255,.14); }
         .site-footer-bottom-inner { width:min(1180px,calc(100% - 2rem)); min-height:58px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; color:#abc3c1; font-size:.77rem; }
         .site-footer-bottom-inner p { margin:0; }
