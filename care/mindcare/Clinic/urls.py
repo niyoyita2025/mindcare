@@ -9,6 +9,7 @@ urlpatterns = [
     path('', views.startpage, name='startpage'),
     path('about/', views.public_about, name='public_about'),
     path('services/', views.public_services, name='public_services'),
+    path('services/<slug:slug>/', views.service_detail, name='service_detail'),
     path('login/', views.login_view, name='login'),
     path('login/two-factor/', views.two_factor_login, name='two_factor_login'),
     path('register/', views.register_view, name='register'),

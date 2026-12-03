@@ -53,6 +53,25 @@
     {% endif %}
   </div>
 
+  {% if section.key == 'care' %}
+  <datalist id="service-category-options">{% for row in service_categories %}<option value="{{ row.category }}"></option>{% endfor %}</datalist>
+  <section class="am-card" id="service-categories">
+    <div class="am-banner"><h2><i class="fa-solid fa-tags" aria-hidden="true"></i> Service categories</h2><span class="am-count">{{ service_categories|length }} in use</span></div>
+    <div class="am-body">
+      {% if service_categories %}
+        <ul class="pp-category-list">{% for row in service_categories %}<li><strong>{{ row.category }}</strong> <span class="am-count">{{ row.total }} service{{ row.total|pluralize }}</span></li>{% endfor %}</ul>
+        <form method="post" class="pp-filter">{% csrf_token %}<input type="hidden" name="action" value="rename_category">
+          <label class="pp-search"><span class="sr-only">Current category</span><select name="old_category">{% for row in service_categories %}<option value="{{ row.category }}">{{ row.category }}</option>{% endfor %}</select></label>
+          <label class="pp-search"><span class="sr-only">New name</span><input type="text" name="new_category" maxlength="80" placeholder="New category name" required></label>
+          <button class="am-btn am-btn-sm am-btn-light" type="submit"><i class="fa-solid fa-pen" aria-hidden="true"></i> Rename everywhere</button>
+        </form>
+      {% else %}
+        <p class="pp-note">No categories yet. Type a category when you add a service and it will appear here.</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
   {% if section.key != 'hero' %}
   <section class="am-card">
     <div class="am-banner"><h2><i class="fa-solid fa-list" aria-hidden="true"></i> {{ section.heading }} items</h2><span class="am-count">{{ items|length }} shown</span></div>

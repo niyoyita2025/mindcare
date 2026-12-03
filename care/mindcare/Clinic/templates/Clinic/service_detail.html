@@ -1,0 +1,123 @@
+{% extends 'Clinic/base.html' %}
+{% block title %}{{ item.title }} - {{ website_settings.clinic_name }}{% endblock %}
+{% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.sd-page{background:var(--ui-bg, #f7f7f0);color:var(--ui-ink, #263a30)}
+.sd-wrap{width:min(1080px,calc(100% - 2rem));margin:0 auto}
+.sd-hero{padding:48px 0 28px;background:linear-gradient(135deg,color-mix(in srgb,var(--ui-secondary, #e3f0e5) 80%,white),#fff)}
+.sd-back{display:inline-flex;align-items:center;gap:.4rem;color:var(--ui-primary, #1e6f5c);font-weight:700;text-decoration:none;font-size:.92rem;margin-bottom:1rem}
+.sd-badge{display:inline-flex;border-radius:999px;background:var(--ui-secondary, #e3f0e5);color:var(--ui-primary, #1e6f5c);padding:.25rem .7rem;font-size:.78rem;font-weight:750}
+.sd-hero h1{margin:.7rem 0 .4rem;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1}
+.sd-hero .sd-sub{font-size:1.1rem;font-weight:700;color:var(--ui-primary, #1e6f5c);margin:0 0 .6rem}
+.sd-hero .sd-lead{max-width:760px;color:#5d6f64;font-size:1.05rem;line-height:1.6}
+.sd-image{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-top:1.5rem;box-shadow:0 14px 36px rgba(20,60,50,.12)}
+.sd-image-empty{display:grid;place-items:center;height:260px;border-radius:12px;margin-top:1.5rem;background:var(--ui-secondary, #e3f0e5);color:var(--ui-primary, #1e6f5c);font-size:3rem}
+.sd-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.5rem;padding:2rem 0 3rem;align-items:start}
+.sd-card{background:#fff;border:1px solid #dce7dc;border-radius:12px;padding:1.35rem 1.4rem;margin-bottom:1rem;box-shadow:0 10px 28px rgba(20,105,122,.06)}
+.sd-card h2{margin:0 0 .65rem;font-size:1.2rem}
+.sd-card p{margin:0 0 .6rem;line-height:1.65;color:#4b5f54}
+.sd-card ul{margin:0;padding-left:1.2rem;color:#4b5f54;line-height:1.7}
+.sd-faq details{border-top:1px solid #e6eee7;padding:.75rem 0}
+.sd-faq details:first-of-type{border-top:0}
+.sd-faq summary{cursor:pointer;font-weight:700;color:var(--ui-ink, #263a30)}
+.sd-faq details p{margin:.5rem 0 0}
+.sd-book{position:sticky;top:96px}
+.sd-book .sd-cta{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;box-sizing:border-box;padding:.9rem 1rem;border-radius:999px;background:var(--ui-primary, #1e6f5c);color:#fff;font-weight:750;text-decoration:none;box-shadow:0 10px 22px color-mix(in srgb,var(--ui-primary, #1e6f5c) 28%,transparent)}
+.sd-book .sd-cta:hover{filter:brightness(1.07);color:#fff}
+.sd-book p{font-size:.9rem;color:#687a6f;margin:.75rem 0 0;text-align:center}
+.sd-related{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-top:.5rem}
+.sd-related a{display:block;background:#fff;border:1px solid #dce7dc;border-radius:10px;padding:1rem;color:inherit;text-decoration:none}
+.sd-related a:hover{border-color:var(--ui-primary, #1e6f5c)}
+.sd-related strong{display:block;margin-bottom:.3rem}
+.sd-related span{color:var(--ui-primary, #1e6f5c);font-weight:700;font-size:.9rem}
+@media(max-width:900px){.sd-layout{grid-template-columns:1fr}.sd-book{position:static}.sd-related{grid-template-columns:1fr}}
+</style>{% endblock %}
+{% block content %}
+<main class="sd-page">
+  <section class="sd-hero">
+    <div class="sd-wrap">
+      <a class="sd-back" href="{% url 'public_services' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All services</a>
+      {% if item.category %}<span class="sd-badge">{{ item.category }}</span>{% endif %}
+      <h1>{{ item.title|default:item.display_name }}</h1>
+      {% if item.subtitle %}<p class="sd-sub">{{ item.subtitle }}</p>{% endif %}
+      {% if item.description %}<p class="sd-lead">{{ item.description }}</p>{% endif %}
+      {% if item.image %}
+        <img class="sd-image" src="{{ item.image.url }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="sd-image-empty" aria-hidden="true"><i class="fa-solid fa-hand-holding-heart"></i></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="sd-wrap sd-layout">
+    <div>
+      {% if item.body %}
+      <section class="sd-card">
+        <h2>About this service</h2>
+        <p>{{ item.body|linebreaksbr }}</p>
+      </section>
+      {% endif %}
+
+      {% if item.benefit_list %}
+      <section class="sd-card">
+        <h2>Benefits</h2>
+        <ul>{% for benefit in item.benefit_list %}<li>{{ benefit }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% if item.who_for %}
+      <section class="sd-card">
+        <h2>Who can access this service</h2>
+        <p>{{ item.who_for|linebreaksbr }}</p>
+      </section>
+      {% endif %}
+
+      {% if item.how_it_works %}
+      <section class="sd-card">
+        <h2>How it works</h2>
+        <p>{{ item.how_it_works|linebreaksbr }}</p>
+      </section>
+      {% endif %}
+
+      {% if item.faq_list %}
+      <section class="sd-card sd-faq">
+        <h2>Frequently asked questions</h2>
+        {% for question, answer in item.faq_list %}
+          <details><summary>{{ question }}</summary><p>{{ answer }}</p></details>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      {% if related_services %}
+      <section>
+        <h2>Other services</h2>
+        <div class="sd-related">
+          {% for other in related_services %}
+            <a href="{% url 'service_detail' other.slug %}"><strong>{{ other.title|default:other.display_name }}</strong><span>Learn More</span></a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="sd-book">
+      <div class="sd-card">
+        <h2>Ready to book?</h2>
+        <p style="text-align:left">Choose a time that suits you. Your request is sent to the clinic, which will confirm it.</p>
+        <a class="sd-cta" href="{% url 'appointments' %}?service={{ item.slug|urlencode }}#new-appointment"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book an Appointment</a>
+        <p>You will sign in first if you do not have an active session.</p>
+      </div>
+      <div class="sd-card">
+        <h2>Contact</h2>
+        {% if item.contact_info %}
+          <p>{{ item.contact_info|linebreaksbr }}</p>
+        {% else %}
+          <p>Have a question before booking? Reach the clinic team.</p>
+        {% endif %}
+        {% if item.url %}<p><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" style="color:var(--ui-primary, #1e6f5c);font-weight:700">{{ item.button_text|default:'Visit the service page' }}</a></p>{% endif %}
+        <a href="{% url 'contact' %}" style="color:var(--ui-primary, #1e6f5c);font-weight:700">Contact the clinic</a>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}

@@ -58,6 +58,32 @@
             button.addEventListener('click', () => toggleMenu(button));
         });
 
+        // Account dropdown: close on outside click, Escape, or after choosing an item.
+        const accountMenus = document.querySelectorAll('[data-account-menu]');
+        accountMenus.forEach((menu) => {
+            menu.addEventListener('click', (event) => {
+                if (event.target.closest('a')) {
+                    menu.open = false;
+                }
+            });
+        });
+        document.addEventListener('click', (event) => {
+            accountMenus.forEach((menu) => {
+                if (menu.open && !menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            accountMenus.forEach((menu) => {
+                if (menu.open) {
+                    menu.open = false;
+                    menu.querySelector('summary')?.focus();
+                }
+            });
+        });
+
         paintThemeButtons();
     };
 

@@ -260,3 +260,20 @@ html.js .site-prefs-apply { display: none; }
 @media (min-width: 1140px) and (max-width: 1320px) {
   .site-header-nav a { padding: .5rem .55rem; font-size: .8rem; white-space: nowrap; }
 }
+
+/* Global header: sticky, active state, dropdown panel */
+.site-header { position: sticky; top: 0; z-index: 50; }
+.site-brand-copy small { font-style: italic; opacity: .85; }
+.site-header-nav > a.is-active, .site-header-nav > a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.16); box-shadow: inset 0 -2px 0 var(--ui-primary, #6ee7c8); }
+.site-header-nav > .site-nav-login { font-weight: 700; }
+.site-header .site-account-menu > summary { display: inline-flex; align-items: center; gap: .5rem; }
+.site-header .site-account-menu > summary .acct-avatar { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--ui-primary, #1e6f5c); color: #fff; font-weight: 800; font-size: .8rem; flex: 0 0 auto; }
+.acct-summary-copy { display: grid; text-align: left; line-height: 1.2; }
+.acct-summary-copy strong { font-size: .8rem; color: #fff; }
+.acct-summary-copy small { font-size: .7rem; color: #b9d3c6; font-weight: 500; }
+.site-header .acct-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d399; margin-right: .25rem; }
+.site-header .acct-arrow { font-size: .7rem; transition: transform .18s ease; }
+.site-header .site-account-menu[open] .acct-arrow { transform: rotate(180deg); }
+.site-header .site-account-panel { color: var(--ui-ink, #263a30); }
+.site-header .site-account-panel a { color: var(--ui-ink, #263a30); }
+.site-header .site-account-signout { color: #b42318 !important; }

@@ -465,7 +465,10 @@ class ClinicAccessTests(TestCase):
 		self.client.logout()
 		public_page = self.client.get(reverse('startpage'))
 		self.assertContains(public_page, 'Online therapy')
-		self.assertContains(public_page, 'https://example.test/therapy')
+		self.assertContains(public_page, 'Learn More')
+		care_item = PublicPageItem.objects.get(title='Online therapy')
+		detail_page = self.client.get(reverse('service_detail', kwargs={'slug': care_item.slug}))
+		self.assertContains(detail_page, 'https://example.test/therapy')
 
 		self.client.force_login(self.admin)
 		self.client.post(reverse('admin_public_page', args=[section.key]), {

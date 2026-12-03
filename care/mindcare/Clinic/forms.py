@@ -110,7 +110,20 @@ class RegistrationForm(UserCreationForm):
         return username
 
 
+def published_service_queryset():
+    return PublicPageItem.objects.filter(
+        is_published=True, section__key='care', section__is_published=True,
+    ).order_by('display_order', 'id')
+
+
 class AppointmentForm(forms.ModelForm):
+    service = forms.ModelChoiceField(
+        queryset=published_service_queryset(),
+        required=False,
+        empty_label='General session (no specific service)',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        help_text="Optional: choose the service this session is for",
+    )
     date = forms.DateField(
         widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         help_text="Select your preferred date"
@@ -122,7 +135,7 @@ class AppointmentForm(forms.ModelForm):
 
     class Meta:
         model = Appointment
-        fields = ['title', 'date', 'time', 'clinician', 'notes']
+        fields = ['service', 'title', 'date', 'time', 'clinician', 'notes']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Session title'}),
             'clinician': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Preferred clinician'}),
@@ -1000,7 +1013,8 @@ class PublicPageSectionForm(forms.ModelForm):
 
 class PublicPageItemForm(forms.ModelForm):
     SECTION_FIELDS = {
-        'care': ('title', 'description', 'image', 'button_text', 'url', 'display_order', 'is_published'),
+        'care': ('title', 'subtitle', 'category', 'description', 'image', 'body', 'who_for', 'benefits',
+                 'how_it_works', 'faqs', 'contact_info', 'button_text', 'url', 'display_order', 'is_published'),
         'wellbeing': ('title', 'description', 'body', 'image', 'button_text', 'url', 'display_order', 'is_published'),
         'steps': ('title', 'description', 'image', 'display_order', 'is_published'),
         'clinicians': ('title', 'subtitle', 'body', 'image', 'url', 'button_text', 'display_order', 'is_published'),
@@ -1023,6 +1037,10 @@ class PublicPageItemForm(forms.ModelForm):
             for field_name in list(self.fields):
                 if field_name not in keep_fields:
                     self.fields.pop(field_name)
+        if section_key == 'care' and 'category' in self.fields:
+            self.fields['category'].widget.attrs.update({'list': 'service-category-options', 'placeholder': 'e.g. Counselling'})
+            self.fields['category'].help_text = 'Pick an existing category or type a new one.'
+            self.fields['faqs'].help_text = 'One FAQ per line, written as: Question | Answer'
         if section_key == 'steps':
             self.fields['image'].required = True
             self.fields['image'].help_text = 'Upload an image that illustrates this step.'
@@ -1033,8 +1051,14 @@ class PublicPageItemForm(forms.ModelForm):
             'title', 'subtitle', 'description', 'body', 'display_name', 'category',
             'image', 'button_text', 'url', 'publication_date', 'display_order',
             'step_number', 'is_published', 'consent_obtained',
+            'who_for', 'benefits', 'how_it_works', 'faqs', 'contact_info',
         ]
         widgets = {
+            'who_for': forms.Textarea(attrs={'rows': 3}),
+            'benefits': forms.Textarea(attrs={'rows': 4, 'placeholder': 'One benefit per line'}),
+            'how_it_works': forms.Textarea(attrs={'rows': 4}),
+            'faqs': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Question? | Answer'}),
+            'contact_info': forms.Textarea(attrs={'rows': 3}),
             'description': forms.Textarea(attrs={'rows': 3}),
             'body': forms.Textarea(attrs={'rows': 5}),
             'publication_date': forms.DateInput(attrs={'type': 'date'}),

@@ -92,7 +92,7 @@ class AccountMenuTests(TestCase):
         self.client.force_login(self.client_user)
         html = self.client.get(reverse('public_about')).content.decode('utf-8')
         self.assertIn('class="site-account-menu"', html)
-        self.assertIn('>My account<', html)
+        self.assertIn('data-account-menu', html)
         self.assertIn(f'href="{reverse("appointments")}"', html)
         self.assertIn(f'href="{reverse("logout")}"', html)
         # Dashboard links are not shown as top-level items for signed-in clients.

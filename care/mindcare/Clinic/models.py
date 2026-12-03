@@ -7,6 +7,7 @@ from django.db import models
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.utils.deconstruct import deconstructible
 from django.utils import timezone
+from django.utils.text import slugify
 
 User = get_user_model()
 
@@ -52,6 +53,10 @@ class Appointment(models.Model):
     time = models.TimeField()
     clinician = models.CharField(max_length=100, default="Dr. James Wilson")
     notes = models.TextField(blank=True)
+    service = models.ForeignKey(
+        'PublicPageItem', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='appointments', help_text='Service chosen when the appointment was booked.',
+    )
     status = models.CharField(max_length=20, choices=[
         ('requested', 'Requested'),
         ('confirmed', 'Confirmed'),
@@ -746,6 +751,12 @@ class PublicPageItem(models.Model):
     is_published = models.BooleanField(default=False)
     published_at = models.DateTimeField(blank=True, null=True)
     consent_obtained = models.BooleanField(default=False)
+    slug = models.SlugField(max_length=180, unique=True, null=True, blank=True)
+    who_for = models.TextField(blank=True, help_text='Who this service is for.')
+    benefits = models.TextField(blank=True, help_text='One benefit per line.')
+    how_it_works = models.TextField(blank=True, help_text='How a session or pathway works.')
+    faqs = models.TextField(blank=True, help_text='One FAQ per line, written as: Question | Answer')
+    contact_info = models.TextField(blank=True, help_text='Contact details shown on the service page.')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -754,6 +765,33 @@ class PublicPageItem(models.Model):
 
     def __str__(self):
         return self.title or self.display_name or self.section.heading
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = self._unique_slug()
+        super().save(*args, **kwargs)
+
+    def _unique_slug(self):
+        base = slugify(self.title or self.display_name or 'service')[:150] or 'service'
+        candidate, counter = base, 2
+        while PublicPageItem.objects.filter(slug=candidate).exclude(pk=self.pk).exists():
+            candidate = f'{base}-{counter}'
+            counter += 1
+        return candidate
+
+    @property
+    def benefit_list(self):
+        return [line.strip() for line in self.benefits.splitlines() if line.strip()]
+
+    @property
+    def faq_list(self):
+        pairs = []
+        for line in self.faqs.splitlines():
+            if '|' in line:
+                question, answer = line.split('|', 1)
+                if question.strip() and answer.strip():
+                    pairs.append((question.strip(), answer.strip()))
+        return pairs
 
 
 class PasswordResetOTP(models.Model):

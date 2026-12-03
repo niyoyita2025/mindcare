@@ -136,6 +136,19 @@ def public_services(request):
     })
 
 
+def service_detail(request, slug):
+    item = get_object_or_404(
+        PublicPageItem, slug=slug, is_published=True, section__key='care', section__is_published=True,
+    )
+    related_services = PublicPageItem.objects.filter(
+        is_published=True, section=item.section,
+    ).exclude(pk=item.pk).order_by('display_order', 'id')[:3]
+    return render(request, 'Clinic/service_detail.html', {
+        'item': item,
+        'related_services': related_services,
+    })
+
+
 def post_login_redirect(user, next_url=''):
     if user.is_superuser:
         return 'admin_dashboard'
@@ -817,7 +830,15 @@ def appointments(request):
             return redirect('appointments')
         appointment_form = form
     else:
-        form = AppointmentForm()
+        initial = {}
+        service_slug = request.GET.get('service', '')
+        if service_slug:
+            pre_service = PublicPageItem.objects.filter(
+                slug=service_slug, is_published=True, section__key='care', section__is_published=True,
+            ).first()
+            if pre_service:
+                initial = {'service': pre_service, 'title': pre_service.title}
+        form = AppointmentForm(initial=initial)
         appointment_form = form
 
     user_appointments = Appointment.objects.filter(user=request.user).order_by('-date', '-time')
@@ -827,6 +848,7 @@ def appointments(request):
     today = timezone.localdate()
     return render(request, 'Clinic/client_appointments.html', {
         'form': appointment_form,
+        'preselected_service': appointment_form.initial.get('service'),
         'appointments': user_appointments,
         'upcoming_appointments': user_appointments.filter(date__gte=today, status__in=['requested', 'confirmed']).order_by('date', 'time'),
         'past_appointments': user_appointments.filter(
@@ -1679,6 +1701,15 @@ def admin_public_page(request, section_key):
                 item.save(update_fields=['is_published', 'updated_at'])
                 messages.success(request, 'Public page item unpublished.')
             return redirect('admin_public_page', section_key=section.key)
+        elif action == 'rename_category':
+            old_name = request.POST.get('old_category', '').strip()
+            new_name = request.POST.get('new_category', '').strip()[:80]
+            if not old_name or not new_name:
+                messages.error(request, 'Enter both the current and the new category name.')
+            else:
+                updated = section.items.filter(category=old_name).update(category=new_name)
+                messages.success(request, f'Renamed category "{old_name}" to "{new_name}" on {updated} service(s).')
+            return redirect('admin_public_page', section_key=section.key)
         else:
             editing_item = get_object_or_404(PublicPageItem, pk=request.POST.get('item_id'), section=section) if request.POST.get('item_id') else None
             previous_image = editing_item.image if editing_item else None
@@ -1717,8 +1748,12 @@ def admin_public_page(request, section_key):
         items = items.filter(is_published=True)
     elif status_filter in ('draft', 'unpublished'):
         items = items.filter(is_published=False)
+    service_categories = list(
+        section.items.exclude(category='').values('category').annotate(total=Count('id', distinct=True)).order_by('category')
+    ) if section.key == 'care' else []
     return render(request, 'Clinic/admin_public_page.html', {
         'section': section,
+        'service_categories': service_categories,
         'section_form': section_form,
         'form': form,
         'editing_item': editing_item,
