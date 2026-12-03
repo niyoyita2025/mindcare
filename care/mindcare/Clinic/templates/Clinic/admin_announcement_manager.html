@@ -1,68 +1,108 @@
 {% extends 'Clinic/portal_shell.html' %}
+{% load static %}
 {% block title %}Announcements · {{ website_settings.clinic_name }}{% endblock %}
-{% block extra_css %}{{ block.super }}
-<style>
-  .announcement-admin{max-width:1450px}
-  .announcement-layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.4fr);gap:1rem}
-  .announcement-form p{margin:.85rem 0}
-  .announcement-form .helptext{display:block;margin-top:.35rem;color:var(--portal-muted);font-size:.78rem;line-height:1.5}
-  .announcement-form input[type=file]{width:100%;padding:.55rem;border:1px dashed #b9c9d2;border-radius:9px;background:#f8fbfd}
-  .announcement-form .errorlist{margin:.35rem 0 0;padding-left:1rem;color:#b34852;font-size:.8rem}
-  .announcement-current-file{display:flex;align-items:center;gap:.55rem;padding:.7rem .8rem;border:1px solid var(--portal-line);border-radius:9px;background:#f5fafb;font-size:.84rem}
-  .announcement-list{display:grid;gap:.8rem}
-  .announcement-card{padding:1rem;border:1px solid var(--portal-line);border-radius:11px;background:#fff}
-  .announcement-card h3{margin:0;font-size:1rem}
-  .announcement-card p{line-height:1.55}
-  .announcement-meta{color:var(--portal-muted);font-size:.78rem}
-  .announcement-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
-  .announcement-actions form{margin:0}
-  .announcement-actions button{min-height:36px;padding:.45rem .7rem;font-size:.78rem}
-  @media(max-width:850px){.announcement-layout{grid-template-columns:minmax(0,1fr)}}
-</style>
-{% endblock %}
 {% block portal_content %}
-<main class="portal announcement-admin">
-  <header class="portal-header">
-    <div><h1>Announcements</h1><p class="text-muted">Publish clinic updates and optional downloadable files to all clients or selected accounts.</p></div>
+<div class="am-page">
+  <header class="am-head">
+    <div><h1>Announcements</h1><p>Publish clinic updates and optional downloadable files to all clients or selected accounts.</p></div>
   </header>
+
   {% if messages %}<div class="portal-flashes" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
-  <div class="announcement-layout">
-    <section class="portal-panel">
-      <div class="portal-panel-head"><h2>{% if editing_announcement %}Edit announcement{% else %}Create announcement{% endif %}</h2></div>
-      <div class="portal-panel-body">
+
+  <div class="an-layout">
+    <section class="am-card an-form-card">
+      <div class="am-banner"><h2><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> {% if editing_announcement %}Edit announcement{% else %}Create announcement{% endif %}</h2></div>
+      <form method="post" enctype="multipart/form-data" class="am-body an-form">
+        {% csrf_token %}
+        {% if editing_announcement %}<input type="hidden" name="announcement_id" value="{{ editing_announcement.id }}">{% endif %}
         {% if editing_announcement.attachment %}
-          <p class="announcement-current-file"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> Current file: <a href="{% url 'download_announcement_attachment' editing_announcement.id %}">Download attachment</a></p>
+          <p class="an-current-file"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> Current file: <a href="{% url 'download_announcement_attachment' editing_announcement.id %}">Download attachment</a></p>
         {% endif %}
-        <form method="post" enctype="multipart/form-data" class="announcement-form">
-          {% csrf_token %}
-          {% if editing_announcement %}<input type="hidden" name="announcement_id" value="{{ editing_announcement.id }}">{% endif %}
-          {{ form.as_p }}
-          <button class="portal-button primary" type="submit">{% if editing_announcement %}Save changes{% else %}Publish announcement{% endif %}</button>
-          {% if editing_announcement %}<a class="portal-button" href="{% url 'admin_announcements' %}">Cancel</a>{% endif %}
-        </form>
-      </div>
+        {% for error in form.non_field_errors %}<p class="an-error" role="alert">{{ error }}</p>{% endfor %}
+        {% for field in form %}
+          <div class="an-field{% if field.field.widget.input_type == 'checkbox' %} an-check{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="an-req">*</span>{% endif %}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="an-help">{{ field.help_text|safe }}</small>{% endif %}
+            {% for error in field.errors %}<small class="an-error" role="alert">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="an-actions">
+          <button class="am-btn am-btn-primary" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {% if editing_announcement %}Save changes{% else %}Publish Announcement{% endif %}</button>
+          <a class="am-btn am-btn-light" href="{% url 'admin_announcements' %}"><i class="fa-solid fa-rotate" aria-hidden="true"></i> {% if editing_announcement %}Cancel{% else %}Reset Form{% endif %}</a>
+        </div>
+      </form>
     </section>
-    <section class="portal-panel">
-      <div class="portal-panel-head"><h2>Published and draft announcements</h2></div>
-      <div class="portal-panel-body announcement-list">
+
+    <section class="am-card an-list-card">
+      <div class="am-banner"><h2><i class="fa-solid fa-book-open" aria-hidden="true"></i> Published and draft announcements</h2><span class="am-count">{{ announcements|length }} item{{ announcements|length|pluralize }}</span></div>
+      <div class="an-search"><label class="am-input-wrap"><span class="sr-only">Search announcements</span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="announcement-search" type="search" placeholder="Search announcements..."></label></div>
+      <div class="an-items">
         {% for announcement in announcements %}
-          <article class="announcement-card">
-            <h3>{{ announcement.title }} <span class="portal-status {% if announcement.is_active %}completed{% else %}requested{% endif %}">{% if announcement.is_active %}Published{% else %}Unpublished{% endif %}</span></h3>
-            <div>{{ announcement.content|linebreaks }}</div>
-            <p class="announcement-meta">
-              {% if announcement.published_at %}Published {{ announcement.published_at|date:'M j, Y H:i' }}{% else %}Created {{ announcement.created_at|date:'M j, Y H:i' }}{% endif %}
-              · {% if announcement.target_users.exists %}Selected clients{% else %}All clients{% endif %}
-            </p>
-            <div class="announcement-actions">
-              {% if announcement.attachment %}<a class="portal-button" href="{% url 'download_announcement_attachment' announcement.id %}"><i class="fa-solid fa-download" aria-hidden="true"></i> Download attachment</a>{% endif %}
-              <a class="portal-button" href="{% url 'admin_announcements' %}?edit={{ announcement.id }}">Edit</a>
-              <form method="post">{% csrf_token %}<input type="hidden" name="announcement_id" value="{{ announcement.id }}"><input type="hidden" name="action" value="toggle"><button class="portal-button" type="submit">{% if announcement.is_active %}Unpublish{% else %}Publish{% endif %}</button></form>
-              <form method="post" onsubmit="return confirm('Delete this announcement?')">{% csrf_token %}<input type="hidden" name="announcement_id" value="{{ announcement.id }}"><input type="hidden" name="action" value="delete"><button class="portal-button danger" type="submit">Delete</button></form>
+          <article class="an-item" data-search="{{ announcement.title|lower }} {{ announcement.content|lower|truncatechars:200 }}">
+            <div class="an-copy">
+              <h3>{{ announcement.title }}</h3>
+              <p>{{ announcement.content|truncatechars:140 }}</p>
+              <small>
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                {% if announcement.published_at %}Published {{ announcement.published_at|date:'M j, Y H:i' }}{% else %}Created {{ announcement.created_at|date:'M j, Y H:i' }}{% endif %}
+                · {% if announcement.target_users.exists %}Selected clients{% else %}All clients{% endif %}
+              </small>
+            </div>
+            <div class="an-side">
+              <span class="am-pill {% if announcement.is_active %}ok{% else %}off{% endif %}">{% if announcement.is_active %}<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Published{% else %}Draft{% endif %}</span>
+              <div class="an-buttons">
+                {% if announcement.attachment %}<a class="am-btn am-btn-sm am-btn-light" href="{% url 'download_announcement_attachment' announcement.id %}" aria-label="Download attachment"><i class="fa-solid fa-download" aria-hidden="true"></i></a>{% endif %}
+                <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_announcements' %}?edit={{ announcement.id }}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit</a>
+                <form method="post">{% csrf_token %}<input type="hidden" name="announcement_id" value="{{ announcement.id }}"><input type="hidden" name="action" value="toggle"><button class="am-btn am-btn-sm am-btn-light" type="submit">{% if announcement.is_active %}<i class="fa-regular fa-eye-slash" aria-hidden="true"></i> Unpublish{% else %}<i class="fa-regular fa-eye" aria-hidden="true"></i> Publish{% endif %}</button></form>
+                <form method="post" onsubmit="return confirm('Delete this announcement?')">{% csrf_token %}<input type="hidden" name="announcement_id" value="{{ announcement.id }}"><input type="hidden" name="action" value="delete"><button class="am-btn am-btn-sm am-btn-danger" type="submit"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button></form>
+              </div>
             </div>
           </article>
-        {% empty %}<p class="portal-empty">No announcements created yet.</p>{% endfor %}
+        {% empty %}
+          <p class="am-empty">No announcements created yet.</p>
+        {% endfor %}
+        <p class="am-empty an-no-results" hidden>No announcements match that search.</p>
       </div>
     </section>
   </div>
-</main>
+</div>
+{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
+<style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.an-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.1rem;align-items:start}
+.an-form-card,.an-list-card{margin-bottom:0}
+.an-form{display:grid;gap:1rem}
+.an-field{display:grid;gap:.4rem;min-width:0}
+.an-field>label{font-size:.85rem;font-weight:700;color:#0B1F4D}
+.an-req{color:#E5484D}
+.an-field input:not([type=checkbox]):not([type=file]),.an-field select{height:46px;width:100%;border:1px solid #CFDCEE;border-radius:12px;padding:0 .9rem;background:#fff;color:#0B1F4D;font:inherit;font-size:.92rem}
+.an-field input[type=file]{width:100%;border:1px dashed #9DB8E5;border-radius:12px;padding:.6rem .8rem;background:#F7FAFF;font-size:.85rem}
+.an-field textarea{width:100%;min-height:150px;border:1px solid #CFDCEE;border-radius:12px;padding:.7rem .9rem;background:#fff;color:#0B1F4D;font:inherit;font-size:.92rem;resize:vertical}
+.an-field input[type=checkbox]{width:auto}
+.an-check{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.an-check label{font-weight:500;color:#44566F}
+.an-help{color:#5A6B85;font-size:.78rem}
+.an-error{color:#C4404A;font-size:.8rem;font-weight:600}
+.an-current-file{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;border-radius:12px;background:#EEF5FF;color:#0E4FB8;font-size:.86rem}
+.an-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+.an-search{padding:.9rem 1.2rem;border-bottom:1px solid #E5EDF7}
+.an-search .am-input-wrap{border-radius:999px;height:44px}
+.an-search .am-input-wrap input{border:0;outline:0;width:100%;background:transparent;font:inherit;color:#0B1F4D}
+.an-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem 1.2rem;border-bottom:1px solid #EEF3FA}
+.an-item:last-child{border-bottom:0}
+.an-copy{min-width:0}
+.an-copy h3{margin:0 0 .3rem;font-size:1rem;font-weight:800;color:#0E4FB8}
+.an-copy p{margin:0;color:#44566F;font-size:.87rem;line-height:1.5}
+.an-copy small{display:block;margin-top:.45rem;color:#5A6B85;font-size:.78rem}
+.an-side{display:grid;justify-items:end;gap:.6rem}
+.an-buttons{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+.an-buttons form{margin:0}
+@media(max-width:1000px){.an-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.an-item{grid-template-columns:1fr}.an-side{justify-items:start}.an-buttons{justify-content:flex-start}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const search=document.getElementById('announcement-search');if(!search)return;search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let visible=0;document.querySelectorAll('.an-item').forEach(item=>{const match=item.dataset.search.includes(q);item.hidden=!match;if(match)visible+=1});const none=document.querySelector('.an-no-results');if(none)none.hidden=visible!==0||!document.querySelector('.an-item')})});
+</script>
 {% endblock %}

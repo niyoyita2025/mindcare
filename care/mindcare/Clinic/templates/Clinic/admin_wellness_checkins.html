@@ -1,34 +1,38 @@
 {% extends 'Clinic/portal_shell.html' %}
+{% load static %}
 {% block title %}Mood check-ins · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading">
-  <div>
-    <h1>Mood check-ins</h1>
-    <p>Mood and stress results from clients. Private written reflections are not shown here.</p>
-  </div>
-</header>
-<div class="portal-grid metrics" style="margin-bottom:1rem">
-  <div class="portal-stat"><span class="stat-label"><i class="fa-regular fa-calendar-check"></i> Today</span><strong>{{ summary.today_count }}</strong><small>Check-ins saved today</small></div>
-  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-chart-line"></i> Last 7 days</span><strong>{{ summary.week_count }}</strong><small>{% if summary.week_avg_mood %}Average mood {{ summary.week_avg_mood }} of 5{% else %}No check-ins yet{% endif %}</small></div>
+<div class="am-page">
+  <header class="am-head">
+    <div><h1>Mood Check-ins</h1><p>Mood and stress results from clients. Private written reflections are not shown here.</p></div>
+  </header>
+
+  <section class="am-stats mc-stats" aria-label="Mood summary">
+    <div class="am-stat"><span class="am-stat-ico b"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span><div><strong>{{ summary.today_count }}</strong><span>Today · Check-ins saved today</span></div></div>
+    <div class="am-stat"><span class="am-stat-ico o"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><div><strong>{{ summary.week_count }}</strong><span>Last 7 days · {% if summary.week_avg_mood %}Average mood {{ summary.week_avg_mood }} of 5{% else %}No check-ins yet{% endif %}</span></div></div>
+  </section>
+
+  <section class="am-card">
+    <div class="am-banner"><h2><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Latest check-ins</h2><span class="am-count">Newest first, up to 200</span></div>
+    <div class="am-table-wrap">
+      <table class="am-table">
+        <thead><tr><th>Date</th><th>Client</th><th>Mood</th><th>Stress</th></tr></thead>
+        <tbody>
+          {% for checkin in checkins %}
+          <tr>
+            <td>{{ checkin.day|date:'M j, Y' }}</td>
+            <td><div class="am-person"><span class="am-avatar">{{ checkin.user.first_name|default:checkin.user.username|slice:":1"|upper }}</span><strong>{{ checkin.user.get_full_name|default:checkin.user.username }}</strong></div></td>
+            <td>{{ checkin.get_mood_display }}</td>
+            <td>{{ checkin.get_stress_display }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="am-empty">No mood check-ins have been saved yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
-<section class="portal-panel">
-  <div class="portal-panel-head"><h2>Latest check-ins</h2><span class="portal-muted">Newest first, up to 200</span></div>
-  <div class="portal-panel-body portal-table-wrap">
-    <table class="portal-table">
-      <thead><tr><th>Date</th><th>Client</th><th>Mood</th><th>Stress</th></tr></thead>
-      <tbody>
-        {% for checkin in checkins %}
-        <tr>
-          <td>{{ checkin.day|date:'M j, Y' }}</td>
-          <td>{{ checkin.user.get_full_name|default:checkin.user.username }}</td>
-          <td>{{ checkin.get_mood_display }}</td>
-          <td>{{ checkin.get_stress_display }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="4" class="portal-empty">No mood check-ins have been saved yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
 {% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
+<style>.mc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.mc-stats{grid-template-columns:1fr}}</style>{% endblock %}

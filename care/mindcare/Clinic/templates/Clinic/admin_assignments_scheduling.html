@@ -2,30 +2,111 @@
 {% load static %}
 {% block title %}Assignments · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading"><div><h1>Client assignments</h1><p>Create and schedule work for one or more clients. Availability and deadlines are enforced on the server.</p></div></header>
-{% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
-<div class="portal-grid two">
-  <section class="portal-panel"><div class="portal-panel-head"><h2>Grade scale</h2></div><div class="portal-panel-body"><form method="post" class="portal-form-grid">{% csrf_token %}<input type="hidden" name="action" value="save_grade_scale">{% for field in grade_scale_form %}<p>{{ field.label_tag }}{{ field }}{% for error in field.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</p>{% endfor %}{% for error in grade_scale_form.non_field_errors %}<p class="field-errors">{{ error }}</p>{% endfor %}<button class="portal-button primary" type="submit">Save grade scale</button></form></div></section>
-  <section class="portal-panel"><div class="portal-panel-head"><h2>{% if editing_assignment %}Edit assignment{% else %}Create assignment{% endif %}</h2></div><div class="portal-panel-body">
-    <form method="post" enctype="multipart/form-data" class="portal-form-grid assignment-main-form">{% csrf_token %}{% if editing_assignment %}<input type="hidden" name="assignment_id" value="{{ editing_assignment.id }}">{% endif %}
-      {% for field in form %}{% if field.name == 'questions_json' %}{{ field }}{% else %}<p>{{ field.label_tag }}{{ field }}{% if field.help_text %}<small class="portal-muted">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</p>{% endif %}{% endfor %}
-      <section class="assignment-question-builder"><div class="assignment-question-builder-head"><div><h3>Multiple choice questions</h3><p>Add questions and answer choices for clients to answer in the assignment.</p></div><button class="portal-button" type="button" id="add-assignment-question"><i class="fa-solid fa-plus"></i> Add question</button></div><div id="assignment-question-list" class="assignment-question-list"></div><small id="assignment-question-error" class="field-errors" hidden></small>{% for error in form.questions_json.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</section>
-      {% for error in form.non_field_errors %}<p class="field-errors">{{ error }}</p>{% endfor %}
-      <div><button class="portal-button primary" type="submit">{% if editing_assignment %}Save assignment{% else %}Create assignment{% endif %}</button>{% if editing_assignment %} <a class="portal-button" href="{% url 'admin_assignments' %}">Cancel</a>{% endif %}</div>
-    </form>
-  </div></section>
-  <section class="portal-panel"><div class="portal-panel-head"><h2>Assignments</h2><span class="portal-muted">{{ assignments|length }} total</span></div><div class="portal-panel-body">
-    {% for assignment in assignments %}<article class="assignment-admin-row" data-assignment-card><div class="assignment-admin-top"><div><strong>{{ assignment.title }}</strong><small>{{ assignment.client.get_full_name|default:assignment.client.username }}</small><small>Starts {% if assignment.start_date %}{{ assignment.start_date|date:'M j, Y' }}{% if assignment.start_time %} · {{ assignment.start_time|time:'g:i A' }}{% endif %}{% else %}immediately{% endif %}</small><small>Due {{ assignment.due_date|date:'M j, Y' }}{% if assignment.due_time %} · {{ assignment.due_time|time:'g:i A' }}{% else %} · end of day{% endif %}</small>{% if assignment.submitted_at %}<small>Submitted {{ assignment.submitted_at|date:'M j, Y · g:i A' }}</small>{% endif %}</div><span class="portal-status {% if assignment.scheduling_status == 'completed' %}completed{% elif assignment.scheduling_status == 'closed' %}requested{% endif %}" data-assignment-status>{{ assignment.scheduling_label }} · {% if assignment.is_published %}Published{% else %}Draft{% endif %}</span></div>
-      <p>{{ assignment.description|truncatechars:150 }}</p>{% if assignment.questions %}<small class="assignment-question-count"><i class="fa-regular fa-circle-question"></i> {{ assignment.questions|length }} multiple choice question{{ assignment.questions|length|pluralize }}</small>{% endif %}<small class="portal-muted">{{ assignment.get_priority_display }} priority · {% if assignment.submitted_at %}1 student submitted{% else %}0 students submitted{% endif %}</small>
-      {% if assignment.status == 'submitted' or assignment.status == 'completed' %}<div class="assignment-submission-review">{% if assignment.submitted_content %}<p><strong>Written response</strong><br>{{ assignment.submitted_content|linebreaksbr }}</p>{% endif %}{% for answer in assignment.submitted_question_answers %}<p><strong>{{ forloop.counter }}. {{ answer.prompt }}</strong><br>{{ answer.answer|default:'No answer recorded' }}</p>{% endfor %}</div>{% endif %}
-      {% if assignment.scheduling_status == 'scheduled' or assignment.scheduling_status == 'available' or assignment.scheduling_status == 'in_progress' %}<p class="assignment-countdown" data-countdown-target="{% if assignment.scheduling_status == 'scheduled' %}{{ assignment.start_datetime|date:'c' }}{% else %}{{ assignment.due_datetime|date:'c' }}{% endif %}" data-countdown-kind="{% if assignment.scheduling_status == 'scheduled' %}start{% else %}deadline{% endif %}">Calculating…</p>{% endif %}
-      {% if assignment.status == 'completed' %}<div class="assignment-grade-result"><strong>Result: {{ assignment.obtained_marks }}/{{ assignment.total_marks }} · {{ assignment.percentage }}% · Grade {{ assignment.grade }}</strong>{% if assignment.grade_feedback %}<p>{{ assignment.grade_feedback|linebreaksbr }}</p>{% endif %}</div>{% elif assignment.status == 'submitted' %}<form method="post" class="assignment-grade-form">{% csrf_token %}<input type="hidden" name="action" value="grade"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><label>Obtained marks (out of {{ assignment.total_marks }}) <input type="number" name="obtained_marks" min="0" max="{{ assignment.total_marks }}" value="{{ assignment.obtained_marks|default_if_none:'' }}" required></label><label>Feedback <textarea name="grade_feedback" rows="2">{{ assignment.grade_feedback }}</textarea></label><button class="portal-button primary" type="submit">Save grade</button></form>{% endif %}
-      {% if not assignment.submitted_at %}<form method="post" class="assignment-extension-form">{% csrf_token %}<input type="hidden" name="action" value="extend_deadline"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><label>Extend deadline to <input type="date" name="new_due_date" value="{{ assignment.due_date|date:'Y-m-d' }}" required></label><label>Time <input type="time" name="new_due_time" value="{{ assignment.due_time|time:'H:i' }}"></label><button class="portal-button" type="submit">Extend deadline</button></form>{% endif %}
-      <div class="assignment-actions"><a href="{% url 'admin_assignments' %}?edit={{ assignment.id }}">Edit schedule</a><form method="post">{% csrf_token %}<input type="hidden" name="action" value="{% if assignment.is_published %}unpublish{% else %}publish{% endif %}"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button type="submit">{% if assignment.is_published %}Unpublish{% else %}Publish{% endif %}</button></form><form method="post" onsubmit="return confirm('Delete this assignment?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button type="submit" class="danger-button">Delete</button></form></div>
-    </article>{% empty %}<p class="portal-empty">No assignments have been created.</p>{% endfor %}
-  </div></section>
+<div class="am-page">
+  <header class="am-head">
+    <div><h1>Client Assignments</h1><p>Create and schedule work for one or more clients. Availability and deadlines are enforced on the server.</p></div>
+  </header>
+
+  {% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+  <div class="as-layout">
+    <div class="as-left">
+      <section class="am-card">
+        <div class="am-banner"><h2><i class="fa-solid fa-star" aria-hidden="true"></i> Grade scale</h2><span class="am-pill ok">Active</span></div>
+        <form method="post" class="am-body as-grid-form">{% csrf_token %}
+          <input type="hidden" name="action" value="save_grade_scale">
+          <p class="as-help">Set the grade scale for this assignment.</p>
+          {% for field in grade_scale_form %}
+            <div class="as-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="as-error">{{ error }}</small>{% endfor %}</div>
+          {% endfor %}
+          {% for error in grade_scale_form.non_field_errors %}<p class="as-error">{{ error }}</p>{% endfor %}
+          <button class="am-btn am-btn-primary as-wide" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save grade scale</button>
+        </form>
+      </section>
+
+      <section class="am-card">
+        <div class="am-banner"><h2><i class="fa-solid fa-list-check" aria-hidden="true"></i> Assignments</h2><span class="am-count">{{ assignments|length }} total</span></div>
+        <div class="am-body as-list">
+          {% for assignment in assignments %}
+          <article class="as-row" data-assignment-card>
+            <div class="as-row-top">
+              <div>
+                <strong>{{ assignment.title }}</strong>
+                <small>{{ assignment.client.get_full_name|default:assignment.client.username }}</small>
+                <small>Starts {% if assignment.start_date %}{{ assignment.start_date|date:'M j, Y' }}{% if assignment.start_time %} · {{ assignment.start_time|time:'g:i A' }}{% endif %}{% else %}immediately{% endif %}</small>
+                <small>Due {{ assignment.due_date|date:'M j, Y' }}{% if assignment.due_time %} · {{ assignment.due_time|time:'g:i A' }}{% else %} · end of day{% endif %}</small>
+                {% if assignment.submitted_at %}<small>Submitted {{ assignment.submitted_at|date:'M j, Y · g:i A' }}</small>{% endif %}
+              </div>
+              <span class="am-pill {% if assignment.scheduling_status == 'completed' %}ok{% elif assignment.scheduling_status == 'closed' %}bad{% else %}info{% endif %}" data-assignment-status>{{ assignment.scheduling_label }} · {% if assignment.is_published %}Published{% else %}Draft{% endif %}</span>
+            </div>
+            <p class="as-desc">{{ assignment.description|truncatechars:150 }}</p>
+            {% if assignment.questions %}<small class="assignment-question-count"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> {{ assignment.questions|length }} multiple choice question{{ assignment.questions|length|pluralize }}</small>{% endif %}
+            <small class="as-muted">{{ assignment.get_priority_display }} priority · {% if assignment.submitted_at %}1 student submitted{% else %}0 students submitted{% endif %}</small>
+            {% if assignment.status == 'submitted' or assignment.status == 'completed' %}<div class="assignment-submission-review">{% if assignment.submitted_content %}<p><strong>Written response</strong><br>{{ assignment.submitted_content|linebreaksbr }}</p>{% endif %}{% for answer in assignment.submitted_question_answers %}<p><strong>{{ forloop.counter }}. {{ answer.prompt }}</strong><br>{{ answer.answer|default:'No answer recorded' }}</p>{% endfor %}</div>{% endif %}
+            {% if assignment.scheduling_status == 'scheduled' or assignment.scheduling_status == 'available' or assignment.scheduling_status == 'in_progress' %}<p class="assignment-countdown" data-countdown-target="{% if assignment.scheduling_status == 'scheduled' %}{{ assignment.start_datetime|date:'c' }}{% else %}{{ assignment.due_datetime|date:'c' }}{% endif %}" data-countdown-kind="{% if assignment.scheduling_status == 'scheduled' %}start{% else %}deadline{% endif %}">Calculating…</p>{% endif %}
+            {% if assignment.status == 'completed' %}<div class="assignment-grade-result"><strong>Result: {{ assignment.obtained_marks }}/{{ assignment.total_marks }} · {{ assignment.percentage }}% · Grade {{ assignment.grade }}</strong>{% if assignment.grade_feedback %}<p>{{ assignment.grade_feedback|linebreaksbr }}</p>{% endif %}</div>{% elif assignment.status == 'submitted' %}<form method="post" class="assignment-grade-form">{% csrf_token %}<input type="hidden" name="action" value="grade"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><label>Obtained marks (out of {{ assignment.total_marks }}) <input type="number" name="obtained_marks" min="0" max="{{ assignment.total_marks }}" value="{{ assignment.obtained_marks|default_if_none:'' }}" required></label><label>Feedback <textarea name="grade_feedback" rows="2">{{ assignment.grade_feedback }}</textarea></label><button class="am-btn am-btn-sm am-btn-primary" type="submit">Save grade</button></form>{% endif %}
+            {% if not assignment.submitted_at %}<form method="post" class="assignment-extension-form">{% csrf_token %}<input type="hidden" name="action" value="extend_deadline"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><label>Extend deadline to <input type="date" name="new_due_date" value="{{ assignment.due_date|date:'Y-m-d' }}" required></label><label>Time <input type="time" name="new_due_time" value="{{ assignment.due_time|time:'H:i' }}"></label><button class="am-btn am-btn-sm am-btn-light" type="submit">Extend deadline</button></form>{% endif %}
+            <div class="am-actions as-actions">
+              <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_assignments' %}?edit={{ assignment.id }}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit schedule</a>
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="{% if assignment.is_published %}unpublish{% else %}publish{% endif %}"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button class="am-btn am-btn-sm am-btn-light" type="submit">{% if assignment.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+              <form method="post" onsubmit="return confirm('Delete this assignment?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button type="submit" class="am-btn am-btn-sm am-btn-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button></form>
+            </div>
+          </article>
+          {% empty %}<p class="am-empty">No assignments have been created.</p>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <section class="am-card">
+      <div class="am-banner"><h2><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> {% if editing_assignment %}Edit assignment{% else %}Create assignment{% endif %}</h2></div>
+      <form method="post" enctype="multipart/form-data" class="am-body as-grid-form assignment-main-form">{% csrf_token %}
+        {% if editing_assignment %}<input type="hidden" name="assignment_id" value="{{ editing_assignment.id }}">{% endif %}
+        {% for field in form %}{% if field.name == 'questions_json' %}{{ field }}{% else %}
+          <div class="as-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="as-req">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="as-muted">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="as-error">{{ error }}</small>{% endfor %}</div>
+        {% endif %}{% endfor %}
+        <section class="assignment-question-builder"><div class="assignment-question-builder-head"><div><h3>Multiple choice questions</h3><p>Add questions and answer choices for clients to answer in the assignment.</p></div><button class="am-btn am-btn-sm am-btn-light" type="button" id="add-assignment-question"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add question</button></div><div id="assignment-question-list" class="assignment-question-list"></div><small id="assignment-question-error" class="as-error" hidden></small>{% for error in form.questions_json.errors %}<small class="as-error">{{ error }}</small>{% endfor %}</section>
+        {% for error in form.non_field_errors %}<p class="as-error">{{ error }}</p>{% endfor %}
+        <div class="as-submit">
+          <button class="am-btn am-btn-primary" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {% if editing_assignment %}Save assignment{% else %}Create Assignment{% endif %}</button>
+          <a class="am-btn am-btn-light" href="{% url 'admin_assignments' %}"><i class="fa-solid fa-rotate" aria-hidden="true"></i> {% if editing_assignment %}Cancel{% else %}Reset{% endif %}</a>
+        </div>
+      </form>
+    </section>
+  </div>
 </div>
 {% endblock %}
-{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/assignment-question-builder.css' %}"><style>.assignment-admin-row{padding:.9rem 0;border-bottom:1px solid #e9eff3}.assignment-admin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}.assignment-admin-top strong,.assignment-admin-top small{display:block}.assignment-admin-top small,.assignment-admin-row p{margin:.25rem 0;color:var(--portal-muted);font-size:.78rem}.assignment-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.5rem}.assignment-actions a{color:var(--portal-primary);font-size:.78rem;font-weight:700}.assignment-actions form{display:inline-flex}.assignment-actions button{min-height:30px;padding:.35rem .55rem;font-size:.74rem}.danger-button{background:#a9434b!important;color:#fff}@media(max-width:520px){.assignment-admin-top{flex-direction:column}}</style>{% endblock %}
-
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}"><link rel="stylesheet" href="{% static 'Clinic/assignment-question-builder.css' %}">
+<style>
+.as-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:1.1rem;align-items:start}
+.as-left{display:grid;gap:1.1rem;min-width:0}
+.as-grid-form{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1rem}
+.as-grid-form>.as-help,.as-grid-form>.as-wide,.as-grid-form>.as-error,.as-grid-form>.as-submit,.as-grid-form>.assignment-question-builder{grid-column:1/-1}
+.as-field{display:grid;gap:.35rem;min-width:0}
+.as-field>label{font-size:.85rem;font-weight:700;color:#0B1F4D}
+.as-req{color:#E5484D}
+.as-field input:not([type=checkbox]):not([type=file]),.as-field select,.as-field textarea,.as-grid-form input:not([type=checkbox]):not([type=file]),.as-grid-form select,.as-grid-form textarea{width:100%;border:1px solid #CFDCEE;border-radius:12px;background:#fff;color:#0B1F4D;font:inherit;font-size:.92rem;padding:.6rem .85rem}
+.as-field input:not([type=checkbox]):not([type=file]),.as-field select,.as-grid-form input:not([type=checkbox]):not([type=file]),.as-grid-form select{height:46px}
+.as-field textarea,.as-grid-form textarea{min-height:90px;resize:vertical}
+.as-field input[type=file]{border:1px dashed #9DB8E5;border-radius:12px;padding:.6rem .8rem;background:#F7FAFF;font-size:.85rem}
+.as-muted,.as-help{color:#5A6B85;font-size:.78rem}
+.as-help{font-size:.9rem}
+.as-error{color:#C4404A;font-size:.8rem;font-weight:600}
+.as-submit{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.3rem}
+.as-list{display:grid;gap:.9rem}
+.as-row{border:1px solid #DCE6F5;border-radius:14px;padding:1rem 1.1rem;background:#fff}
+.as-row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
+.as-row-top strong{display:block;font-size:1rem;color:#0B1F4D}
+.as-row-top small{display:block;color:#5A6B85;font-size:.8rem;margin-top:.2rem}
+.as-desc{margin:.6rem 0 .3rem;color:#44566F;font-size:.87rem;line-height:1.5}
+.as-actions{margin-top:.8rem}
+.as-actions form{margin:0}
+.as-row .assignment-grade-form,.as-row .assignment-extension-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;margin-top:.6rem}
+.as-row .assignment-grade-form label,.as-row .assignment-extension-form label{display:grid;gap:.25rem;font-size:.8rem;color:#44566F;font-weight:600}
+.as-row input[type=number],.as-row input[type=date],.as-row input[type=time]{height:38px;border:1px solid #CFDCEE;border-radius:10px;padding:0 .6rem;font:inherit}
+.as-row textarea{border:1px solid #CFDCEE;border-radius:10px;padding:.5rem .6rem;font:inherit;min-width:220px}
+.assignment-grade-result{margin-top:.6rem;padding:.6rem .8rem;border-radius:10px;background:#E3F7EC;color:#14894F}
+.assignment-submission-review{margin-top:.6rem;padding:.7rem .8rem;border-radius:10px;background:#F4F8FD;font-size:.85rem}
+@media(max-width:1000px){.as-layout{grid-template-columns:1fr}}
+@media(max-width:620px){.as-grid-form{grid-template-columns:1fr}.as-row-top{flex-direction:column}}
+</style>{% endblock %}
 {% block extra_js %}{{ block.super }}<script src="{% static 'Clinic/assignment-question-builder.js' %}" defer></script>{% endblock %}
