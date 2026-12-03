@@ -1,123 +1,155 @@
 {% extends 'Clinic/portal_shell.html' %}
 {% block title %}Admin dashboard · {{ website_settings.clinic_name }}{% endblock %}
 {% block extra_css %}{{ block.super }}<style>
-.ad-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
-.ad-top h1{margin:0 0 .25rem;font-size:clamp(1.4rem,2.6vw,1.9rem);color:#102a50}
-.ad-top p{margin:0;color:#5b6b82}
-.ad-date{background:#fff;border:1px solid #e3e9f2;border-radius:10px;padding:.45rem .8rem;font-size:.85rem;color:#102a50;font-weight:600}
-.ad-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
-.ad-stat{background:#fff;border:1px solid #e3e9f2;border-radius:14px;padding:.9rem;box-shadow:0 4px 14px rgba(16,42,80,.06);text-decoration:none;color:#102a50;display:block}
-.ad-stat i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#e8f1fd;color:#1d6fe0;margin-bottom:.5rem}
-.ad-stat small{display:block;color:#5b6b82;font-size:.78rem}
-.ad-stat strong{display:block;font-size:1.45rem;margin:.1rem 0}
-.ad-stat span{color:#15803d;font-size:.78rem;font-weight:600}
-.ad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
-.ad-card{background:#fff;border:1px solid #e3e9f2;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(16,42,80,.06);display:flex;flex-direction:column}
-.ad-card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.8rem 1rem;border-bottom:1px solid #eef2f8}
-.ad-card-head h2{margin:0;font-size:.95rem;color:#102a50}
-.ad-card-head a{color:#1d6fe0;font-size:.8rem;text-decoration:none;font-weight:600}
-.ad-card-body{padding:.85rem 1rem;flex:1}
-.ad-row{display:flex;justify-content:space-between;gap:.6rem;padding:.5rem 0;border-bottom:1px solid #eef2f8;font-size:.9rem}
-.ad-row:last-child{border-bottom:0}
-.ad-row small{display:block;color:#5b6b82}
-.ad-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-.ad-action{border-radius:12px;padding:.85rem .6rem;text-align:center;text-decoration:none;color:#102a50;font-weight:700;font-size:.85rem;background:#f4f8fd;border:1px solid #e3e9f2}
-.ad-action i{display:block;font-size:1.25rem;color:#1d6fe0;margin-bottom:.3rem}
-.ad-action span{display:block;font-weight:400;color:#5b6b82;font-size:.75rem}
-.ad-pill{font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;background:#fff4e5;color:#b45309;white-space:nowrap;align-self:center}
-.ad-pill.ok{background:#e3f6ea;color:#15803d}
-@media (max-width:1180px){.ad-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:900px){.ad-grid{grid-template-columns:1fr 1fr}}
-@media (max-width:620px){.ad-stats,.ad-grid,.ad-actions{grid-template-columns:1fr 1fr}}
+.ad2{--navy:#062B59;--blue:#075BC8;--bright:#0875F9;--light:#EAF3FF;--green:#16A66A;--orange:#F59E0B;--red:#E63946;--ink:#142B49;--mute:#64748B;--line:#DCE6F2}
+.ad2-banner{position:relative;overflow:hidden;border-radius:16px;min-height:200px;padding:1.8rem 2rem;margin-bottom:1rem;color:#fff;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(110deg,rgba(6,43,89,.97) 0%,rgba(7,91,200,.88) 58%,rgba(8,117,249,.55) 100%)}
+.ad2-banner.has-photo{background-size:cover;background-position:center;background-image:linear-gradient(110deg,rgba(6,43,89,.97) 0%,rgba(7,91,200,.85) 55%,rgba(8,117,249,.35) 100%),var(--ad2-photo)}
+.ad2-banner h2{margin:0 0 .4rem;font-size:clamp(1.3rem,2.6vw,1.9rem);max-width:520px}
+.ad2-banner p{margin:0 0 1.1rem;opacity:.93;max-width:520px}
+.ad2-btn{display:inline-flex;align-items:center;gap:.45rem;align-self:flex-start;padding:.6rem 1.1rem;border-radius:999px;background:var(--bright);color:#fff;font-weight:700;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.ad2-btn:hover,.ad2-btn:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2);outline:none}
+.ad2-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
+.ad2-stat{display:flex;align-items:center;gap:.75rem;background:#fff;border:1px solid var(--line);border-radius:14px;padding:.95rem;box-shadow:0 4px 14px rgba(6,43,89,.06);text-decoration:none;color:var(--ink);min-width:0;transition:transform .15s ease,box-shadow .15s ease}
+.ad2-stat:hover,.ad2-stat:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(6,43,89,.12);outline:none}
+.ad2-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1.05rem}
+.ad2-stat small{display:block;color:var(--mute);font-size:.8rem}
+.ad2-stat strong{display:block;font-size:1.45rem}
+.ad2-stat span{color:var(--green);font-size:.78rem;font-weight:600}
+.ad2-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1rem;margin-bottom:1rem}
+.ad2-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(6,43,89,.06);display:flex;flex-direction:column;min-width:0}
+.ad2-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.8rem 1rem;border-bottom:1px solid #EEF3FA}
+.ad2-head h3{margin:0;font-size:.98rem;color:var(--ink);display:flex;align-items:center;gap:.5rem}
+.ad2-head h3 i{color:var(--bright)}
+.ad2-head a{color:var(--bright);font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.ad2-body{padding:.9rem 1rem;flex:1;min-width:0}
+.ad2-chart{display:flex;align-items:flex-end;gap:.7rem;height:200px;padding:.6rem .3rem 0;border-bottom:1px solid #EEF3FA}
+.ad2-month{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.35rem}
+.ad2-bars{display:flex;align-items:flex-end;gap:3px;height:100%}
+.ad2-bars span{width:9px;border-radius:4px 4px 0 0;min-height:2px}
+.ad2-bars .c{background:var(--bright)}.ad2-bars .a{background:#7c3aed}.ad2-bars .s{background:var(--green)}
+.ad2-month small{color:var(--mute);font-size:.75rem}
+.ad2-legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.8rem;color:var(--mute);margin-top:.6rem}
+.ad2-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem}
+.ad2-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem 0;border-bottom:1px solid #EEF3FA;font-size:.9rem}
+.ad2-row:last-child{border-bottom:0}
+.ad2-row small{display:block;color:var(--mute);font-size:.78rem}
+.ad2-tag{font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;white-space:nowrap}
+.ad2-tag.ok{background:#E8F8F0;color:var(--green)}.ad2-tag.info{background:var(--light);color:var(--bright)}.ad2-tag.warn{background:#FEF3E2;color:#B45309}
+.ad2-crisis{background:linear-gradient(120deg,#FFF1F1,#FFE4E4);border-color:#F7C7CC}
+.ad2-crisis h3{color:var(--red)}
+.ad2-crisis .ad2-body p{margin:0 0 .8rem;color:#6B2B2B;font-size:.9rem}
+.ad2-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.ad2-action{border:1px solid var(--line);border-radius:12px;padding:.8rem .4rem;text-align:center;text-decoration:none;color:var(--ink);font-size:.78rem;font-weight:700;background:#fff;display:flex;flex-direction:column;align-items:center;gap:.35rem;transition:transform .15s ease,box-shadow .15s ease}
+.ad2-action:hover,.ad2-action:focus-visible{transform:translateY(-2px);box-shadow:0 8px 16px rgba(6,43,89,.12);outline:none}
+.ad2-action i{font-size:1.2rem;color:var(--bright)}
+.ad2-donut{width:140px;height:140px;margin:.4rem auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--pct) * 1%),#E6ECF3 0)}
+.ad2-donut span{width:100px;height:100px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:var(--ink)}
+.ad2-service{display:flex;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid #EEF3FA}
+.ad2-service:last-child{border-bottom:0}
+.ad2-service-ico{width:42px;height:42px;flex:0 0 42px;border-radius:10px;background:var(--light);color:var(--bright);display:grid;place-items:center}
+.ad2-service strong{display:block;font-size:.92rem}
+.ad2-service small{color:var(--mute);font-size:.8rem}
+.ad2-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+@media (max-width:1200px){.ad2-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.ad2-grid,.ad2-bottom{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.ad2-stats,.ad2-grid,.ad2-bottom,.ad2-actions{grid-template-columns:1fr 1fr}.ad2-banner{padding:1.3rem;min-height:0}.ad2-chart{height:170px}}
+@media (max-width:480px){.ad2-stats,.ad2-grid,.ad2-bottom,.ad2-actions{grid-template-columns:1fr}.ad2-btn{width:100%;justify-content:center}}
 </style>{% endblock %}
 {% block portal_content %}
-<div class="admin-dashboard">
-  <header class="ad-top">
-    <div>
-      <h1>Admin Dashboard</h1>
-      <p>Welcome back, {{ request.user.first_name|default:request.user.username }}. Here is what is happening today.</p>
-    </div>
-    <span class="ad-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ today|date:'M j, Y' }}</span>
+{% with photo=home_photo %}
+<div class="ad2">
+  <header class="ad2-banner{% if photo %} has-photo{% endif %}"{% if photo %} style="--ad2-photo:url('{{ photo.image.url }}')"{% endif %}>
+    <h2>Welcome to MindCare Haven Admin Panel</h2>
+    <p>Together, we can build a healthier, happier community.</p>
+    <a class="ad2-btn" href="{% url 'admin_activity' %}">View reports <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
   </header>
 
-  <section class="ad-stats" aria-label="Summary">
-    <a class="ad-stat" href="{% url 'admin_users' %}"><i class="fa-solid fa-users" aria-hidden="true"></i><small>Total clients</small><strong>{{ total_users }}</strong><span>+{{ new_clients }} this week</span></a>
-    <a class="ad-stat" href="{% url 'admin_appointments' %}"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><small>Appointments</small><strong>{{ total_appointments }}</strong><span>{{ pending_appointments }} pending</span></a>
-    <a class="ad-stat" href="{% url 'admin_messages' %}"><i class="fa-regular fa-message" aria-hidden="true"></i><small>Unread messages</small><strong>{{ unread_messages }}</strong><span>Open inbox</span></a>
-    <a class="ad-stat" href="{% url 'admin_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i><small>Forms</small><strong>{{ form_count }}</strong><span>Manage forms</span></a>
-    <a class="ad-stat" href="{% url 'admin_assessments' %}"><i class="fa-regular fa-clipboard" aria-hidden="true"></i><small>Assessments</small><strong>{{ total_assessments }}</strong><span>Review records</span></a>
-    <a class="ad-stat" href="{% url 'admin_assignments' %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i><small>Assignments</small><strong>{{ assignment_student_count }}</strong><span>{{ pending_assignment_count }} active</span></a>
+  <section class="ad2-stats" aria-label="Summary">
+    <a class="ad2-stat" href="{% url 'admin_users' %}"><span class="ad2-ico" style="background:#0875F9"><i class="fa-solid fa-users"></i></span><div><small>Total clients</small><strong>{{ total_users }}</strong><span>+{{ new_clients }} this week</span></div></a>
+    <a class="ad2-stat" href="{% url 'admin_appointments' %}"><span class="ad2-ico" style="background:#16A66A"><i class="fa-regular fa-calendar-check"></i></span><div><small>Total appointments</small><strong>{{ total_appointments }}</strong><span>{{ pending_appointments }} pending</span></div></a>
+    <a class="ad2-stat" href="{% url 'admin_assignments' %}"><span class="ad2-ico" style="background:#075BC8"><i class="fa-solid fa-clipboard-list"></i></span><div><small>Total assignments</small><strong>{{ assignment_student_count }}</strong><span>{{ pending_assignment_count }} active</span></div></a>
+    <a class="ad2-stat" href="{% url 'admin_assessments' %}"><span class="ad2-ico" style="background:#16A66A"><i class="fa-solid fa-square-poll-vertical"></i></span><div><small>Assessments taken</small><strong>{{ total_assessments }}</strong><span>Review records</span></div></a>
+    <a class="ad2-stat" href="{% url 'admin_messages' %}"><span class="ad2-ico" style="background:#7c3aed"><i class="fa-regular fa-envelope"></i></span><div><small>Unread messages</small><strong>{{ unread_messages }}</strong><span>Open inbox</span></div></a>
   </section>
 
-  <div class="ad-grid">
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Appointment requests</h2><a href="{% url 'admin_appointments' %}?status=requested">Review →</a></div>
-      <div class="ad-card-body">
-        {% for appointment in appointment_notifications|slice:":5" %}
-          <div class="ad-row"><div><strong>{{ appointment.title }}</strong><small>{{ appointment.user.get_full_name|default:appointment.user.username }} · {{ appointment.date|date:'M j' }} {{ appointment.time|time:'g:i A' }}</small></div><span class="ad-pill">Pending</span></div>
-        {% empty %}
-          <p class="ad-row" style="border:0;color:#5b6b82">No new appointment requests.</p>
-        {% endfor %}
+  <div class="ad2-grid">
+    <section class="ad2-card" aria-labelledby="ad2-activity">
+      <div class="ad2-head"><h3 id="ad2-activity"><i class="fa-solid fa-chart-column"></i> Platform activity overview</h3><a href="{% url 'admin_activity' %}">View details →</a></div>
+      <div class="ad2-body">
+        <div class="ad2-chart" role="img" aria-label="Clients, appointments and assignments for the last six months">
+          {% for row in activity_chart %}
+          <div class="ad2-month">
+            <div class="ad2-bars"><span class="c" style="height:{{ row.clients_h }}%" title="Clients {{ row.clients }}"></span><span class="a" style="height:{{ row.appointments_h }}%" title="Appointments {{ row.appointments }}"></span><span class="s" style="height:{{ row.assignments_h }}%" title="Assignments {{ row.assignments }}"></span></div>
+            <small>{{ row.label }}</small>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="ad2-legend"><span><i style="background:#0875F9"></i>Clients</span><span><i style="background:#7c3aed"></i>Appointments</span><span><i style="background:#16A66A"></i>Assignments</span></div>
       </div>
     </section>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Recent activity</h2><a href="{% url 'admin_activity' %}">View all →</a></div>
-      <div class="ad-card-body">
-        {% for message in recent_messages %}
-          <div class="ad-row"><div><strong>New message from {{ message.sender.get_full_name|default:message.sender.username }}</strong><small>{{ message.created_at|timesince }} ago</small></div></div>
-        {% endfor %}
-        {% for user in recent_users|slice:":3" %}
-          <div class="ad-row"><div><strong>New client registered</strong><small>{{ user.get_full_name|default:user.username }}</small></div></div>
-        {% endfor %}
-        {% if not recent_messages and not recent_users %}<p class="ad-row" style="border:0;color:#5b6b82">No recent activity.</p>{% endif %}
+    <section class="ad2-card ad2-crisis" aria-labelledby="ad2-crisis">
+      <div class="ad2-head"><h3 id="ad2-crisis"><i class="fa-solid fa-triangle-exclamation"></i> In crisis? Get immediate help</h3></div>
+      <div class="ad2-body">
+        <p>{{ website_settings.urgent_help_message|default:'Call our emergency hotline or reach out to our team right away.' }}</p>
+        {% if website_settings.urgent_help_published and website_settings.urgent_help_emergency_phone %}
+        <a class="ad2-btn" href="tel:{{ website_settings.urgent_help_emergency_phone }}" style="background:#E63946"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ website_settings.urgent_help_emergency_label|default:'Emergency Help' }}</a>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="ad2-grid">
+    <section class="ad2-card" aria-labelledby="ad2-recent">
+      <div class="ad2-head"><h3 id="ad2-recent"><i class="fa-solid fa-bolt"></i> Recent activities</h3><a href="{% url 'admin_activity' %}">View all →</a></div>
+      <div class="ad2-body">
+        {% for user in recent_users|slice:":2" %}<div class="ad2-row"><div><strong>New client registered</strong><small>{{ user.get_full_name|default:user.username }}</small></div><span class="ad2-tag ok">New</span></div>{% endfor %}
+        {% for appointment in recent_appointments|slice:":2" %}<div class="ad2-row"><div><strong>Appointment booked</strong><small>{{ appointment.user.get_full_name|default:appointment.user.username }} · {{ appointment.date|date:'M j' }}</small></div><span class="ad2-tag info">{{ appointment.get_status_display }}</span></div>{% endfor %}
+        {% for message in recent_messages|slice:":2" %}<div class="ad2-row"><div><strong>New message received</strong><small>{{ message.sender.get_full_name|default:message.sender.username }} · {{ message.created_at|timesince }} ago</small></div></div>{% endfor %}
+        {% if not recent_users and not recent_appointments and not recent_messages %}<p style="color:var(--mute);margin:0">No recent activity.</p>{% endif %}
       </div>
     </section>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Quick actions</h2></div>
-      <div class="ad-card-body">
-        <div class="ad-actions">
-          <a class="ad-action" href="{% url 'admin_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>Manage forms<span>Create &amp; edit</span></a>
-          <a class="ad-action" href="{% url 'admin_public_pages' %}"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i>Website pages<span>Update content</span></a>
-          <a class="ad-action" href="{% url 'admin_dashboard_content' %}"><i class="fa-solid fa-folder-open" aria-hidden="true"></i>Resources<span>Share resources</span></a>
-          <a class="ad-action" href="{% url 'admin_users' %}"><i class="fa-solid fa-users" aria-hidden="true"></i>Clients<span>View &amp; edit</span></a>
-          <a class="ad-action" href="{% url 'admin_announcements' %}"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Announce<span>Notify clients</span></a>
-          <a class="ad-action" href="{% url 'admin_wellness_checkins' %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>Mood check-ins<span>Client overview</span></a>
+    <section class="ad2-card" aria-labelledby="ad2-actions">
+      <div class="ad2-head"><h3 id="ad2-actions"><i class="fa-solid fa-gauge-high"></i> Quick actions</h3></div>
+      <div class="ad2-body">
+        <div class="ad2-actions">
+          <a class="ad2-action" href="{% url 'admin_appointments' %}"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>Manage appointments</a>
+          <a class="ad2-action" href="{% url 'admin_users' %}"><i class="fa-solid fa-users" aria-hidden="true"></i>Manage clients</a>
+          <a class="ad2-action" href="{% url 'admin_dashboard_content' %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Manage resources</a>
+          <a class="ad2-action" href="{% url 'admin_activity' %}"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>View reports</a>
         </div>
       </div>
     </section>
+  </div>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Next appointments</h2><a href="{% url 'admin_appointments' %}">View all →</a></div>
-      <div class="ad-card-body">
-        {% for appointment in recent_appointments|slice:":5" %}
-          <div class="ad-row"><div><strong>{{ appointment.user.get_full_name|default:appointment.user.username }}</strong><small>{{ appointment.date|date:'M j, Y' }} · {{ appointment.time|time:'g:i A' }}</small></div><span class="ad-pill {% if appointment.status == 'confirmed' %}ok{% endif %}">{{ appointment.get_status_display }}</span></div>
-        {% empty %}
-          <p class="ad-row" style="border:0;color:#5b6b82">No upcoming appointments.</p>
-        {% endfor %}
+  <div class="ad2-bottom">
+    <section class="ad2-card" aria-labelledby="ad2-services">
+      <div class="ad2-head"><h3 id="ad2-services"><i class="fa-solid fa-star"></i> Top services</h3><a href="{% url 'admin_public_pages' %}">View all →</a></div>
+      <div class="ad2-body">
+        {% for item in top_services %}
+        <div class="ad2-service"><span class="ad2-service-ico"><i class="fa-solid fa-hand-holding-heart"></i></span><div><strong>{{ item.title }}</strong><small>{{ item.description|truncatechars:60 }}</small></div></div>
+        {% empty %}<p style="color:var(--mute);margin:0">No services published yet.</p>{% endfor %}
       </div>
     </section>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Latest assessments</h2><a href="{% url 'admin_assessments' %}">Review →</a></div>
-      <div class="ad-card-body">
-        {% for assessment in recent_assessments %}
-          <div class="ad-row"><div><strong>{{ assessment.get_assessment_type_display }}</strong><small>{{ assessment.user.get_full_name|default:assessment.user.username }} · {{ assessment.score }}/{{ assessment.max_score }}</small></div></div>
-        {% empty %}
-          <p class="ad-row" style="border:0;color:#5b6b82">No assessments yet.</p>
-        {% endfor %}
+    <section class="ad2-card" aria-labelledby="ad2-stats">
+      <div class="ad2-head"><h3 id="ad2-stats"><i class="fa-solid fa-chart-pie"></i> Appointment statistics</h3></div>
+      <div class="ad2-body" style="text-align:center">
+        <div class="ad2-donut" style="--pct:{{ completed_percent }}"><span>{{ completed_percent }}%</span></div>
+        <p style="color:var(--mute);margin:0 0 .6rem">Completed appointments</p>
+        {% for row in status_rows %}<div class="ad2-row"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>{% endfor %}
       </div>
     </section>
 
-    <section class="ad-card">
-      <div class="ad-card-head"><h2>Assignments</h2><a href="{% url 'admin_assignments' %}">Manage →</a></div>
-      <div class="ad-card-body">
-        <div class="ad-row"><div><strong>Submitted</strong><small>Assignments with a submission</small></div><strong>{{ assignment_submitted_count }}</strong></div>
-        <div class="ad-row"><div><strong>Graded</strong><small>Completed reviews</small></div><strong>{{ assignment_graded_count }}</strong></div>
-        <div class="ad-row"><div><strong>Average score</strong><small>Across graded work</small></div><strong>{% if assignment_average_percentage is not None %}{{ assignment_average_percentage }}%{% else %}—{% endif %}</strong></div>
+    <section class="ad2-card" aria-labelledby="ad2-upcoming">
+      <div class="ad2-head"><h3 id="ad2-upcoming"><i class="fa-regular fa-calendar"></i> Upcoming appointments</h3><a href="{% url 'admin_appointments' %}">View all →</a></div>
+      <div class="ad2-body">
+        {% for appointment in upcoming_list %}
+        <div class="ad2-row"><div><strong>{{ appointment.date|date:'M j, Y' }} · {{ appointment.time|time:'g:i A' }}</strong><small>{{ appointment.title }} · {{ appointment.user.get_full_name|default:appointment.user.username }}</small></div><span class="ad2-tag {% if appointment.status == 'confirmed' %}ok{% else %}warn{% endif %}">{{ appointment.get_status_display }}</span></div>
+        {% empty %}<p style="color:var(--mute);margin:0">No upcoming appointments.</p>{% endfor %}
       </div>
     </section>
   </div>
 </div>
+{% endwith %}
 {% endblock %}

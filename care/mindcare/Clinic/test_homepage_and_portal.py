@@ -349,7 +349,7 @@ class DashboardRedesignTests(TestCase):
         self.client.force_login(self.admin_user)
         response = self.client.get(reverse('admin_dashboard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Admin Dashboard')
+        self.assertContains(response, 'Welcome to MindCare Haven Admin Panel')
         self.assertContains(response, 'Quick actions')
 
 

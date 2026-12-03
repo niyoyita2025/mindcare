@@ -1128,6 +1128,32 @@ def contact(request):
     })
 
 
+def _admin_activity_chart(today):
+    """Clients, appointments and assignments per month for the last six months (real records)."""
+    months = []
+    year, month = today.year, today.month
+    for _ in range(6):
+        months.insert(0, (year, month))
+        month -= 1
+        if month == 0:
+            month, year = 12, year - 1
+    rows = []
+    for year, month in months:
+        start = datetime(year, month, 1).date()
+        end_year, end_month = (year + 1, 1) if month == 12 else (year, month + 1)
+        end = datetime(end_year, end_month, 1).date()
+        clients = User.objects.filter(is_superuser=False, is_staff=False, date_joined__date__gte=start, date_joined__date__lt=end).count()
+        appointments = Appointment.objects.filter(date__gte=start, date__lt=end).count()
+        assignments = Assignment.objects.filter(due_date__gte=start, due_date__lt=end).count()
+        rows.append({'label': start.strftime('%b'), 'clients': clients, 'appointments': appointments, 'assignments': assignments})
+    peak = max([max(r['clients'], r['appointments'], r['assignments']) for r in rows] + [1])
+    for r in rows:
+        r['clients_h'] = round(r['clients'] * 100 / peak)
+        r['appointments_h'] = round(r['appointments'] * 100 / peak)
+        r['assignments_h'] = round(r['assignments'] * 100 / peak)
+    return rows
+
+
 # Admin views
 @user_passes_test(lambda u: u.is_superuser)
 def admin_dashboard(request):
@@ -1199,6 +1225,13 @@ def admin_dashboard(request):
         'assignment_graded_count': sum(assignment.status == 'completed' for assignment in assignment_records),
         'form_count': ClinicForm.objects.count(),
         'assignment_student_count': len(assignment_records),
+        'activity_chart': _admin_activity_chart(today),
+        'top_services': list(PublicPageItem.objects.filter(section__key='care', is_published=True).order_by('display_order', 'id')[:3]),
+        'upcoming_list': list(Appointment.objects.select_related('user').filter(
+            date__gte=today, status__in=['requested', 'confirmed']).order_by('date', 'time')[:3]),
+        'status_rows': [{'label': label, 'count': status_counts.get(code, 0)} for code, label in Appointment._meta.get_field('status').choices],
+        'home_photo': HomeImage.objects.filter(is_active=True).order_by('display_order', 'id').first(),
+        'completed_percent': round(status_counts.get('completed', 0) * 100 / sum(status_counts.values())) if sum(status_counts.values()) else 0,
         'assignment_average_percentage': round(sum(assignment_percentages) / len(assignment_percentages), 1) if assignment_percentages else None,
         'pending_assignment_count': assignment_status_counts['active'] + assignment_status_counts['upcoming'],
         'today': today,
