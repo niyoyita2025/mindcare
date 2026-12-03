@@ -898,8 +898,20 @@ def client_assessments(request):
         assessment__status='published',
         assessment__assigned_users=request.user,
     ).select_related('assessment').order_by('status', 'assessment__due_date')
+    submission_list = list(submissions)
+    total = len(submission_list)
+    completed = sum(1 for item in submission_list if item.status == 'graded')
+    in_progress = sum(1 for item in submission_list if item.status == 'submitted')
+    pending = sum(1 for item in submission_list if item.status == 'assigned')
     return render(request, 'Clinic/client_assessments.html', {
-        'submissions': submissions,
+        'submissions': submission_list,
+        'assessment_totals': {
+            'total': total,
+            'completed': completed,
+            'in_progress': in_progress,
+            'pending': pending,
+            'overall_percent': round(completed * 100 / total) if total else 0,
+        },
         'portal_active': 'assessments',
         'unread_messages': Message.objects.filter(recipient=request.user, is_read=False).count(),
     })

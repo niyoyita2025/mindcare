@@ -351,3 +351,31 @@ class DashboardRedesignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Admin Dashboard')
         self.assertContains(response, 'Quick actions')
+
+
+class ClientAssessmentsPageTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_user = User.objects.create_user(username='ca-client', email='ca@example.test', password=PASSWORD)
+        self.other_user = User.objects.create_user(username='ca-other', email='cb@example.test', password=PASSWORD)
+        self.staff = User.objects.create_user(username='ca-staff', email='cs@example.test', password=PASSWORD, is_staff=True)
+
+    def _assign(self, title, status, user):
+        from .models import ClientAssessment, ClientAssessmentSubmission
+        assessment = ClientAssessment.objects.create(title=title, created_by=self.staff, status='published')
+        assessment.assigned_users.add(user)
+        return ClientAssessmentSubmission.objects.create(assessment=assessment, user=user, status=status)
+
+    def test_page_shows_only_own_assessments_and_real_counts(self):
+        self._assign('Anxiety check for me', 'graded', self.client_user)
+        self._assign('Stress check for me', 'assigned', self.client_user)
+        self._assign('Not for this client', 'assigned', self.other_user)
+        self.client.force_login(self.client_user)
+        response = self.client.get(reverse('client_assessments'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Anxiety check for me')
+        self.assertContains(response, 'Stress check for me')
+        self.assertNotContains(response, 'Not for this client')
+        totals = response.context['assessment_totals']
+        self.assertEqual((totals['total'], totals['completed'], totals['pending']), (2, 1, 1))
+        self.assertEqual(totals['overall_percent'], 50)

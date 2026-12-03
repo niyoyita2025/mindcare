@@ -1,7 +1,93 @@
 {% extends 'Clinic/portal_shell.html' %}
 {% block title %}My assessments · {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.ca-banner{display:flex;align-items:center;gap:1.2rem;padding:1.5rem 1.7rem;border-radius:16px;margin-bottom:1rem;background:linear-gradient(110deg,#062B59 0%,#075BC8 62%,#0875F9 100%);color:#fff}
+.ca-banner-icon{width:64px;height:64px;flex:0 0 64px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:1.8rem}
+.ca-banner h1{margin:0 0 .3rem;font-size:clamp(1.4rem,2.8vw,1.9rem)}
+.ca-banner p{margin:0;opacity:.92;font-size:.98rem;max-width:620px}
+.ca-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+.ca-stat{display:flex;align-items:center;gap:.8rem;background:#fff;border:1px solid #DCE6F2;border-radius:14px;padding:1rem;box-shadow:0 4px 14px rgba(6,43,89,.06);min-width:0}
+.ca-ico{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1.15rem}
+.ca-stat small{display:block;color:#64748B;font-size:.82rem}
+.ca-stat strong{display:block;font-size:1.6rem;color:#142B49}
+.ca-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;align-items:start}
+.ca-card{background:#fff;border:1px solid #DCE6F2;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(6,43,89,.06)}
+.ca-card-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.8rem 1.1rem;background:#075BC8;color:#fff}
+.ca-card-head h2{margin:0;font-size:1rem}
+.ca-card-head span{font-size:.85rem;opacity:.92}
+.ca-list{list-style:none;margin:0;padding:0}
+.ca-item{display:flex;align-items:center;gap:.9rem;padding:.9rem 1.1rem;border-top:1px solid #EEF3FA;flex-wrap:wrap}
+.ca-item:first-child{border-top:0}
+.ca-item-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#EAF3FF;color:#0875F9;display:grid;place-items:center;font-size:1.1rem}
+.ca-item-main{flex:1 1 220px;min-width:0}
+.ca-item-main h3{margin:0 0 .2rem;font-size:.98rem;color:#142B49;overflow-wrap:anywhere}
+.ca-item-main p{margin:0;color:#64748B;font-size:.84rem;line-height:1.45}
+.ca-badge{display:inline-block;padding:.25rem .65rem;border-radius:999px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.ca-badge.done{background:#E8F8F0;color:#16A66A}
+.ca-badge.progress{background:#EAF3FF;color:#075BC8}
+.ca-badge.pending{background:#FEF3E2;color:#B45309}
+.ca-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.5rem .9rem;border-radius:10px;background:#0875F9;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
+.ca-btn.ghost{background:#EAF3FF;color:#075BC8}
+.ca-btn:focus-visible{outline:3px solid #0875F9;outline-offset:2px}
+.ca-progress{padding:1.2rem 1.1rem;text-align:center}
+.ca-ring{width:150px;height:150px;margin:.2rem auto .8rem;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#16A66A calc(var(--pct) * 1%),#E6ECF3 0)}
+.ca-ring span{width:116px;height:116px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.8rem;font-weight:800;color:#142B49}
+.ca-progress p{margin:.2rem 0 0;color:#64748B;font-size:.9rem}
+.ca-empty{padding:1.5rem 1.1rem;color:#64748B;text-align:center}
+@media (max-width:1000px){.ca-grid{grid-template-columns:1fr}.ca-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.ca-banner{padding:1.1rem;gap:.8rem}.ca-banner-icon{width:48px;height:48px;flex-basis:48px}.ca-stat{padding:.8rem}.ca-stat strong{font-size:1.3rem}.ca-btn{width:100%;justify-content:center}}
+</style>{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading"><div><h1>My Assessments</h1><p>Assessments assigned to your account by the clinic.</p></div></header>
-<section class="portal-panel"><div class="portal-panel-head"><h2>Assigned assessments</h2><span class="portal-muted">{{ submissions|length }} total</span></div><div class="portal-panel-body assessment-list">{% for submission in submissions %}<article class="assessment-row"><div><span class="portal-status {% if submission.status == 'graded' %}completed{% elif submission.status == 'submitted' %}requested{% endif %}">{{ submission.get_status_display }}</span><h3>{{ submission.assessment.title }}</h3><p>{{ submission.assessment.description|default:'Complete the questions below.' }}</p><small>{% if submission.assessment.due_date %}Due {{ submission.assessment.due_date|date:'M j, Y' }} · {% endif %}{{ submission.assessment.questions.count }} questions · {{ submission.assessment.max_score }} marks</small></div><div>{% if submission.status == 'assigned' %}<a class="portal-button primary" href="{% url 'take_client_assessment' submission.id %}">Start assessment</a>{% else %}<a class="portal-button" href="{% url 'client_assessment_result' submission.id %}">{% if submission.status == 'graded' %}View result{% else %}View submission{% endif %}</a>{% endif %}</div></article>{% empty %}<p class="portal-empty">No assessments have been assigned to you.</p>{% endfor %}</div></section>
+<div class="ca-page">
+  <header class="ca-banner">
+    <div class="ca-banner-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></div>
+    <div>
+      <h1>Your Mental Health Matters</h1>
+      <p>Complete assessments to understand your mental wellness better.</p>
+    </div>
+  </header>
+
+  <section class="ca-stats" aria-label="Assessment summary">
+    <div class="ca-stat"><span class="ca-ico" style="background:#0875F9"><i class="fa-solid fa-clipboard-list"></i></span><div><small>Total assessments</small><strong>{{ assessment_totals.total }}</strong></div></div>
+    <div class="ca-stat"><span class="ca-ico" style="background:#16A66A"><i class="fa-solid fa-circle-check"></i></span><div><small>Completed</small><strong>{{ assessment_totals.completed }}</strong></div></div>
+    <div class="ca-stat"><span class="ca-ico" style="background:#075BC8"><i class="fa-solid fa-clock"></i></span><div><small>In progress</small><strong>{{ assessment_totals.in_progress }}</strong></div></div>
+    <div class="ca-stat"><span class="ca-ico" style="background:#F59E0B"><i class="fa-solid fa-hourglass-half"></i></span><div><small>Pending</small><strong>{{ assessment_totals.pending }}</strong></div></div>
+  </section>
+
+  <div class="ca-grid">
+    <section class="ca-card" aria-labelledby="ca-list-title">
+      <div class="ca-card-head"><h2 id="ca-list-title">Recent assessments</h2><span>{{ assessment_totals.total }} assigned</span></div>
+      {% if submissions %}
+      <ul class="ca-list">
+        {% for submission in submissions %}
+        <li class="ca-item">
+          <span class="ca-item-ico" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>
+          <div class="ca-item-main">
+            <h3>{{ submission.assessment.title }}</h3>
+            <p>{% if submission.assessment.due_date %}Due {{ submission.assessment.due_date|date:'M j, Y' }} · {% endif %}{{ submission.assessment.questions.count }} questions · {{ submission.assessment.max_score }} marks</p>
+          </div>
+          {% if submission.status == 'graded' %}<span class="ca-badge done">{{ submission.get_status_display }}</span>{% elif submission.status == 'submitted' %}<span class="ca-badge progress">{{ submission.get_status_display }}</span>{% else %}<span class="ca-badge pending">{{ submission.get_status_display }}</span>{% endif %}
+          {% if submission.status == 'assigned' %}
+            <a class="ca-btn" href="{% url 'take_client_assessment' submission.id %}">Start <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          {% else %}
+            <a class="ca-btn ghost" href="{% url 'client_assessment_result' submission.id %}">{% if submission.status == 'graded' %}View result{% else %}View submission{% endif %}</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="ca-empty">No assessments have been assigned to you yet.</p>
+      {% endif %}
+    </section>
+
+    <aside class="ca-card" aria-labelledby="ca-progress-title">
+      <div class="ca-card-head"><h2 id="ca-progress-title">Your progress</h2></div>
+      <div class="ca-progress">
+        <div class="ca-ring" style="--pct:{{ assessment_totals.overall_percent }}"><span>{{ assessment_totals.overall_percent }}%</span></div>
+        <strong>Overall progress</strong>
+        <p>{{ assessment_totals.completed }} of {{ assessment_totals.total }} assessments completed.</p>
+      </div>
+    </aside>
+  </div>
+</div>
 {% endblock %}
-{% block extra_css %}{{ block.super }}<style>.assessment-list{display:grid;gap:.65rem}.assessment-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem;border:1px solid var(--portal-line);border-radius:7px;background:linear-gradient(110deg,#fff 65%,color-mix(in srgb,var(--portal-secondary) 25%,white))}.assessment-row h3{margin:.5rem 0 .2rem;font-size:1rem}.assessment-row p{margin:.2rem 0;color:var(--portal-muted);font-size:.84rem}.assessment-row small{color:var(--portal-muted)}@media(max-width:600px){.assessment-row{align-items:flex-start;flex-direction:column}}</style>{% endblock %}
