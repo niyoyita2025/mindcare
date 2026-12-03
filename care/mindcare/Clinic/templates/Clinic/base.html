@@ -56,19 +56,23 @@
         .site-footer-bottom-inner p { margin:0; }
         .site-footer-legal { display:flex; flex-wrap:wrap; gap:1rem; }
         .site-footer-legal a:hover { color:#fff; }
-        .site-header { background:rgba(255,255,255,.9); border-bottom:1px solid #e1eaf0; }
+        :root { --mc-navy:#062B59; --mc-navy-2:#082D5C; --mc-blue:#075BC8; --mc-bright:#0875F9; --mc-light:#EAF3FF; --mc-bg:#F4F7FC; --mc-border:#DCE6F2; --mc-green:#16A66A; --mc-soft-green:#E8F8F0; --mc-orange:#F59E0B; --mc-red:#E63946; --mc-text:#142B49; --mc-muted:#64748B; }
+        .site-header { background:var(--mc-navy); border-bottom:1px solid rgba(255,255,255,.08); }
         .site-header-inner { width:min(1180px,calc(100% - 2rem)); min-height:72px; margin:0 auto; display:flex; align-items:center; gap:1rem; }
-        .site-brand { display:flex; align-items:center; gap:.7rem; min-width:0; color:var(--clinic-primary,#1e6f5c); text-decoration:none; }
+        .site-brand { display:flex; align-items:center; gap:.7rem; min-width:0; color:#fff; text-decoration:none; }
         .site-logo,.site-logo-fallback { width:46px; height:46px; flex:0 0 46px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid #e0e9ee; padding:4px; }
         .site-logo-fallback { display:grid; place-items:center; background:var(--clinic-primary,#1e6f5c); color:#fff; }
         .site-logo-fallback[hidden] { display:none; }
         .site-brand-copy { display:grid; gap:.1rem; }
         .site-brand-copy strong { font-size:.95rem; }
-        .site-brand-copy small { color:#667b89; font-size:.72rem; }
+        .site-brand-copy small { color:#b9cde6; font-size:.72rem; }
         .site-header-nav { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.35rem; margin-left:auto; }
-        .site-header-nav a { padding:.55rem .7rem; border-radius:999px; color:#38546a; font-size:.82rem; font-weight:600; text-decoration:none; }
-        .site-header-nav a:hover { background:#edf5f6; }
-        .site-header-nav a.site-nav-primary { background:var(--clinic-primary,#1e6f5c); color:#fff; }
+        .site-header-nav a { padding:.55rem .7rem; border-radius:999px; color:#e6eefb; font-size:.82rem; font-weight:600; text-decoration:none; }
+        .site-header-nav a:hover,.site-header-nav a:focus-visible { background:rgba(255,255,255,.12); color:#fff; }
+        .site-header-nav a.site-nav-primary { background:var(--mc-bright); color:#fff; }
+        .site-header-nav .site-account-panel a { color:var(--mc-text); }
+        .site-header-nav .site-account-panel a:hover { background:var(--mc-light); }
+        .site-header-nav .site-account-menu summary { color:#e6eefb; }
         .site-brand-strip { min-height:58px; display:flex; align-items:center; padding:0 max(1rem,calc((100% - 1180px)/2)); background:#fff; border-bottom:1px solid #e1eaf0; }
         .site-brand-strip-link { display:flex; align-items:center; gap:.65rem; color:var(--clinic-primary,#1e6f5c); font-weight:700; }
         .site-brand-strip-logo,.site-brand-strip-fallback { width:38px; height:38px; flex:0 0 38px; object-fit:contain; border-radius:50%; padding:3px; background:#fff; border:1px solid #e0e9ee; }
