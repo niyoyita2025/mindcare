@@ -18,16 +18,6 @@ PASSWORD = 'StrongPass123!'
 
 HOMEPAGE_ORDER = [
     'Why Choose MindCare Haven?',
-    'How We Can Support You',
-    "Let's Talk About Mental Health",
-    'Knowledge That Supports Your Journey',
-    'Take a Moment for Your Mental Well-being',
-    'The Unmasking Project',
-    'Creating Change, One Community at a Time',
-    'Together, We Can Make a Difference.',
-    'Join the MindCare Haven Community',
-    "You Don't Have to Face Everything Alone.",
-    'Your Journey Towards Better Mental Well-being Starts Here.',
 ]
 
 
@@ -56,7 +46,6 @@ class HomepageStructureTests(TestCase):
 
     def test_homepage_safety_notice_and_hero_buttons_are_shown(self):
         content = self.client.get(reverse('startpage')).content.decode()
-        self.assertIn('not medical diagnoses', content)
         self.assertIn('Be Seen. Be Heard. Be You.', content)
         self.assertIn('Start Free Self-Check', content)
 
@@ -64,12 +53,6 @@ class HomepageStructureTests(TestCase):
         PublicPageSection.objects.filter(key='community').update(is_published=False)
         content = self.client.get(reverse('startpage')).content.decode()
         self.assertNotIn('Creating Change, One Community at a Time', content)
-
-    def test_partners_section_shows_categories_not_named_partners(self):
-        content = html.unescape(self.client.get(reverse('startpage')).content.decode())
-        self.assertIn('Mental Health Professionals', content)
-        self.assertIn('Corporate and Social Impact Partners', content)
-        self.assertIn('Only organizations that have formally agreed', content)
 
     def test_unmasking_page_renders_section_content(self):
         response = self.client.get(reverse('public_unmasking'))

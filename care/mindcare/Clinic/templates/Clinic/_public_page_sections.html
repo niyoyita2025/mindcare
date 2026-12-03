@@ -16,76 +16,11 @@
 </section>
 {% endif %}{% endwith %}
 
-{% with s=section_by_key.services %}{% if s and s.published_items %}
-<section id="services">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-6">{% for item in s.published_items %}<article class="card home-service"><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="btn o" href="{{ item.url }}">{{ item.button_text|default:'Learn more' }}</a>{% endif %}</article>{% endfor %}</div>
-  </div>
-</section>
-{% endif %}{% endwith %}
 
-{% with s=section_by_key.awareness %}{% if s %}
-<section id="awareness" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-4">{% for item in s.published_items %}<article class="card"><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn o" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
 
-{% with s=section_by_key.featured %}{% if s %}
-<section id="featured-resources">
-  <div class="w home-featured">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
 
-{% with s=section_by_key.assess %}{% if s %}
-<section id="assessments" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    {% for item in s.published_items %}<div class="home-safety-notice" role="note"><strong><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ item.title }}</strong><p>{{ item.description }}</p></div>{% endfor %}
-    <p class="home-actions">
-      {% if s.primary_button_text %}<a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a>{% endif %}
-      {% if s.secondary_button_text %}<a class="btn o" href="{{ s.secondary_button_url }}">{{ s.secondary_button_text }}</a>{% endif %}
-    </p>
-  </div>
-</section>
-{% endif %}{% endwith %}
 
-{% with s=section_by_key.unmasking %}{% if s %}
-<section id="unmasking">
-  <div class="w home-unmasking">
-    {% if s.eyebrow %}<span class="tag">{{ s.eyebrow }}</span>{% endif %}
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<div class="home-prose">{{ s.description|linebreaks }}</div>{% endif %}
-    {% if s.published_items %}<ul class="home-focus-list">{% for item in s.published_items %}<li>{{ item.title }}</li>{% endfor %}</ul>{% endif %}
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
 
-{% with s=section_by_key.community %}{% if s %}
-<section id="community" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-4">{% for item in s.published_items %}<article class="card"><h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
-    <p class="home-actions">
-      {% if s.primary_button_text %}<a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a>{% endif %}
-      {% if s.secondary_button_text %}<a class="btn o" href="{{ s.secondary_button_url }}">{{ s.secondary_button_text }}</a>{% endif %}
-    </p>
-  </div>
-</section>
-{% endif %}{% endwith %}
 
 {# Legacy news/updates section: its published items are the news, articles and events cards. #}
 {% for section in public_sections %}{% if section.key == 'resources' and section.published_items %}
@@ -101,16 +36,6 @@
 </section>
 {% endif %}{% endfor %}
 
-{% with s=section_by_key.partners %}{% if s %}
-<section id="partners" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <ul class="home-chips">{% for item in s.published_items %}<li>{{ item.title }}</li>{% endfor %}</ul>
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn o" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
 
 {% for section in public_sections %}{% if section.key == 'testimonials' and section.published_items %}
 <section class="alt">
@@ -122,30 +47,7 @@
 </section>
 {% endif %}{% endfor %}
 
-{% with s=section_by_key.join %}{% if s %}
-<section id="join">
-  <div class="w">
-    {% if s.eyebrow %}<span class="tag">{{ s.eyebrow }}</span>{% endif %}
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<p class="sub">{{ s.description }}</p>{% endif %}
-    <div class="g3 home-cards-3">{% for item in s.published_items %}<article class="card"><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</article>{% endfor %}</div>
-    {% if s.primary_button_text %}<p class="home-actions"><a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a></p>{% endif %}
-  </div>
-</section>
-{% endif %}{% endwith %}
 
-{% with s=section_by_key.help %}{% if s %}
-<section id="help" class="alt">
-  <div class="w">
-    <h2>{{ s.heading }}</h2>
-    {% if s.description %}<div class="home-prose">{{ s.description|linebreaks }}</div>{% endif %}
-    <p class="home-actions">
-      {% if s.primary_button_text %}<a class="btn" href="{{ s.primary_button_url }}">{{ s.primary_button_text }}</a>{% endif %}
-      {% if s.secondary_button_text %}<a class="btn o" href="{{ s.secondary_button_url }}">{{ s.secondary_button_text }}</a>{% endif %}
-    </p>
-  </div>
-</section>
-{% endif %}{% endwith %}
 
 {% with s=section_by_key.contact_cta %}{% if s %}
 <section id="contact">
