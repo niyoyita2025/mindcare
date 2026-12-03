@@ -379,3 +379,21 @@ class ClientAssessmentsPageTests(TestCase):
         totals = response.context['assessment_totals']
         self.assertEqual((totals['total'], totals['completed'], totals['pending']), (2, 1, 1))
         self.assertEqual(totals['overall_percent'], 50)
+
+
+class ClientMessagesPageTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_user = User.objects.create_user(username='cm-client', email='cm@example.test', password=PASSWORD)
+        self.staff = User.objects.create_user(username='cm-staff', email='cs2@example.test', password=PASSWORD, is_staff=True)
+
+    def test_messages_page_counts_unread_then_marks_them_read(self):
+        from .models import Message
+        Message.objects.create(sender=self.staff, recipient=self.client_user, content='Your results are ready.')
+        self.client.force_login(self.client_user)
+        response = self.client.get(reverse('contact'))
+        self.assertEqual(response.status_code, 200)
+        totals = response.context['message_totals']
+        self.assertEqual((totals['total'], totals['unread'], totals['read']), (1, 1, 0))
+        self.assertContains(response, 'Unread messages')
+        self.assertFalse(Message.objects.get(recipient=self.client_user).is_read is False)

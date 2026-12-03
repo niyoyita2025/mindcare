@@ -1115,12 +1115,15 @@ def contact(request):
 
     sent_messages = Message.objects.filter(sender=request.user, recipient__is_staff=True)
     received_messages = Message.objects.filter(sender__is_staff=True, recipient=request.user)
+    unread_before_read = received_messages.filter(is_read=False).count()
     received_messages.filter(is_read=False).update(is_read=True)
     messages_list = (sent_messages | received_messages).select_related('sender', 'recipient', 'reply_to').order_by('created_at')
+    total_messages = messages_list.count()
 
     return render(request, 'Clinic/contact_workspace.html', {
         'form': form,
         'conversation_messages': messages_list,
+        'message_totals': {'total': total_messages, 'unread': unread_before_read, 'read': total_messages - unread_before_read},
         'client_profile': ClientProfile.objects.filter(user=request.user).first(),
         'chat_preference': preference,
         'portal_active': 'messages',
