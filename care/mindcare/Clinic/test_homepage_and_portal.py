@@ -58,8 +58,8 @@ class HomepageStructureTests(TestCase):
     def test_homepage_safety_notice_and_hero_buttons_are_shown(self):
         content = self.client.get(reverse('startpage')).content.decode()
         self.assertIn('not medical diagnoses', content)
-        self.assertIn('A Safe Space to Heal, Grow and Thrive.', content)
-        self.assertIn('Explore Our Services', content)
+        self.assertIn('Be Seen. Be Heard. Be You.', content)
+        self.assertIn('Start Free Self-Check', content)
 
     def test_unpublished_section_is_hidden(self):
         PublicPageSection.objects.filter(key='community').update(is_published=False)
