@@ -1,10 +1,87 @@
 {% extends 'Clinic/portal_shell.html' %}
 {% block title %}Resources · {{ website_settings.clinic_name }}{% endblock %}
-{% block portal_content %}
-<header class="portal-page-heading"><div><h1>Wellness resources</h1><p>Articles, guides, and practical tools shared with your account.</p></div></header>
-<section class="portal-panel" style="margin-bottom:1rem"><div class="portal-panel-body"><form method="get" class="resource-filter"><label class="sr-only" for="resource-search">Search resources</label><input id="resource-search" type="search" name="q" value="{{ search_query }}" placeholder="Search resources"><input type="hidden" name="category" value="{{ active_category }}"><button class="portal-button primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button></form><nav class="resource-categories" aria-label="Resource categories"><a href="{% url 'resources' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="{% if not active_category %}active{% endif %}">All</a>{% for key,label in categories %}<a href="{% url 'resources' %}?category={{ key }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}" class="{% if active_category == key %}active{% endif %}">{{ label }}</a>{% endfor %}</nav></div></section>
-<section class="resource-grid" aria-label="Available resources">{% for item in resources %}<article class="resource-card">{% if item.image %}<img class="resource-cover" src="{{ item.image.url }}" alt="" loading="lazy">{% else %}<div class="resource-cover resource-placeholder resource-{{ item.category }}" aria-hidden="true"><i class="{% if item.category == 'article' %}fa-regular fa-newspaper{% elif item.category == 'guide' %}fa-regular fa-compass{% else %}fa-solid fa-toolbox{% endif %}"></i></div>{% endif %}<div class="resource-card-body"><span class="resource-type">{{ item.get_category_display }}</span><h2>{{ item.title }}</h2><p>{{ item.body|truncatechars:150 }}</p><div class="resource-card-actions"><details><summary>Read more</summary><div class="resource-full-text">{{ item.body|linebreaks }}</div></details>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open resource <i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endif %}</div></div></article>{% empty %}<div class="portal-panel portal-empty resource-empty">{% if search_query %}No resources match your search.{% else %}No resources are available in this category yet.{% endif %}</div>{% endfor %}</section>
-{% endblock %}
 {% block extra_css %}{{ block.super }}<style>
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.resource-filter{display:flex;gap:.55rem;max-width:620px}.resource-filter input{flex:1;min-width:0;min-height:38px;border:1px solid var(--portal-line);border-radius:5px;padding:.55rem .7rem;font:inherit}.resource-categories{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.9rem}.resource-categories a{padding:.45rem .75rem;border:1px solid transparent;border-radius:5px;color:var(--portal-muted);font-size:.8rem;text-decoration:none}.resource-categories a:hover,.resource-categories a.active{border-color:var(--portal-line);background:#f1f7f9;color:var(--portal-primary)}.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.resource-card{min-width:0;overflow:hidden;border:1px solid var(--portal-line);border-radius:8px;background:#fff;box-shadow:0 5px 18px rgba(38,69,101,.045)}.resource-cover{display:block;width:100%;height:155px;object-fit:cover;background:#eaf4f7}.resource-placeholder{display:grid;place-items:center;font-size:2.2rem;color:var(--portal-primary);background:linear-gradient(135deg,#e5f2f5,#f2f6fb)}.resource-guide{background:linear-gradient(135deg,#e4f2f3,#e6edf9);color:#37899a}.resource-tool{background:linear-gradient(135deg,#edf2fb,#e5f5ef);color:#527a97}.resource-card-body{padding:.9rem}.resource-type{color:var(--portal-primary);font-size:.7rem;font-weight:750;text-transform:uppercase}.resource-card h2{margin:.35rem 0;font-size:.98rem;line-height:1.35}.resource-card p{min-height:3.4em;margin:.35rem 0;color:var(--portal-muted);font-size:.8rem;line-height:1.5}.resource-card-actions{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-top:.6rem;font-size:.78rem}.resource-card-actions a,.resource-card-actions summary{color:var(--portal-primary);font-weight:700;text-decoration:none;cursor:pointer}.resource-full-text{padding-top:.45rem;color:var(--portal-ink);font-weight:400}.resource-empty{grid-column:1/-1}@media(max-width:920px){.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.resource-grid{grid-template-columns:1fr}.resource-cover{height:180px}.resource-filter{flex-wrap:wrap}.resource-filter input{flex-basis:100%}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hr-banner{display:flex;align-items:center;gap:1.1rem;padding:1.4rem 1.6rem;border-radius:16px;margin-bottom:1rem;background:linear-gradient(110deg,#062B59 0%,#075BC8 62%,#0875F9 100%);color:#fff}
+.hr-banner-ico{width:58px;height:58px;flex:0 0 58px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:1.6rem}
+.hr-banner h1{margin:0 0 .25rem;font-size:clamp(1.35rem,2.6vw,1.8rem)}
+.hr-banner p{margin:0;opacity:.92}
+.hr-toolbar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.hr-tabs{display:flex;flex-wrap:wrap;gap:.45rem}
+.hr-tabs a{padding:.5rem 1rem;border-radius:999px;border:1px solid #DCE6F2;background:#fff;color:#142B49;font-weight:600;font-size:.88rem;text-decoration:none}
+.hr-tabs a:hover{background:#EAF3FF}
+.hr-tabs a.active{background:#075BC8;border-color:#075BC8;color:#fff}
+.hr-search{display:flex;gap:.5rem;flex:1 1 280px;max-width:420px}
+.hr-search input{flex:1;min-width:0;padding:.6rem .9rem;border:1px solid #DCE6F2;border-radius:10px;font:inherit;color:#142B49;background:#fff}
+.hr-search button{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1rem;border:0;border-radius:10px;background:#0875F9;color:#fff;font-weight:700;cursor:pointer}
+.hr-search input:focus-visible,.hr-search button:focus-visible,.hr-tabs a:focus-visible{outline:3px solid #0875F9;outline-offset:2px}
+.hr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.hr-card{background:#fff;border:1px solid #DCE6F2;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(6,43,89,.06);display:flex;flex-direction:column;min-width:0;transition:transform .15s ease,box-shadow .15s ease}
+.hr-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(6,43,89,.12)}
+.hr-cover{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#EAF3FF}
+.hr-placeholder{display:grid;place-items:center;color:#075BC8;font-size:2.4rem;background:linear-gradient(135deg,#EAF3FF,#DCE6F2)}
+.hr-body{padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+.hr-type{align-self:flex-start;font-size:.74rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#E8F8F0;color:#16A66A}
+.hr-body h2{margin:0;font-size:1.02rem;color:#142B49;overflow-wrap:anywhere}
+.hr-body p{margin:0;color:#64748B;font-size:.9rem;line-height:1.5}
+.hr-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding-top:.5rem}
+.hr-actions details{flex:1 1 auto}
+.hr-actions summary{list-style:none;cursor:pointer;color:#075BC8;font-weight:700;font-size:.9rem;padding:.4rem 0}
+.hr-actions summary::-webkit-details-marker{display:none}
+.hr-full{margin-top:.5rem;color:#142B49;font-size:.9rem;line-height:1.55}
+.hr-open{color:#0875F9;font-weight:700;font-size:.88rem;text-decoration:none}
+.hr-empty{grid-column:1/-1;background:#fff;border:1px dashed #DCE6F2;border-radius:14px;padding:1.5rem;text-align:center;color:#64748B}
+.hr-help{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1rem;padding:1rem 1.2rem;border-radius:14px;background:#EAF3FF;border:1px solid #DCE6F2;color:#142B49}
+.hr-help a{display:inline-flex;padding:.6rem 1.1rem;border-radius:10px;background:#0875F9;color:#fff;font-weight:700;text-decoration:none}
+@media (max-width:1000px){.hr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.hr-grid{grid-template-columns:1fr}.hr-banner{padding:1.1rem;gap:.8rem}.hr-banner-ico{width:46px;height:46px;flex-basis:46px}.hr-search{max-width:none;flex-basis:100%}}
 </style>{% endblock %}
+{% block portal_content %}
+<header class="hr-banner">
+  <div class="hr-banner-ico" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div>
+  <div>
+    <h1>Health Resources</h1>
+    <p>Learn, discover, and grow with our trusted resources.</p>
+  </div>
+</header>
+
+<div class="hr-toolbar">
+  <nav class="hr-tabs" aria-label="Resource categories">
+    <a href="{% url 'resources' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="{% if not active_category %}active{% endif %}">All</a>
+    {% for key,label in categories %}<a href="{% url 'resources' %}?category={{ key }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}" class="{% if active_category == key %}active{% endif %}">{{ label }}</a>{% endfor %}
+  </nav>
+  <form method="get" class="hr-search" role="search">
+    <label class="sr-only" for="resource-search">Search resources</label>
+    <input id="resource-search" type="search" name="q" value="{{ search_query }}" placeholder="Search resources">
+    <input type="hidden" name="category" value="{{ active_category }}">
+    <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+  </form>
+</div>
+
+<section class="hr-grid" aria-label="Available resources">
+  {% for item in resources %}
+  <article class="hr-card">
+    {% if item.image %}<img class="hr-cover" src="{{ item.image.url }}" alt="" loading="lazy">{% else %}<div class="hr-cover hr-placeholder" aria-hidden="true"><i class="{% if item.category == 'article' %}fa-regular fa-newspaper{% elif item.category == 'guide' %}fa-regular fa-compass{% else %}fa-solid fa-toolbox{% endif %}"></i></div>{% endif %}
+    <div class="hr-body">
+      <span class="hr-type">{{ item.get_category_display }}</span>
+      <h2>{{ item.title }}</h2>
+      <p>{{ item.body|truncatechars:150 }}</p>
+      <div class="hr-actions">
+        <details>
+          <summary>Read more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></summary>
+          <div class="hr-full">{{ item.body|linebreaks }}</div>
+        </details>
+        {% if item.url %}<a class="hr-open" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open resource <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% empty %}
+  <div class="hr-empty">{% if search_query %}No resources match your search.{% else %}No resources are available in this category yet.{% endif %}</div>
+  {% endfor %}
+</section>
+
+<section class="hr-help" aria-label="Need more help">
+  <span><strong>Need more help?</strong> Contact our support team.</span>
+  <a href="{% url 'contact' %}">Contact Us</a>
+</section>
+{% endblock %}

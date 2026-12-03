@@ -397,3 +397,24 @@ class ClientMessagesPageTests(TestCase):
         self.assertEqual((totals['total'], totals['unread'], totals['read']), (1, 1, 0))
         self.assertContains(response, 'Unread messages')
         self.assertFalse(Message.objects.get(recipient=self.client_user).is_read is False)
+
+
+class HealthResourcesPageTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_user = User.objects.create_user(username='hr-client', email='hr@example.test', password=PASSWORD)
+        self.staff = User.objects.create_user(username='hr-staff', email='hs@example.test', password=PASSWORD, is_staff=True)
+
+    def test_resources_filter_by_category_and_only_show_shared_items(self):
+        from .models import DashboardContent
+        DashboardContent.objects.create(title='Breathing article', body='Slow breaths.', category='article', shared=True, active=True, user=self.staff)
+        DashboardContent.objects.create(title='Calm guide', body='A guide.', category='guide', shared=True, active=True, user=self.staff)
+        DashboardContent.objects.create(title='Private note', body='Only for someone else.', category='article', shared=False, active=True, user=self.staff)
+        self.client.force_login(self.client_user)
+        response = self.client.get(reverse('resources'))
+        self.assertContains(response, 'Breathing article')
+        self.assertContains(response, 'Calm guide')
+        self.assertNotContains(response, 'Private note')
+        filtered = self.client.get(reverse('resources') + '?category=guide')
+        self.assertContains(filtered, 'Calm guide')
+        self.assertNotContains(filtered, 'Breathing article')
