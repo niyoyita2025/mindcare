@@ -3126,6 +3126,7 @@ def client_assignments(request):
         'open_assignments': open_items,
         'done_assignments': done_items,
         'overdue_count': sum(1 for item in open_items if item.due_date < today),
+        'total_count': len(open_items) + len(done_items),
         'today': today,
         'portal_active': 'assignments',
     })

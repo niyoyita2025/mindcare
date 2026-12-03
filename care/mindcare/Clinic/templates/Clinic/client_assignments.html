@@ -1,63 +1,125 @@
 {% extends 'Clinic/portal_shell.html' %}
 {% block title %}My assignments · {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}<style>
+.as-banner{display:flex;align-items:center;gap:1.1rem;padding:1.4rem 1.6rem;border-radius:16px;margin-bottom:1rem;background:linear-gradient(110deg,#062B59 0%,#075BC8 60%,#0875F9 100%);color:#fff}
+.as-banner-icon{width:58px;height:58px;flex:0 0 58px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:1.6rem}
+.as-banner h1{margin:0 0 .25rem;font-size:clamp(1.35rem,2.6vw,1.8rem)}
+.as-banner p{margin:0;opacity:.92;font-size:.95rem}
+.as-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+.as-stat{display:flex;align-items:center;gap:.8rem;background:#fff;border:1px solid #DCE6F2;border-radius:14px;padding:1rem;box-shadow:0 4px 14px rgba(6,43,89,.06);min-width:0}
+.as-stat-ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-size:1.1rem;color:#fff}
+.as-stat small{display:block;color:#64748B;font-size:.8rem}
+.as-stat strong{display:block;font-size:1.5rem;color:#142B49}
+.as-toolbar{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.as-tabs{display:flex;flex-wrap:wrap;gap:.45rem}
+.as-tab{border:1px solid #DCE6F2;background:#fff;color:#142B49;border-radius:999px;padding:.45rem .9rem;font-weight:600;font-size:.85rem;cursor:pointer}
+.as-tab[aria-pressed="true"]{background:#075BC8;border-color:#075BC8;color:#fff}
+.as-search{position:relative;flex:1 1 240px;max-width:340px}
+.as-search input{width:100%;padding:.6rem .9rem .6rem 2.4rem;border:1px solid #DCE6F2;border-radius:10px;font:inherit;background:#fff;color:#142B49}
+.as-search i{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:#64748B}
+.as-table-wrap{background:#fff;border:1px solid #DCE6F2;border-radius:16px;overflow-x:auto;box-shadow:0 4px 14px rgba(6,43,89,.06)}
+.as-table{width:100%;border-collapse:collapse;min-width:640px}
+.as-table th{background:#EAF3FF;color:#142B49;font-size:.8rem;text-align:left;padding:.75rem 1rem;font-weight:700}
+.as-table td{padding:.85rem 1rem;border-top:1px solid #EEF3FA;font-size:.9rem;color:#142B49;vertical-align:middle}
+.as-title{font-weight:700;display:flex;align-items:center;gap:.5rem}
+.as-title i{color:#0875F9}
+.as-badge{display:inline-block;padding:.22rem .6rem;border-radius:999px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.as-badge.pending{background:#FEF3E2;color:#B45309}
+.as-badge.progress{background:#EAF3FF;color:#075BC8}
+.as-badge.done{background:#E8F8F0;color:#16A66A}
+.as-bar{height:8px;border-radius:999px;background:#EEF3FA;overflow:hidden;min-width:90px}
+.as-bar span{display:block;height:100%;background:#16A66A;border-radius:999px}
+.as-bar.progress span{background:#0875F9;width:50%}
+.as-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .85rem;border-radius:10px;background:#0875F9;color:#fff;font-weight:700;font-size:.82rem;text-decoration:none}
+.as-btn.ghost{background:#EAF3FF;color:#075BC8}
+.as-btn:focus-visible,.as-tab:focus-visible,.as-search input:focus-visible{outline:3px solid #0875F9;outline-offset:2px}
+.as-empty{padding:2rem 1rem;text-align:center;color:#64748B}
+@media (max-width:900px){.as-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.as-banner{padding:1.1rem;gap:.8rem}.as-banner-icon{width:46px;height:46px;flex-basis:46px}.as-stat{padding:.8rem}.as-stat strong{font-size:1.25rem}.as-search{max-width:none;flex-basis:100%}}
+</style>{% endblock %}
 {% block portal_content %}
-<header class="portal-page-heading">
-  <div>
-    <h1>My assignments</h1>
-    <p>Activities, instructions and deadlines shared by your care team.</p>
-  </div>
-</header>
+{% with total=total_count %}
+<div class="as-page">
+  <header class="as-banner">
+    <div class="as-banner-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-list"></i></div>
+    <div>
+      <h1>My Assignments</h1>
+      <p>Complete your assigned tasks for better mental health. {{ overdue_count }} past due.</p>
+    </div>
+  </header>
 
-<div class="portal-grid metrics" style="margin-bottom:1rem">
-  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-list-check"></i> Open</span><strong>{{ open_assignments|length }}</strong><small>Waiting for you</small></div>
-  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-triangle-exclamation"></i> Past due</span><strong>{{ overdue_count }}</strong><small>{% if overdue_count %}Please check with your care team{% else %}Nothing overdue{% endif %}</small></div>
-  <div class="portal-stat"><span class="stat-label"><i class="fa-solid fa-circle-check"></i> Completed</span><strong>{{ done_assignments|length }}</strong><small>Submitted or completed</small></div>
+  <section class="as-stats" aria-label="Assignment summary">
+    <div class="as-stat"><span class="as-stat-ico" style="background:#0875F9"><i class="fa-solid fa-list-check"></i></span><div><small>Total</small><strong>{{ total }}</strong></div></div>
+    <div class="as-stat"><span class="as-stat-ico" style="background:#F59E0B"><i class="fa-solid fa-hourglass-half"></i></span><div><small>Pending</small><strong>{{ open_assignments|length }}</strong></div></div>
+    <div class="as-stat"><span class="as-stat-ico" style="background:#075BC8"><i class="fa-solid fa-spinner"></i></span><div><small>Past due</small><strong>{{ overdue_count }}</strong></div></div>
+    <div class="as-stat"><span class="as-stat-ico" style="background:#16A66A"><i class="fa-solid fa-circle-check"></i></span><div><small>Completed</small><strong>{{ done_assignments|length }}</strong></div></div>
+  </section>
+
+  <div class="as-toolbar">
+    <div class="as-tabs" role="group" aria-label="Filter assignments">
+      <button type="button" class="as-tab" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="as-tab" data-filter="pending" aria-pressed="false">Pending</button>
+      <button type="button" class="as-tab" data-filter="completed" aria-pressed="false">Completed</button>
+    </div>
+    <label class="as-search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <span class="visually-hidden">Search assignments</span>
+      <input type="search" id="as-search" placeholder="Search assignments…" autocomplete="off">
+    </label>
+  </div>
+
+  <div class="as-table-wrap">
+    <table class="as-table" id="as-table">
+      <thead><tr><th scope="col">Assignment</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col">Progress</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+      <tbody>
+        {% for assignment in open_assignments %}
+        <tr data-status="pending" data-title="{{ assignment.title|lower }}">
+          <td><span class="as-title"><i class="fa-solid fa-clipboard" aria-hidden="true"></i>{{ assignment.title }}</span></td>
+          <td>{% if assignment.due_date %}{{ assignment.due_date|date:'M j, Y' }}{% else %}No deadline{% endif %}{% if assignment.due_date and assignment.due_date < today %} <span class="as-badge pending">Past due</span>{% endif %}</td>
+          <td><span class="as-badge {% if assignment.status == 'in_progress' %}progress{% else %}pending{% endif %}">{{ assignment.get_status_display }}</span></td>
+          <td>{% if assignment.status == 'in_progress' %}<span class="as-bar progress" aria-label="In progress"><span></span></span>{% else %}<span class="as-bar" aria-label="Not started"><span style="width:0"></span></span>{% endif %}</td>
+          <td style="text-align:right"><a class="as-btn" href="{% url 'client_assignment' assignment.id %}">View <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></td>
+        </tr>
+        {% endfor %}
+        {% for assignment in done_assignments %}
+        <tr data-status="completed" data-title="{{ assignment.title|lower }}">
+          <td><span class="as-title"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>{{ assignment.title }}</span></td>
+          <td>{% if assignment.due_date %}{{ assignment.due_date|date:'M j, Y' }}{% else %}No deadline{% endif %}</td>
+          <td><span class="as-badge done">{{ assignment.get_status_display }}</span></td>
+          <td><span class="as-bar"><span style="width:100%"></span></span></td>
+          <td style="text-align:right"><a class="as-btn ghost" href="{% url 'client_assignment' assignment.id %}">Review</a></td>
+        </tr>
+        {% endfor %}
+        {% if not total %}
+        <tr><td colspan="5" class="as-empty">No assignments have been shared with you yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
 </div>
-
-<section class="portal-panel" style="margin-bottom:1rem">
-  <div class="portal-panel-head"><h2>To do</h2></div>
-  <div class="portal-panel-body">
-    {% for assignment in open_assignments %}
-    <article class="assignment-row">
-      <div>
-        <h3>{{ assignment.title }}</h3>
-        <p class="portal-muted">Due {{ assignment.due_date|date:'F j, Y' }}{% if assignment.due_time %} at {{ assignment.due_time|time:'g:i A' }}{% endif %}{% if assignment.due_date < today %} · <strong>past due</strong>{% endif %}</p>
-        {% if assignment.description %}<p>{{ assignment.description|truncatechars:160 }}</p>{% endif %}
-      </div>
-      <div class="assignment-row-actions">
-        <span class="portal-status {% if assignment.priority == 'high' %}requested{% endif %}">{{ assignment.get_priority_display }} priority</span>
-        <a class="portal-button primary" href="{% url 'client_assignment' assignment.id %}">Open</a>
-      </div>
-    </article>
-    {% empty %}
-    <p class="portal-empty">You have no open assignments right now.</p>
-    {% endfor %}
-  </div>
-</section>
-
-<section class="portal-panel">
-  <div class="portal-panel-head"><h2>Completed</h2></div>
-  <div class="portal-panel-body">
-    {% for assignment in done_assignments %}
-    <article class="assignment-row">
-      <div>
-        <h3>{{ assignment.title }}</h3>
-        <p class="portal-muted">Due {{ assignment.due_date|date:'M j, Y' }}{% if assignment.submitted_at %} · Submitted {{ assignment.submitted_at|date:'M j, Y' }}{% endif %}</p>
-      </div>
-      <div class="assignment-row-actions">
-        <span class="portal-status completed">{{ assignment.get_status_display }}</span>
-        <a class="portal-button" href="{% url 'client_assignment' assignment.id %}">Review</a>
-      </div>
-    </article>
-    {% empty %}
-    <p class="portal-empty">Completed assignments will appear here.</p>
-    {% endfor %}
-  </div>
-</section>
-<style>
-.assignment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.9rem 0;border-bottom:1px solid #e9eff3}
-.assignment-row h3{margin:0 0 .25rem;font-size:1rem}.assignment-row p{margin:.2rem 0}
-.assignment-row-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem;flex-shrink:0}
-@media(max-width:600px){.assignment-row{flex-direction:column}.assignment-row-actions{align-items:flex-start}}
-</style>
+<script>
+(function () {
+  var rows = document.querySelectorAll('#as-table tbody tr[data-status]');
+  var tabs = document.querySelectorAll('.as-tab');
+  var search = document.getElementById('as-search');
+  var filter = 'all';
+  function apply() {
+    var q = (search.value || '').trim().toLowerCase();
+    rows.forEach(function (row) {
+      var okFilter = filter === 'all' || row.getAttribute('data-status') === filter;
+      var okText = !q || row.getAttribute('data-title').indexOf(q) !== -1;
+      row.hidden = !(okFilter && okText);
+    });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      filter = tab.getAttribute('data-filter');
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', t === tab ? 'true' : 'false'); });
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+})();
+</script>
+{% endwith %}
 {% endblock %}
