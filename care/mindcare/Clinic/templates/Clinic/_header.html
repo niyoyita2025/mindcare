@@ -40,7 +40,6 @@
                 <a class="site-nav-logout" href="{% url 'logout' %}">{% trans "Log out" %}</a>
             {% else %}
                 <a href="{% url 'startpage' %}">{% trans "Home" %}</a>
-                <a href="{% url 'public_about' %}">{% trans "About Us" %}</a>
                 <details class="site-account-menu site-more-menu">
                     <summary>
                         <span>{% trans "Services" %}</span>
@@ -51,21 +50,9 @@
                         <a href="{% url 'register' %}">{% trans "Book a Session" %}</a>
                     </div>
                 </details>
-                <details class="site-account-menu site-more-menu">
-                    <summary>
-                        <span>{% trans "Health & Wellness" %}</span>
-                    </summary>
-                    <div class="site-account-panel">
-                        <a href="{% url 'startpage' %}#assessments">{% trans "Self assessments" %}</a>
-                        <a href="{% url 'startpage' %}#resources">{% trans "Wellness resources" %}</a>
-                        <a href="{% url 'client_help' %}">{% trans "Get help 24/7" %}</a>
-                    </div>
-                </details>
                 <a href="{% url 'client_forms' %}">{% trans "Forms" %}</a>
                 <a href="{% url 'startpage' %}#resources">{% trans "Resources" %}</a>
-                <a href="{% url 'startpage' %}#contact">{% trans "Contact" %}</a>
                 <a href="{% url 'login' %}">{% trans "Login" %}</a>
-                <a class="site-nav-primary" href="{% url 'register' %}">{% trans "Sign Up" %}</a>
             {% endif %}
         </nav>
         {% include 'Clinic/_site_preferences.html' %}

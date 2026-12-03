@@ -7,8 +7,7 @@ User = get_user_model()
 FAST_PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 PUBLIC_MENU_ORDER = [
-    'Home', 'About Us', 'Services', 'Assessments', 'Resources',
-    'Book a Session', 'Contact', 'Login', 'Sign Up',
+    'Home', 'Services', 'Forms', 'Resources', 'Login',
 ]
 
 
@@ -63,7 +62,8 @@ class PublicMenuTests(TestCase):
         html = response.content.decode('utf-8')
         positions = []
         for label in PUBLIC_MENU_ORDER:
-            marker = f'>{label}</a>'
+            # Dropdown labels are <span>, direct links are <a>.
+            marker = f'>{label}</a>' if f'>{label}</a>' in html else f'>{label}</span>'
             self.assertIn(marker, html, f'{label} missing from the visitor menu')
             positions.append(html.index(marker))
         self.assertEqual(positions, sorted(positions))
@@ -71,12 +71,9 @@ class PublicMenuTests(TestCase):
     def test_visitor_menu_links_point_to_real_destinations(self):
         html = self.client.get(reverse('public_about')).content.decode('utf-8')
         self.assertIn(f'href="{reverse("public_services")}"', html)
-        self.assertIn(f'href="{reverse("public_about")}"', html)
         self.assertIn(f'href="{reverse("login")}"', html)
         self.assertIn(f'href="{reverse("register")}"', html)
-        self.assertIn('#assessments"', html)
         self.assertIn('#resources"', html)
-        self.assertIn('#contact"', html)
 
     def test_mobile_menu_toggle_is_present(self):
         html = self.client.get(reverse('public_about')).content.decode('utf-8')
