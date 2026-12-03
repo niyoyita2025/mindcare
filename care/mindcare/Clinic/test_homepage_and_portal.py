@@ -437,3 +437,17 @@ class ClientFormsPageTests(TestCase):
         self.assertEqual((response.context['form_totals']['available'], response.context['form_totals']['completed']), (2, 1))
         self.assertContains(response, 'Fill form')
         self.assertContains(response, 'View response')
+
+
+class ProfileSettingsPageTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_user = User.objects.create_user(username='ps-client', email='ps@example.test', password=PASSWORD)
+
+    def test_settings_page_loads_with_banner_and_sections(self):
+        self.client.force_login(self.client_user)
+        response = self.client.get(reverse('profile'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'ps-banner')
+        self.assertContains(response, 'Profile Information')
+        self.assertContains(response, 'Security Settings')
