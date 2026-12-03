@@ -129,8 +129,8 @@ class ClientPortalTests(TestCase):
         self.client.force_login(self.owner)
         content = self.client.get(reverse('dashboard')).content.decode()
         for label in [
-            'My assessment results', 'My assignments', 'My mental wellness', 'My forms',
-            'Get help &amp; support', 'Profile &amp; Settings', 'Messages', 'Resources', 'Appointments',
+            'My assessment results', 'My forms',
+            'Profile &amp; Settings', 'Messages', 'Resources', 'Appointments',
         ]:
             self.assertIn(label, content, label)
 
@@ -451,3 +451,18 @@ class ProfileSettingsPageTests(TestCase):
         self.assertContains(response, 'ps-banner')
         self.assertContains(response, 'Profile Information')
         self.assertContains(response, 'Security Settings')
+
+
+class ClientSidebarTests(TestCase):
+    def setUp(self):
+        WebsiteSettings.current()
+        self.client_user = User.objects.create_user(username='sb-client', email='sb@example.test', password=PASSWORD)
+
+    def test_removed_client_links_are_not_in_the_sidebar(self):
+        self.client.force_login(self.client_user)
+        html = self.client.get(reverse('dashboard')).content.decode()
+        sidebar = html[html.index('portal-side-nav'):html.index('</nav>', html.index('portal-side-nav'))]
+        self.assertNotIn('My assignments', sidebar)
+        self.assertNotIn('My mental wellness', sidebar)
+        self.assertNotIn('Get help', sidebar)
+        self.assertIn('My assessment results', sidebar)
