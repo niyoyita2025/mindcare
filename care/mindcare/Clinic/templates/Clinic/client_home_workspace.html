@@ -3,26 +3,57 @@
 {% block title %}Home · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
 <div class="dash">
-  <header class="dash-hero">
-    <div>
+  <section class="dash-banner">
+    <div class="dash-banner-text">
       <span class="dash-kicker"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Your MindCare space</span>
-      <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
-      <p>Your personal space for mental health, growth and well-being.</p><p class="dash-hint">Access support, explore mental health resources, track your well-being and take meaningful steps towards a healthier you. Remember, every step matters, and you don't have to walk this journey alone.</p>
+      <h1>Take care of your mind...</h1>
+      <p class="dash-banner-lead">Welcome back, {{ request.user.first_name|default:request.user.username }}. You are not alone. We are here to support you.</p>
+      <p class="dash-banner-note">Your personal space for mental health, growth and well-being.</p>
+      <p class="dash-banner-note">Access support, explore mental health resources, track your well-being and take meaningful steps towards a healthier you. Remember, every step matters, and you don't have to walk this journey alone.</p>
+      <a class="dash-banner-button" href="{% url 'appointments' %}#new-appointment"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book an appointment</a>
     </div>
-    <div class="dash-hero-actions">
-      <span class="dash-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ today|date:'l, F j' }}</span>
-      <a class="portal-button primary" href="{% url 'appointments' %}#new-appointment"><i class="fa-solid fa-plus" aria-hidden="true"></i> Request a session</a>
-    </div>
-  </header>
+    <div class="dash-banner-art" aria-hidden="true"><i class="fa-solid fa-hand-holding-heart"></i></div>
+    <span class="dash-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ today|date:'l, F j' }}</span>
+  </section>
 
-  <div class="dash-cards">
+  <div class="dash-stats">
+    <a class="dash-stat" href="{% url 'appointments' %}">
+      <span class="dash-stat-icon tone-blue"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
+      <span><small>Upcoming appointments</small><strong>{{ upcoming_appointment_count }}</strong><em>View details &rarr;</em></span>
+    </a>
+    <a class="dash-stat" href="{% url 'client_assignments' %}">
+      <span class="dash-stat-icon tone-green"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
+      <span><small>Pending assignments</small><strong>{{ assignments|length }}</strong><em>View tasks &rarr;</em></span>
+    </a>
+    <a class="dash-stat" href="{% url 'client_assessments' %}">
+      <span class="dash-stat-icon tone-purple"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+      <span><small>Assessments taken</small><strong>{{ assessment_count }}</strong><em>View results &rarr;</em></span>
+    </a>
+    <a class="dash-stat" href="{% url 'contact' %}">
+      <span class="dash-stat-icon tone-teal"><i class="fa-regular fa-message" aria-hidden="true"></i></span>
+      <span><small>Unread messages</small><strong>{{ unread_messages }}</strong><em>Open inbox &rarr;</em></span>
+    </a>
+    <div class="dash-stat dash-stat-progress">
+      <span class="dash-stat-icon tone-green"><i class="fa-solid fa-star" aria-hidden="true"></i></span>
+      <span><small>Wellness progress</small><strong>{% widthratio wellness_checkins|length 7 100 as wellness_percent %}{{ wellness_percent }}%</strong>
+        <span class="dash-meter" aria-hidden="true"><span style="width: {{ wellness_percent }}%"></span></span></span>
+    </div>
+  </div>
+
+  <div class="dash-row">
     <section class="dash-card">
-      <div class="dash-card-head"><h2><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Upcoming appointment</h2></div>
+      <div class="dash-card-head"><h2><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> My next appointment</h2></div>
       <div class="dash-card-body">
         {% if latest_appointment %}
-          <p class="dash-main">{{ latest_appointment.date|date:'l, F j' }}</p>
-          <p class="dash-sub">{{ latest_appointment.time|time:'g:i A' }} · {{ latest_appointment.get_status_display }}</p>
-          <p class="dash-text">{{ latest_appointment.title }} with <strong>{{ latest_appointment.clinician }}</strong></p>
+          <div class="dash-appointment">
+            <span class="dash-date-badge"><b>{{ latest_appointment.date|date:'M' }}</b>{{ latest_appointment.date|date:'j' }}<small>{{ latest_appointment.date|date:'D' }}</small></span>
+            <div>
+              <p class="dash-main">{{ latest_appointment.title }}</p>
+              <p class="dash-sub"><i class="fa-solid fa-user-doctor" aria-hidden="true"></i> {{ latest_appointment.clinician }}</p>
+              <p class="dash-sub"><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ latest_appointment.time|time:'g:i A' }}</p>
+              <span class="dash-pill">{{ latest_appointment.get_status_display }}</span>
+            </div>
+          </div>
         {% else %}
           <p class="dash-text">You do not have an upcoming session yet.</p>
         {% endif %}
@@ -31,70 +62,69 @@
     </section>
 
     <section class="dash-card">
-      <div class="dash-card-head"><h2><i class="fa-regular fa-clipboard" aria-hidden="true"></i> Mental health assessments</h2></div>
+      <div class="dash-card-head"><h2><i class="fa-solid fa-list-check" aria-hidden="true"></i> My assignments</h2></div>
       <div class="dash-card-body">
-        <p class="dash-main">{{ assessment_count }} completed</p>
-        {% for submission in client_assessments|slice:":3" %}
-          <p class="dash-text">{{ submission.assessment.title }} <span class="dash-pill">{{ submission.get_status_display }}</span></p>
+        {% for assignment in assignments|slice:":3" %}
+          <div class="dash-task">
+            <span class="dash-task-icon"><i class="fa-regular fa-clipboard" aria-hidden="true"></i></span>
+            <div><p class="dash-text"><strong>{{ assignment.title }}</strong></p><p class="dash-sub">Due {{ assignment.due_date|date:'M j, Y' }}</p></div>
+            <span class="dash-pill">{{ assignment.get_status_display }}</span>
+          </div>
         {% empty %}
-          <p class="dash-text">No assessments have been assigned.</p>
+          <p class="dash-text">No upcoming assignments.</p>
         {% endfor %}
       </div>
-      <a class="dash-card-link" href="{% url 'client_assessments' %}">Manage <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+      <a class="dash-card-link" href="{% url 'client_assignments' %}">Manage <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
     </section>
 
     <section class="dash-card">
-      <div class="dash-card-head"><h2><i class="fa-solid fa-chart-line" aria-hidden="true"></i> My progress</h2></div>
-      <div class="dash-card-body">
-        <p class="dash-main">{{ wellness_checkins|length }} / 7 check-ins this week</p>
-        <div class="dash-week">
-          {% for checkin in wellness_checkins %}<span class="dash-dot mood-{{ checkin.mood }}" title="{{ checkin.day|date:'D M j' }}: {{ checkin.get_mood_display }}"></span>{% empty %}<span class="dash-sub">Your check-ins build a private picture here.</span>{% endfor %}
+      <div class="dash-card-head"><h2><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Wellness progress</h2></div>
+      <div class="dash-card-body dash-progress-body">
+        <div class="dash-ring" style="--pct: {{ wellness_percent }}"><span>{{ wellness_percent }}%</span></div>
+        <div>
+          <p class="dash-main">{{ wellness_checkins|length }} / 7 check-ins this week</p>
+          <div class="dash-week">
+            {% for checkin in wellness_checkins %}<span class="dash-dot mood-{{ checkin.mood }}" title="{{ checkin.day|date:'D M j' }}: {{ checkin.get_mood_display }}"></span>{% empty %}<span class="dash-sub">Your check-ins build a private picture here.</span>{% endfor %}
+          </div>
         </div>
-        <p class="dash-sub">{{ assignments|length }} assignment{{ assignments|length|pluralize }} pending</p>
       </div>
       <a class="dash-card-link" href="{% url 'client_wellness' %}">View report <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
     </section>
-
-    <section class="dash-card">
-      <div class="dash-card-head"><h2><i class="fa-regular fa-folder-open" aria-hidden="true"></i> Wellness resources</h2></div>
-      <div class="dash-card-body">
-        {% for item in items|slice:":2" %}
-          <p class="dash-text"><strong>{{ item.title }}</strong></p>
-        {% empty %}
-          <p class="dash-text">Resources shared with your account will appear here.</p>
-        {% endfor %}
-      </div>
-      <a class="dash-card-link" href="{% url 'resources' %}">Read more <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-    </section>
   </div>
 
-  <div class="dash-cards">
-    <section class="dash-card dash-card-wide">
-      <div class="dash-card-head">
-        <h2><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Daily wellbeing check-in</h2>
-        <span class="dash-pill">{% if today_checkin %}Saved today{% else %}Not yet today{% endif %}</span>
-      </div>
-      <div class="dash-card-body">
-        <details class="dash-details">
-          <summary>{% if today_checkin %}Update today's check-in{% else %}How has your mood been today?{% endif %}</summary>
-          <form method="post" class="wellness-checkin-form">{% csrf_token %}<input type="hidden" name="action" value="wellness_checkin">
-            <fieldset class="wellness-question"><legend>{{ wellness_checkin_form.mood.label }}</legend><div class="wellness-choice-list">{{ wellness_checkin_form.mood }}</div>{% for error in wellness_checkin_form.mood.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</fieldset>
-            <fieldset class="wellness-question"><legend>{{ wellness_checkin_form.stress.label }}</legend><div class="wellness-choice-list">{{ wellness_checkin_form.stress }}</div>{% for error in wellness_checkin_form.stress.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</fieldset>
-            <div class="wellness-reflection"><label for="{{ wellness_checkin_form.reflection.id_for_label }}">{{ wellness_checkin_form.reflection.label }}</label>{{ wellness_checkin_form.reflection }}<small>Only visible in your account. Keep it brief and share only what feels comfortable.</small></div>
-            <button class="portal-button primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> {% if today_checkin %}Update today's check-in{% else %}Save today's check-in{% endif %}</button>
-          </form>
-          <p class="wellness-private-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> This is a personal reflection, not a clinical assessment.</p>
-        </details>
-      </div>
-      <a class="dash-card-link" href="{% url 'client_wellness' %}">Full wellness page <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-    </section>
+  <section class="dash-card">
+    <div class="dash-card-head">
+      <h2><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Daily wellbeing check-in</h2>
+      <span class="dash-pill">{% if today_checkin %}Saved today{% else %}Not yet today{% endif %}</span>
+    </div>
+    <div class="dash-card-body">
+      <details class="dash-details">
+        <summary>{% if today_checkin %}Update today's check-in{% else %}How has your mood been today?{% endif %}</summary>
+        <form method="post" class="wellness-checkin-form">{% csrf_token %}<input type="hidden" name="action" value="wellness_checkin">
+          <fieldset class="wellness-question"><legend>{{ wellness_checkin_form.mood.label }}</legend><div class="wellness-choice-list">{{ wellness_checkin_form.mood }}</div>{% for error in wellness_checkin_form.mood.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</fieldset>
+          <fieldset class="wellness-question"><legend>{{ wellness_checkin_form.stress.label }}</legend><div class="wellness-choice-list">{{ wellness_checkin_form.stress }}</div>{% for error in wellness_checkin_form.stress.errors %}<small class="field-errors">{{ error }}</small>{% endfor %}</fieldset>
+          <div class="wellness-reflection"><label for="{{ wellness_checkin_form.reflection.id_for_label }}">{{ wellness_checkin_form.reflection.label }}</label>{{ wellness_checkin_form.reflection }}<small>Only visible in your account. Keep it brief and share only what feels comfortable.</small></div>
+          <button class="portal-button primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> {% if today_checkin %}Update today's check-in{% else %}Save today's check-in{% endif %}</button>
+        </form>
+        <p class="wellness-private-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> This is a personal reflection, not a clinical assessment.</p>
+      </details>
+    </div>
+    <a class="dash-card-link" href="{% url 'client_wellness' %}">Full wellness page <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+  </section>
 
+  <div class="dash-row">
     <section class="dash-card">
       <div class="dash-card-head"><h2><i class="fa-regular fa-message" aria-hidden="true"></i> My messages</h2></div>
       <div class="dash-card-body">
-        {% for message in recent_messages|slice:":1" %}
-          <p class="dash-text"><strong>{% if message.sender_id == request.user.id %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %}</strong> · {{ message.created_at|timesince }} ago</p>
-          <p class="dash-sub">{{ message.content|truncatechars:90 }}</p>
+        {% for message in recent_messages|slice:":2" %}
+          <div class="dash-task">
+            <span class="dash-avatar">{{ message.sender.first_name|default:message.sender.username|slice:":1"|upper }}</span>
+            <div>
+              <p class="dash-text"><strong>{% if message.sender_id == request.user.id %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %}</strong></p>
+              <p class="dash-sub">{{ message.content|truncatechars:70 }}</p>
+            </div>
+            <span class="dash-sub">{{ message.created_at|timesince }}</span>
+          </div>
         {% empty %}
           <p class="dash-text">Private replies from the clinic will appear here.</p>
         {% endfor %}
@@ -102,6 +132,37 @@
       <a class="dash-card-link" href="{% url 'contact' %}">Open messages <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
     </section>
 
+    <section class="dash-card">
+      <div class="dash-card-head"><h2><i class="fa-regular fa-folder-open" aria-hidden="true"></i> Health &amp; wellness resources</h2></div>
+      <div class="dash-card-body">
+        <div class="dash-tiles">
+          {% for item in items|slice:":3" %}
+            <a class="dash-tile" href="{% url 'resources' %}"><span class="dash-tile-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span><span>{{ item.title|truncatechars:34 }}</span></a>
+          {% empty %}
+            <p class="dash-text">Resources shared with your account will appear here.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <a class="dash-card-link" href="{% url 'resources' %}">Read more <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+    </section>
+
+    <section class="dash-card">
+      <div class="dash-card-head"><h2><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Announcements</h2></div>
+      <div class="dash-card-body">
+        {% for announcement in announcements|slice:":2" %}
+          <details class="dash-details">
+            <summary>{{ announcement.title }} <small class="dash-sub">· {{ announcement.published_at|date:'M j, Y' }}</small></summary>
+            <div class="dash-text">{{ announcement.content|linebreaks }}</div>
+            {% if announcement.attachment %}<a class="portal-button" href="{% url 'download_announcement_attachment' announcement.id %}"><i class="fa-solid fa-download" aria-hidden="true"></i> Download announcement file</a>{% endif %}
+          </details>
+        {% empty %}
+          <p class="dash-text">No current announcements.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="dash-row">
     <section class="dash-card">
       <div class="dash-card-head"><h2><i class="fa-regular fa-file-lines" aria-hidden="true"></i> My forms</h2></div>
       <div class="dash-card-body">
@@ -116,48 +177,41 @@
       <a class="dash-card-link" href="{% url 'client_forms' %}">Manage <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
     </section>
 
-  </div>
-
-  <div class="dash-cards">
     <section class="dash-card">
-      <div class="dash-card-head"><h2><i class="fa-solid fa-list-check" aria-hidden="true"></i> Assignments</h2></div>
+      <div class="dash-card-head"><h2><i class="fa-solid fa-bolt" aria-hidden="true"></i> Quick links</h2></div>
       <div class="dash-card-body">
-        {% for assignment in assignments|slice:":2" %}
-          <p class="dash-text">{{ assignment.title }}</p>
-          <p class="dash-sub">Due {{ assignment.due_date|date:'M j, Y' }}</p>
-        {% empty %}
-          <p class="dash-text">No upcoming assignments.</p>
-        {% endfor %}
-      </div>
-      <a class="dash-card-link" href="{% url 'client_assignments' %}">Manage <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-    </section>
-    <section class="dash-card dash-card-wide">
-      <div class="dash-card-head"><h2><i class="fa-regular fa-bell" aria-hidden="true"></i> Clinic announcements</h2></div>
-      <div class="dash-card-body">
-        {% for announcement in announcements|slice:":2" %}
-          <details class="dash-details">
-            <summary>{{ announcement.title }} <small class="dash-sub">· {{ announcement.published_at|date:'M j, Y' }}</small></summary>
-            <div class="dash-text">{{ announcement.content|linebreaks }}</div>
-            {% if announcement.attachment %}<a class="portal-button" href="{% url 'download_announcement_attachment' announcement.id %}"><i class="fa-solid fa-download" aria-hidden="true"></i> Download announcement file</a>{% endif %}
-          </details>
-        {% empty %}
-          <p class="dash-text">No current announcements.</p>
-        {% endfor %}
+        <div class="dash-quick">
+          <a href="{% url 'appointments' %}#new-appointment"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book appointment</a>
+          <a href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> View forms</a>
+          <a href="{% url 'resources' %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Browse resources</a>
+          <a href="{% url 'contact' %}"><i class="fa-regular fa-message" aria-hidden="true"></i> Chat with clinician</a>
+        </div>
       </div>
     </section>
 
-    <section class="dash-card">
-      <div class="dash-card-head"><h2><i class="fa-solid fa-user-doctor" aria-hidden="true"></i> Your clinic team</h2></div>
+    <section class="dash-card dash-crisis">
+      <div class="dash-card-head"><h2><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ website_settings.urgent_help_heading|default:'Need urgent help?' }}</h2></div>
       <div class="dash-card-body">
-        {% for staff_member in staff_members|slice:":3" %}
-          <p class="dash-text"><strong>{{ staff_member.full_name }}</strong><br><span class="dash-sub">{{ staff_member.position }}</span></p>
-        {% empty %}
-          <p class="dash-text">Clinic team profiles will appear here.</p>
-        {% endfor %}
+        <p class="dash-text">{{ website_settings.urgent_help_message|default:'If you are in danger, contact emergency services now.' }}</p>
+        {% if website_settings.urgent_help_emergency_phone %}
+          <a class="dash-crisis-button" href="tel:{{ website_settings.urgent_help_emergency_phone }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ website_settings.urgent_help_emergency_label|default:'Call emergency' }}</a>
+        {% endif %}
       </div>
-      <a class="dash-card-link" href="{% url 'contact' %}">Contact the clinic <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+      <a class="dash-card-link" href="{% url 'client_help' %}">Get help &amp; support <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
     </section>
   </div>
+
+  <section class="dash-card">
+    <div class="dash-card-head"><h2><i class="fa-solid fa-user-doctor" aria-hidden="true"></i> Your clinic team</h2></div>
+    <div class="dash-card-body dash-team">
+      {% for staff_member in staff_members|slice:":4" %}
+        <p class="dash-text"><strong>{{ staff_member.full_name }}</strong><br><span class="dash-sub">{{ staff_member.position }}</span></p>
+      {% empty %}
+        <p class="dash-text">Clinic team profiles will appear here.</p>
+      {% endfor %}
+    </div>
+    <a class="dash-card-link" href="{% url 'contact' %}">Contact the clinic <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+  </section>
 
   <details class="dash-journey">
     <summary><i class="fa-solid fa-route" aria-hidden="true"></i> My care journey <span class="dash-sub">· Next: {{ journey_next_step }}</span></summary>
@@ -168,35 +222,72 @@
 </div>
 {% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/client-wellness.css' %}"><style>
-  .dash-hero { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; padding: 1.35rem 1.6rem; border: 1px solid #d8e9e2; border-radius: 18px; background: linear-gradient(112deg, #e7f5ef, #edf5fb 62%, #f5f0fa); }
-  .dash-hero h1 { margin: .35rem 0 .2rem; font-size: clamp(1.5rem, 3vw, 2rem); color: #243f3a; }
-  .dash-hero p { margin: 0; color: #60766f; font-size: .92rem; }
-  .dash-hint { margin-top: .35rem !important; max-width: 720px; line-height: 1.6; }
-  .dash-kicker { color: #267b65; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-  .dash-hero-actions { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
-  .dash-date { display: inline-flex; align-items: center; gap: .45rem; padding: .6rem .8rem; border: 1px solid rgba(95,130,118,.18); border-radius: 10px; background: rgba(255,255,255,.7); color: #60766f; font-size: .8rem; font-weight: 650; white-space: nowrap; }
-  .dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-  .dash-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid #dce8e2; border-radius: 16px; background: rgba(255,255,255,.95); box-shadow: 0 8px 22px rgba(32,68,61,.05); overflow: hidden; }
-  .dash-card-wide { grid-column: span 2; }
-  .dash-card-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .9rem 1.05rem; background: linear-gradient(100deg, #f0f8f5, #f2f6fb 70%, #f8f4fb); border-bottom: 1px solid #e2ece6; }
-  .dash-card-head h2 { margin: 0; display: flex; align-items: center; gap: .45rem; font-size: .98rem; color: #2a4941; }
-  .dash-card-head h2 i { color: var(--portal-primary); }
-  .dash-card-body { display: grid; gap: .35rem; align-content: start; flex: 1; padding: 1rem 1.05rem; }
-  .dash-main { margin: 0; font-size: 1.05rem; font-weight: 700; color: #243f3a; }
-  .dash-sub { margin: 0; color: #60766f; font-size: .84rem; }
-  .dash-text { margin: 0; color: #405d54; font-size: .9rem; line-height: 1.5; }
-  .dash-pill { display: inline-block; padding: .12rem .5rem; border-radius: 999px; background: #edf3e9; color: #526b58; font-size: .72rem; font-weight: 650; white-space: nowrap; }
-  .dash-week { display: flex; flex-wrap: wrap; gap: .35rem; margin: .2rem 0; }
+  .dash { display: grid; gap: 1rem; }
+  .dash-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 180px; padding: 1.5rem 1.8rem; border: 1px solid #d3e4f3; border-radius: 16px; background: linear-gradient(110deg, #e9f4fb 0%, #dcecf8 55%, #eef4fb 100%); overflow: hidden; }
+  .dash-banner h1 { margin: .25rem 0 .4rem; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; font-style: italic; color: #0b2f5b; }
+  .dash-banner-lead { margin: 0 0 .5rem; color: #3c5a7a; font-size: .95rem; }
+  .dash-banner-note { margin: 0 0 .35rem; color: #5c7290; font-size: .84rem; max-width: 640px; line-height: 1.55; }
+  .dash-banner-note + .dash-banner-note { margin-bottom: 1rem; }
+  .dash-kicker { color: #1f6fe0; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .dash-banner-button { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.15rem; border-radius: 999px; background: var(--portal-primary); color: #fff; font-weight: 700; font-size: .9rem; text-decoration: none; box-shadow: 0 6px 16px color-mix(in srgb, var(--portal-primary) 25%, transparent); }
+  .dash-banner-art { font-size: 6rem; color: var(--portal-primary); opacity: .22; line-height: 1; }
+  .dash-date { position: absolute; top: 1rem; right: 1.2rem; display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .75rem; border: 1px solid #cfe0ee; border-radius: 10px; background: rgba(255,255,255,.85); color: #3c5a7a; font-size: .8rem; font-weight: 650; }
+  .dash-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; }
+  .dash-stat { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem; border: 1px solid #dfe8f2; border-radius: 14px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 6px 18px rgba(20,50,90,.05); min-width: 0; }
+  .dash-stat small { display: block; color: #5c7290; font-size: .78rem; }
+  .dash-stat strong { display: block; margin: .15rem 0; font-size: 1.6rem; line-height: 1.1; color: #0b2f5b; }
+  .dash-stat em { font-style: normal; color: #1f6fe0; font-size: .78rem; font-weight: 700; }
+  .dash-stat-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 12px; font-size: 1.1rem; }
+  .tone-blue { background: #e4f0ff; color: #1f6fe0; } .tone-green { background: #e3f6ec; color: #1f9d63; }
+  .tone-purple { background: #efe7ff; color: #7a3fd1; } .tone-teal { background: #e0f5f7; color: #0d8ea0; }
+  .dash-meter { display: block; height: 8px; margin-top: .4rem; border-radius: 99px; background: #e6edf6; overflow: hidden; }
+  .dash-meter > span { display: block; height: 100%; background: linear-gradient(90deg, #1f9d63, #4cc38a); }
+  .dash-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .dash-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid #dfe8f2; border-radius: 16px; background: #fff; box-shadow: 0 8px 22px rgba(20,50,90,.05); overflow: hidden; }
+  .dash-card-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .9rem 1.05rem; border-bottom: 1px solid #e8eef6; }
+  .dash-card-head h2 { margin: 0; display: flex; align-items: center; gap: .45rem; font-size: .98rem; color: #0b2f5b; }
+  .dash-card-head h2 i { color: #1f6fe0; }
+  .dash-card-body { display: grid; gap: .5rem; align-content: start; flex: 1; padding: 1rem 1.05rem; }
+  .dash-card-link { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1.05rem; border-top: 1px solid #e8eef6; color: #1f6fe0; font-size: .88rem; font-weight: 700; text-decoration: none; }
+  .dash-card-link:hover { background: #f5f9ff; }
+  .dash-main { margin: 0; font-size: 1.05rem; font-weight: 700; color: #0b2f5b; }
+  .dash-sub { margin: 0; color: #5c7290; font-size: .84rem; }
+  .dash-text { margin: 0; color: #2f4a6a; font-size: .9rem; line-height: 1.5; }
+  .dash-pill { display: inline-block; padding: .14rem .55rem; border-radius: 999px; background: #e3f6ec; color: #1f7a4f; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+  .dash-appointment { display: flex; gap: .9rem; align-items: flex-start; }
+  .dash-date-badge { display: grid; place-items: center; width: 62px; min-height: 66px; flex: 0 0 62px; border-radius: 12px; background: var(--portal-primary); color: #fff; font-size: 1.5rem; font-weight: 800; line-height: 1.05; }
+  .dash-date-badge b { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+  .dash-date-badge small { font-size: .7rem; font-weight: 600; opacity: .9; }
+  .dash-task { display: flex; gap: .7rem; align-items: center; padding: .55rem .6rem; border: 1px solid #e8eef6; border-radius: 12px; }
+  .dash-task > div { flex: 1; min-width: 0; }
+  .dash-task-icon, .dash-avatar { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 10px; background: #e4f0ff; color: #1f6fe0; font-weight: 700; }
+  .dash-avatar { border-radius: 50%; background: #efe7ff; color: #7a3fd1; }
+  .dash-progress-body { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .dash-ring { width: 118px; height: 118px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#1f9d63 calc(var(--pct) * 1%), #e6edf6 0); }
+  .dash-ring > span { width: 88px; height: 88px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #0b2f5b; font-weight: 800; font-size: 1.25rem; }
+  .dash-week { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0; }
   .dash-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #dfe9e4; }
   .dash-dot.mood-1 { background: #e8a09a; } .dash-dot.mood-2 { background: #f0c27b; } .dash-dot.mood-3 { background: #e6dc8a; }
   .dash-dot.mood-4 { background: #9fd6b5; } .dash-dot.mood-5 { background: #5fb88a; }
-  .dash-card-link { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1.05rem; border-top: 1px solid #e2ece6; color: #1f7a5a; font-size: .88rem; font-weight: 700; text-decoration: none; }
-  .dash-card-link:hover { background: #f4faf7; }
-  .dash-details summary { cursor: pointer; font-weight: 700; color: #1f7a5a; }
+  .dash-details summary { cursor: pointer; font-weight: 700; color: #1f6fe0; }
   .dash-details[open] summary { margin-bottom: .7rem; }
-  .dash-journey { margin-top: 1rem; }
-  .dash-journey > summary { display: flex; align-items: center; gap: .5rem; padding: .95rem 1.15rem; border: 1px solid #dce8e2; border-radius: 14px; background: #fff; color: #2a4941; font-weight: 700; cursor: pointer; }
+  .dash-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  .dash-tiles > .dash-text { grid-column: 1 / -1; }
+  .dash-tile { display: grid; gap: .5rem; justify-items: center; padding: .8rem .5rem; border: 1px solid #e8eef6; border-radius: 12px; color: #0b2f5b; font-size: .8rem; font-weight: 650; text-align: center; text-decoration: none; }
+  .dash-tile-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: #e4f0ff; color: #1f6fe0; font-size: 1.1rem; }
+  .dash-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .dash-quick a { display: flex; align-items: center; gap: .5rem; padding: .75rem .7rem; border-radius: 12px; background: #eef5ff; color: #0b2f5b; font-size: .84rem; font-weight: 650; text-decoration: none; }
+  .dash-quick a i { color: #1f6fe0; }
+  .dash-crisis { border-color: #f3c7c7; background: #fff6f6; }
+  .dash-crisis .dash-card-head h2 { color: #b3261e; }
+  .dash-crisis .dash-card-head h2 i { color: #e53935; }
+  .dash-crisis-button { display: inline-flex; align-items: center; justify-self: start; gap: .5rem; padding: .65rem 1rem; border-radius: 999px; background: #e53935; color: #fff; font-weight: 700; font-size: .9rem; text-decoration: none; }
+  .dash-team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dash-journey { margin-top: .2rem; }
+  .dash-journey > summary { display: flex; align-items: center; gap: .5rem; padding: .95rem 1.15rem; border: 1px solid #dfe8f2; border-radius: 14px; background: #fff; color: #0b2f5b; font-weight: 700; cursor: pointer; }
   .dash-journey[open] > summary { border-radius: 14px 14px 0 0; }
-  .dash-journey-body { padding: 1rem; border: 1px solid #dce8e2; border-top: 0; border-radius: 0 0 14px 14px; background: #fff; }
-  @media (max-width: 700px) { .dash-hero { padding: 1.1rem; } .dash-card-wide { grid-column: auto; } }
+  .dash-journey-body { padding: 1rem; border: 1px solid #dfe8f2; border-top: 0; border-radius: 0 0 14px 14px; background: #fff; }
+  @media (max-width: 1100px) { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .dash-row { grid-template-columns: minmax(0, 1fr); } .dash-date { position: static; align-self: flex-start; } .dash-banner-art { display: none; } }
+  @media (max-width: 560px) { .dash-stats { grid-template-columns: minmax(0, 1fr); } .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-progress-body { grid-template-columns: minmax(0, 1fr); } .dash-team { grid-template-columns: minmax(0, 1fr); } }
 </style>{% endblock %}

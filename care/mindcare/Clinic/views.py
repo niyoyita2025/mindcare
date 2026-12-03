@@ -794,6 +794,9 @@ def dashboard(request):
         'journey_next_step': journey_next_steps[0]['title'] if journey_next_steps else 'You are all caught up',
         'unread_messages': _unread_message_count(request.user),
         'latest_appointment': latest_appointment,
+        'upcoming_appointment_count': Appointment.objects.filter(
+            user=request.user, date__gte=today, status__in=['requested', 'confirmed'],
+        ).count(),
         'recent_messages': recent_messages,
         # Completed = self-screening results plus clinic assessments the client has submitted or that were graded.
         'assessment_count': (
