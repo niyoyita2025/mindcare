@@ -33,7 +33,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .site-header-nav a { transition: color .16s ease, background-color .16s ease, transform .16s ease; }
 .site-header-nav a:hover { transform: translateY(-1px); color: #fff; background: rgba(255,255,255,.12); }
 .site-header-nav a.site-nav-primary { box-shadow: 0 5px 14px color-mix(in srgb, var(--ui-primary) 20%, transparent); }
-.site-footer { background: linear-gradient(115deg, #123c67 0%, #155b75 50%, #263e70 100%); }
+.site-footer { background: linear-gradient(180deg, #062B59 0%, #041F40 100%); }
 .site-footer-main { grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(145px, .8fr)); gap: 2rem; padding-block: 3.25rem 2.5rem; }
 .site-footer-main h2 { margin-bottom: .85rem; color: #fff; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
 .site-footer-about,.site-footer-links,.site-footer-contact,.site-footer-mobile-money { min-width: 0; }
