@@ -123,6 +123,20 @@
       </div>
     </section>
 
+    <section class="cd-card" aria-labelledby="cd-smart-wellness">
+      <div class="cd-card-head"><h2 id="cd-smart-wellness"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> My Smart Wellness</h2><a href="{% url 'smart_wellness' %}">Manage →</a></div>
+      <div class="cd-card-body">
+        {% for row in smart_rows %}
+          <div class="cd-row">
+            <div><strong>{{ row.label }}</strong><small>{% if row.latest %}{{ row.latest.measurement_value }} {{ row.latest.unit }} · {{ row.latest.recorded_at|date:'M j, H:i' }}{% else %}No readings yet{% endif %}</small></div>
+          </div>
+        {% empty %}
+          <p class="cd-empty">No sensor data is shared yet. <a href="{% url 'smart_wellness' %}">Choose what to share</a>.</p>
+        {% endfor %}
+        <p class="cd-empty" style="margin-top:.6rem">Connected devices: {{ smart_device_count }}. Readings describe body signals only and do not diagnose anything.</p>
+      </div>
+    </section>
+
     <section class="cd-card" aria-labelledby="cd-mental-progress">
       <div class="cd-card-head"><h2 id="cd-mental-progress"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> My Mental Wellness Progress</h2><a href="{% url 'my_test_results' %}">View results →</a></div>
       <div class="cd-card-body">

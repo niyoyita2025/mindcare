@@ -982,3 +982,146 @@ class TestAnswer(models.Model):
 
     class Meta:
         ordering = ['id']
+
+
+# ---------------------------------------------------------------- Smart Wellness foundation
+# Sensor data is collected only with explicit consent. Simulated devices are labelled
+# is_simulated=True and are only created in development/testing (see the simulate command).
+
+MEASUREMENT_CHOICES = [
+    ('heart_rate', 'Heart rate'),
+    ('hrv', 'Heart-rate variability'),
+    ('sleep_duration', 'Sleep duration'),
+    ('sleep_consistency', 'Sleep consistency'),
+    ('physical_activity', 'Physical activity'),
+    ('step_count', 'Step count'),
+    ('respiratory_rate', 'Respiratory rate'),
+]
+MEASUREMENT_UNITS = {
+    'heart_rate': 'bpm', 'hrv': 'ms', 'sleep_duration': 'hours', 'sleep_consistency': '%',
+    'physical_activity': 'minutes', 'step_count': 'steps', 'respiratory_rate': 'breaths/min',
+}
+
+
+class ConnectedDevice(models.Model):
+    DEVICE_TYPES = [
+        ('smartwatch', 'Smartwatch'), ('fitness_band', 'Fitness band'),
+        ('heart_rate_monitor', 'Heart-rate monitor'), ('sleep_tracker', 'Sleep tracker'), ('other', 'Other'),
+    ]
+    CONNECTION_STATUSES = [('connected', 'Connected'), ('disconnected', 'Disconnected'), ('error', 'Sync error')]
+    CONSENT_STATUSES = [('granted', 'Permission granted'), ('revoked', 'Permission revoked')]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='connected_devices')
+    device_type = models.CharField(max_length=30, choices=DEVICE_TYPES, default='smartwatch')
+    manufacturer = models.CharField(max_length=80, blank=True)
+    label = models.CharField(max_length=120, blank=True)
+    connection_status = models.CharField(max_length=20, choices=CONNECTION_STATUSES, default='connected')
+    consent_status = models.CharField(max_length=20, choices=CONSENT_STATUSES, default='granted')
+    is_simulated = models.BooleanField(default=False, help_text='Development/testing data only.')
+    connected_at = models.DateTimeField(auto_now_add=True)
+    last_sync_at = models.DateTimeField(null=True, blank=True)
+    last_sync_error = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ['-connected_at', '-id']
+
+    def __str__(self):
+        return f"{self.get_device_type_display()} ({self.user})"
+
+
+class WellnessConsent(models.Model):
+    PERMISSION_STATUSES = [('granted', 'Granted'), ('revoked', 'Revoked')]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wellness_consents')
+    consent_type = models.CharField(max_length=30, choices=MEASUREMENT_CHOICES)
+    permission_status = models.CharField(max_length=10, choices=PERMISSION_STATUSES, default='granted')
+    granted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'consent_type'], name='unique_wellness_consent')]
+
+    def __str__(self):
+        return f"{self.user} · {self.consent_type} · {self.permission_status}"
+
+
+class SensorMeasurement(models.Model):
+    VALIDATION_STATUSES = [('valid', 'Valid'), ('rejected', 'Rejected')]
+    SOURCES = [('simulated', 'Simulated (development)'), ('device', 'Connected device')]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sensor_measurements')
+    device = models.ForeignKey(ConnectedDevice, on_delete=models.SET_NULL, null=True, blank=True, related_name='measurements')
+    measurement_type = models.CharField(max_length=30, choices=MEASUREMENT_CHOICES)
+    measurement_value = models.DecimalField(max_digits=10, decimal_places=2)
+    unit = models.CharField(max_length=20)
+    recorded_at = models.DateTimeField()
+    source = models.CharField(max_length=20, choices=SOURCES, default='device')
+    validation_status = models.CharField(max_length=20, choices=VALIDATION_STATUSES, default='valid')
+
+    class Meta:
+        ordering = ['-recorded_at', '-id']
+        indexes = [models.Index(fields=['user', 'measurement_type', 'recorded_at'])]
+
+
+class AIConversation(models.Model):
+    CONVERSATION_TYPES = [('assistant', 'Assistant chat'), ('assessment_guide', 'Assessment guide'), ('wellness_question', 'Wellness question')]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ai_conversations')
+    conversation_type = models.CharField(max_length=30, choices=CONVERSATION_TYPES, default='assistant')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+
+
+class AIMessage(models.Model):
+    SENDERS = [('client', 'Client'), ('assistant', 'MindCare AI Assistant'), ('system', 'System')]
+
+    conversation = models.ForeignKey(AIConversation, on_delete=models.CASCADE, related_name='messages')
+    sender = models.CharField(max_length=10, choices=SENDERS)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+
+
+class AIReport(models.Model):
+    REPORT_STATUSES = [
+        ('draft', 'Draft'), ('pending_review', 'Pending professional review'),
+        ('reviewed', 'Reviewed by professional'), ('follow_up', 'Follow-up recommended'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ai_reports')
+    assessment_attempt = models.ForeignKey('TestAttempt', on_delete=models.SET_NULL, null=True, blank=True, related_name='ai_reports')
+    report_content = models.JSONField(default=dict)
+    report_status = models.CharField(max_length=20, choices=REPORT_STATUSES, default='pending_review')
+    generated_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='reviewed_ai_reports')
+
+    class Meta:
+        ordering = ['-generated_at', '-id']
+
+
+class WellnessSummary(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wellness_summaries')
+    summary_period = models.CharField(max_length=40)
+    sleep_summary = models.TextField(blank=True)
+    activity_summary = models.TextField(blank=True)
+    sensor_summary = models.TextField(blank=True)
+    generated_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-generated_at', '-id']
+
+
+class WellnessAuditLog(models.Model):
+    """Records who viewed or changed private wellness data, and when."""
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='wellness_actions')
+    subject = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='wellness_audit_entries')
+    action = models.CharField(max_length=60)
+    detail = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']

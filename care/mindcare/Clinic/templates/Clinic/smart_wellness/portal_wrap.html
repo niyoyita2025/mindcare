@@ -1,0 +1,9 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% load static %}
+{% block title %}Smart Wellness · {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/mental-tests.css' %}">{% endblock %}
+{% block portal_content %}
+<div class="mt-page">
+  {% include body %}
+</div>
+{% endblock %}

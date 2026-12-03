@@ -1,0 +1,32 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-microchip" aria-hidden="true"></i> IoT</span>
+  <h1>IoT Device Management</h1>
+  <p>Connection status, permission and sync health for devices clients have connected. Readings are not shown here.</p>
+</header>
+
+<section class="portal-panel" style="margin-top:1rem">
+  <div class="portal-panel-head"><h2>Devices</h2><span class="portal-muted">{{ devices|length }} shown · {{ error_count }} with sync problems</span></div>
+  <div class="portal-panel-body">
+    {% if devices %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>Client</th><th>Device</th><th>Status</th><th>Permission</th><th>Last sync</th><th>Sync message</th></tr></thead>
+        <tbody>
+        {% for device in devices %}
+          <tr>
+            <td>{{ device.user.get_full_name|default:device.user.username }}</td>
+            <td>{{ device.get_device_type_display }}{% if device.is_simulated %} <span class="portal-status requested">Simulated</span>{% endif %}</td>
+            <td>{{ device.get_connection_status_display }}</td>
+            <td>{{ device.get_consent_status_display }}</td>
+            <td>{% if device.last_sync_at %}{{ device.last_sync_at|date:'M j, Y H:i' }}{% else %}Never{% endif %}</td>
+            <td>{{ device.last_sync_error|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="portal-empty">No devices connected yet.</p>
+    {% endif %}
+  </div>
+</section>

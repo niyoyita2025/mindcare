@@ -2,6 +2,7 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
 from . import views_mental_tests as mt
+from . import views_smart_wellness as sw
 
 urlpatterns = [
     path('', views.startpage, name='startpage'),
@@ -86,4 +87,8 @@ urlpatterns = [
     path('admin/mental-tests/<int:test_id>/questions/', mt.admin_mental_test_questions, name='admin_mental_test_questions'),
     path('admin/mental-tests/<int:test_id>/preview/', mt.admin_mental_test_preview, name='admin_mental_test_preview'),
     path('admin/mental-tests/results/', mt.admin_mental_test_results, name='admin_mental_test_results'),
+    # Smart Wellness (client consent and devices; administrator device and sensor monitoring)
+    path('wellness/monitoring/', sw.smart_wellness, name='smart_wellness'),
+    path('admin/iot/devices/', sw.admin_iot_devices, name='admin_iot_devices'),
+    path('admin/iot/monitoring/', sw.admin_sensor_monitoring, name='admin_sensor_monitoring'),
 ]

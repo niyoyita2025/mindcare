@@ -1,0 +1,41 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Sensor monitoring</span>
+  <h1>Sensor Data Monitoring</h1>
+  <p>Counts of stored and rejected readings, and the audit trail of who viewed or changed wellness data. Individual readings are visible only to the client.</p>
+</header>
+
+<div class="portal-grid metrics" style="margin-top:1rem">
+  <div class="portal-stat"><span class="stat-label">Devices</span><strong>{{ device_total }}</strong><small>{{ simulated_total }} simulated (development)</small></div>
+</div>
+
+<section class="portal-panel" style="margin-top:1rem">
+  <div class="portal-panel-head"><h2>Readings by type</h2></div>
+  <div class="portal-panel-body">
+    {% if rows %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>Measurement</th><th>Valid</th><th>Rejected</th></tr></thead>
+        <tbody>{% for row in rows %}<tr><td>{{ row.label }}</td><td>{{ row.valid|default:0 }}</td><td>{{ row.rejected|default:0 }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="portal-empty">No readings stored yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="portal-panel" style="margin-top:1rem">
+  <div class="portal-panel-head"><h2>Audit trail</h2></div>
+  <div class="portal-panel-body">
+    {% if audit_entries %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+        <tbody>{% for entry in audit_entries %}<tr><td>{{ entry.created_at|date:'M j, Y H:i' }}</td><td>{{ entry.actor.username|default:"—" }}</td><td>{{ entry.action }}</td><td>{{ entry.detail|default:"—" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="portal-empty">No entries yet.</p>
+    {% endif %}
+  </div>
+</section>

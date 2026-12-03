@@ -1,0 +1,139 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Smart Wellness</span>
+  <h1>My Smart Wellness</h1>
+  <p>Choose what you share, connect a device, and see your readings. You decide what is collected, and you can revoke access or delete data at any time.</p>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+<div class="mt-disclaimer"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> Sensor readings describe body signals only. They do not diagnose depression, anxiety, PTSD or any other condition. Talk to a qualified professional about what you notice.</div>
+
+<section class="portal-panel" style="margin-top:1rem" aria-labelledby="sw-consent">
+  <div class="portal-panel-head"><h2 id="sw-consent">Data-sharing choices</h2></div>
+  <div class="portal-panel-body">
+    <form method="post" action="{% url 'smart_wellness' %}">{% csrf_token %}
+      <input type="hidden" name="action" value="consents">
+      {% for key, label, is_on in categories %}
+        <label style="display:block;margin:.35rem 0"><input type="checkbox" name="categories" value="{{ key }}" {% if is_on %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+      <p class="mt-empty" style="text-align:left">Nothing is collected unless you tick it. Unticking a category revokes permission for it.</p>
+      <button class="mt-btn" type="submit">Save choices</button>
+    </form>
+  </div>
+</section>
+
+<section class="portal-panel" style="margin-top:1rem" aria-labelledby="sw-devices">
+  <div class="portal-panel-head"><h2 id="sw-devices">Connected devices</h2></div>
+  <div class="portal-panel-body">
+    {% if devices %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>Device</th><th>Status</th><th>Permission</th><th>Last sync</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for device in devices %}
+          <tr>
+            <td>{{ device.get_device_type_display }}{% if device.manufacturer %} · {{ device.manufacturer }}{% endif %}{% if device.is_simulated %} <span class="portal-status requested">Simulated (development)</span>{% endif %}</td>
+            <td><span class="portal-status">{{ device.get_connection_status_display }}</span></td>
+            <td>{{ device.get_consent_status_display }}</td>
+            <td>{% if device.last_sync_at %}{{ device.last_sync_at|date:'M j, Y H:i' }}{% else %}Never{% endif %}{% if device.last_sync_error %}<br><small class="portal-muted">{{ device.last_sync_error }}</small>{% endif %}</td>
+            <td>
+              <form method="post" action="{% url 'smart_wellness' %}" style="display:inline">{% csrf_token %}<input type="hidden" name="device_id" value="{{ device.id }}">
+                {% if device.connection_status == 'connected' %}
+                  <button name="action" value="disconnect" class="mt-btn-light" type="submit">Disconnect</button>
+                  <button name="action" value="sync" class="mt-btn-light" type="submit">Sync now</button>
+                {% else %}
+                  <button name="action" value="reconnect" class="mt-btn-light" type="submit">Reconnect</button>
+                {% endif %}
+                {% if device.consent_status == 'granted' %}<button name="action" value="revoke" class="mt-btn-light" type="submit">Revoke permission</button>{% endif %}
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="mt-empty">No devices connected.</p>
+    {% endif %}
+
+    <h3 style="margin-top:1rem">Connect a device</h3>
+    {% if simulation_allowed %}
+      <p class="mt-empty" style="text-align:left">Development mode: this creates a simulated device that produces test readings only.</p>
+      <form method="post" action="{% url 'smart_wellness' %}">{% csrf_token %}
+        <input type="hidden" name="action" value="connect">
+        <p><label>Device type <select name="device_type">{% for value, text in device_types %}<option value="{{ value }}">{{ text }}</option>{% endfor %}</select></label></p>
+        <p><label>Manufacturer <input type="text" name="manufacturer" maxlength="80"></label></p>
+        <p><label>Name <input type="text" name="label" maxlength="120" placeholder="e.g. Test watch"></label></p>
+        <p>Share:</p>
+        {% for key, label, is_on in categories %}
+          <label style="display:block;margin:.25rem 0"><input type="checkbox" name="categories" value="{{ key }}" checked> {{ label }}</label>
+        {% endfor %}
+        <button class="mt-btn" type="submit"><i class="fa-solid fa-link" aria-hidden="true"></i> Connect device</button>
+      </form>
+    {% else %}
+      <p class="mt-empty" style="text-align:left">Device integrations are not available yet. Your data-sharing choices above are saved and will apply once a device is connected.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="portal-panel" style="margin-top:1rem" aria-labelledby="sw-latest">
+  <div class="portal-panel-head"><h2 id="sw-latest">Latest readings</h2></div>
+  <div class="portal-panel-body">
+    <p>{{ summary }}</p>
+    {% if latest_rows %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>Measurement</th><th>Latest value</th><th>Recorded</th><th>Source</th></tr></thead>
+        <tbody>
+        {% for row in latest_rows %}
+          <tr>
+            <td>{{ row.label }}</td>
+            {% if row.latest %}
+              <td>{{ row.latest.measurement_value }} {{ row.latest.unit }}</td>
+              <td>{{ row.latest.recorded_at|date:'M j, Y H:i' }}</td>
+              <td>{{ row.latest.get_source_display }}</td>
+            {% else %}
+              <td colspan="3" class="portal-muted">No readings yet</td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="mt-empty">Choose at least one category above to see readings here.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="portal-panel" style="margin-top:1rem" aria-labelledby="sw-delete">
+  <div class="portal-panel-head"><h2 id="sw-delete">Delete collected data</h2></div>
+  <div class="portal-panel-body">
+    <p class="mt-empty" style="text-align:left">Deleting removes stored readings permanently. It cannot be undone.</p>
+    <form method="post" action="{% url 'smart_wellness' %}" onsubmit="return confirm('Delete the selected readings permanently?');">{% csrf_token %}
+      <input type="hidden" name="action" value="delete_data">
+      <select name="scope">
+        <option value="all">All my readings</option>
+        <option value="category">One measurement type</option>
+      </select>
+      <select name="category">{% for key, label, is_on in categories %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+      <button class="mt-btn-light" type="submit">Delete</button>
+    </form>
+  </div>
+</section>
+
+<section class="portal-panel" style="margin-top:1rem" aria-labelledby="sw-recent">
+  <div class="portal-panel-head"><h2 id="sw-recent">Recent readings</h2></div>
+  <div class="portal-panel-body">
+    {% if recent %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>Measurement</th><th>Value</th><th>Recorded</th></tr></thead>
+        <tbody>{% for m in recent %}<tr><td>{{ m.get_measurement_type_display }}</td><td>{{ m.measurement_value }} {{ m.unit }}</td><td>{{ m.recorded_at|date:'M j, Y H:i' }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="mt-empty">No readings yet.</p>
+    {% endif %}
+  </div>
+</section>
