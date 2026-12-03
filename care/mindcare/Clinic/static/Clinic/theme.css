@@ -24,9 +24,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   outline-offset: 2px;
 }
 
-.site-header { background: rgba(255,255,255,.94); border-color: var(--ui-line); box-shadow: 0 4px 18px rgba(31,61,75,.035); }
+.site-header { background: var(--mc-navy, #062B59); border-color: rgba(255,255,255,.08); box-shadow: 0 4px 18px rgba(6,43,89,.22); }
+.site-header-nav a { color: #e6eefb; }
+.site-header .site-account-menu { background: transparent; border: 0; box-shadow: none; }
+.site-header .site-account-menu > summary { background: transparent; border: 0; box-shadow: none; color: #e6eefb; font-weight: 600; font-size: .8rem; padding: .5rem .6rem; border-radius: 999px; }
+.site-header .site-account-menu > summary:hover { background: rgba(255,255,255,.12); color: #fff; }
+@media (min-width: 961px) { .site-header-inner { flex-wrap: nowrap; } .site-header-nav { flex-wrap: nowrap; } .site-header-nav a { font-size: .8rem; padding: .5rem .6rem; white-space: nowrap; } }
 .site-header-nav a { transition: color .16s ease, background-color .16s ease, transform .16s ease; }
-.site-header-nav a:hover { transform: translateY(-1px); color: var(--ui-primary); background: color-mix(in srgb, var(--ui-secondary) 72%, white); }
+.site-header-nav a:hover { transform: translateY(-1px); color: #fff; background: rgba(255,255,255,.12); }
 .site-header-nav a.site-nav-primary { box-shadow: 0 5px 14px color-mix(in srgb, var(--ui-primary) 20%, transparent); }
 .site-footer { background: linear-gradient(115deg, #123c67 0%, #155b75 50%, #263e70 100%); }
 .site-footer-main { grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(145px, .8fr)); gap: 2rem; padding-block: 3.25rem 2.5rem; }
@@ -76,7 +81,7 @@ thead th { color: var(--ui-muted); }
 tbody tr:hover { background: color-mix(in srgb, var(--ui-secondary) 18%, white); }
 hr { border: 0; border-top: 1px solid var(--ui-line); }
 .portal .messages, .portal-flashes p { border-radius: 8px; }
-.site-header { border-color: color-mix(in srgb, var(--ui-primary) 12%, var(--ui-line)); }
+.site-header { border-color: rgba(255,255,255,.08); }
 .site-header-nav a.site-nav-primary { background: linear-gradient(135deg, var(--ui-primary), color-mix(in srgb, var(--ui-primary) 74%, #123b40)); }
 .glass-card:nth-of-type(4n+2), .portal-section:nth-of-type(4n+2) { border-top: 3px solid color-mix(in srgb, var(--ui-gold) 68%, white); }
 .glass-card:nth-of-type(4n+3), .portal-section:nth-of-type(4n+3) { border-top: 3px solid color-mix(in srgb, var(--ui-lilac) 55%, white); }
