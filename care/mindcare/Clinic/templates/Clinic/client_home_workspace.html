@@ -2,62 +2,91 @@
 {% load static %}
 {% block title %}Dashboard · {{ website_settings.clinic_name }}{% endblock %}
 {% block extra_css %}{{ block.super }}<style>
-.cd-hero{position:relative;overflow:hidden;border-radius:16px;padding:2rem 2.2rem;background:linear-gradient(120deg,#0b3d8c 0%,#1d6fe0 100%);color:#fff;margin-bottom:1.1rem}
-.cd-hero h1{margin:0 0 .4rem;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15}
-.cd-hero p{margin:0 0 1.1rem;opacity:.92;max-width:560px}
-.cd-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.1rem;border-radius:999px;background:#fff;color:#0b3d8c;font-weight:700;text-decoration:none}
+.cd{--cd-blue:#1d4f9e;--cd-blue-2:#1d6fe0;--cd-green:#15803d;--cd-line:#e3e9f2;--cd-ink:#102a50;--cd-mute:#5b6b82}
+.cd-hero{position:relative;overflow:hidden;border-radius:16px;min-height:200px;padding:2rem 2.2rem;margin-bottom:1.1rem;color:#fff;background:linear-gradient(110deg,rgba(11,61,140,.95) 0%,rgba(29,111,224,.78) 55%,rgba(29,111,224,.35) 100%)}
+.cd-hero.has-photo{background-size:cover;background-position:center;background-image:linear-gradient(110deg,rgba(11,61,140,.95) 0%,rgba(29,111,224,.7) 55%,rgba(29,111,224,.25) 100%),var(--cd-photo)}
+.cd-hero h1{margin:0 0 .45rem;font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.15;max-width:520px}
+.cd-hero p{margin:0 0 1.2rem;opacity:.95;max-width:520px}
+.cd-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.15rem;border-radius:999px;background:#fff;color:var(--cd-blue);font-weight:700;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.cd-btn:hover,.cd-btn:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.18);outline:none}
 .cd-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.85rem;margin-bottom:1.1rem}
-.cd-stat{background:#fff;border:1px solid #e3e9f2;border-radius:14px;padding:1rem 1.05rem;box-shadow:0 4px 14px rgba(16,42,80,.06);text-decoration:none;color:#102a50;display:block}
-.cd-stat i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:#1d6fe0;margin-bottom:.55rem}
-.cd-stat small{display:block;color:#5b6b82;font-size:.8rem}
-.cd-stat strong{display:block;font-size:1.6rem;margin:.1rem 0}
-.cd-stat span{color:#1d6fe0;font-size:.8rem;font-weight:600}
+.cd-stat{display:flex;gap:.8rem;align-items:flex-start;background:#fff;border:1px solid var(--cd-line);border-radius:14px;padding:1rem;box-shadow:0 4px 14px rgba(16,42,80,.06);text-decoration:none;color:var(--cd-ink);transition:transform .15s ease,box-shadow .15s ease;min-width:0}
+.cd-stat:hover,.cd-stat:focus-visible{transform:translateY(-2px);box-shadow:0 10px 22px rgba(16,42,80,.12);outline:none}
+.cd-ico{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1.05rem}
+.cd-ico.blue{background:var(--cd-blue-2)}.cd-ico.green{background:#16a34a}.cd-ico.violet{background:#7c3aed}.cd-ico.teal{background:#0d9488}.cd-ico.amber{background:#f59e0b}
+.cd-stat small{display:block;color:var(--cd-mute);font-size:.78rem;line-height:1.3}
+.cd-stat strong{display:block;font-size:1.5rem;margin:.1rem 0 .1rem}
+.cd-stat span.more{color:var(--cd-blue-2);font-size:.78rem;font-weight:600}
 .cd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
-.cd-card{background:#fff;border:1px solid #e3e9f2;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(16,42,80,.06);display:flex;flex-direction:column}
-.cd-card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.8rem 1rem;background:#1d4f9e;color:#fff}
-.cd-card-head h2{margin:0;font-size:.95rem}
-.cd-card-head a{color:#dbe9ff;font-size:.8rem;text-decoration:none}
-.cd-card-body{padding:.9rem 1rem;flex:1}
-.cd-row{display:flex;justify-content:space-between;gap:.6rem;padding:.55rem 0;border-bottom:1px solid #eef2f8}
+.cd-card{background:#fff;border:1px solid var(--cd-line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(16,42,80,.06);display:flex;flex-direction:column;min-width:0}
+.cd-card-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.75rem 1rem;background:var(--cd-blue);color:#fff}
+.cd-card-head h2{margin:0;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+.cd-card-head a{color:#dbe9ff;font-size:.8rem;text-decoration:none;white-space:nowrap}
+.cd-card-body{padding:.9rem 1rem;flex:1;min-width:0}
+.cd-row{display:flex;justify-content:space-between;gap:.6rem;padding:.6rem 0;border-bottom:1px solid #eef2f8;align-items:center}
 .cd-row:last-child{border-bottom:0}
-.cd-row small{display:block;color:#5b6b82}
-.cd-pill{font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:999px;background:#fde8e8;color:#b42318;white-space:nowrap;align-self:center}
-.cd-pill.ok{background:#e3f6ea;color:#15803d}
+.cd-row strong{color:var(--cd-ink);font-size:.92rem;display:block;overflow-wrap:anywhere}
+.cd-row small{display:block;color:var(--cd-mute);font-size:.8rem;overflow-wrap:anywhere}
+.cd-pill{font-size:.72rem;font-weight:700;padding:.22rem .6rem;border-radius:999px;background:#fde8e8;color:#b42318;white-space:nowrap;text-decoration:none}
+.cd-pill.ok{background:#e3f6ea;color:var(--cd-green)}
+.cd-pill.info{background:#e8f1fd;color:var(--cd-blue-2)}
+.cd-appt{display:flex;gap:1rem;align-items:center}
+.cd-date{flex:0 0 74px;height:80px;border-radius:12px;background:var(--cd-blue-2);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cd-date b{font-size:1.5rem;line-height:1}
+.cd-date span{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.cd-ring-wrap{display:flex;gap:1rem;align-items:center}
+.cd-ring{flex:0 0 118px;height:118px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--cd-green) calc(var(--pct) * 1%),#e6ecf3 0)}
+.cd-ring span{width:88px;height:88px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:var(--cd-ink)}
+.cd-check{list-style:none;padding:0;margin:0;display:grid;gap:.5rem;font-size:.88rem;color:var(--cd-ink)}
+.cd-check li{display:flex;align-items:center;gap:.5rem}
+.cd-check i{color:var(--cd-green)}
+.cd-check li.todo i{color:#c3cbd7}
 .cd-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
-.cd-tile{border:1px solid #e3e9f2;border-radius:12px;padding:.8rem .5rem;text-align:center;text-decoration:none;color:#102a50;font-size:.8rem;font-weight:600}
-.cd-tile i{display:block;font-size:1.3rem;color:#1d6fe0;margin-bottom:.3rem}
-.cd-ring{width:110px;height:110px;border-radius:50%;margin:.2rem auto .6rem;display:grid;place-items:center;background:conic-gradient(#15803d var(--pct),#e6ecf3 0)}
-.cd-ring span{width:82px;height:82px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:1.25rem;color:#102a50}
-.cd-empty{color:#5b6b82;font-size:.9rem;margin:.4rem 0}
-.cd-crisis{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:#fdecec;border:1px solid #f5c2c2;border-radius:14px;padding:1rem 1.2rem;margin-top:1rem}
-.cd-crisis h2{margin:0 0 .25rem;color:#b42318;font-size:1.05rem}
-.cd-crisis p{margin:0;color:#6b2b2b;font-size:.9rem}
-.cd-crisis a{background:#d92d20;color:#fff;padding:.55rem 1rem;border-radius:999px;text-decoration:none;font-weight:700;white-space:nowrap}
-@media (max-width:1100px){.cd-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:680px){.cd-stats,.cd-grid,.cd-tiles{grid-template-columns:1fr 1fr}.cd-hero{padding:1.4rem}}
+.cd-tile{border-radius:12px;padding:.9rem .4rem;text-align:center;text-decoration:none;color:var(--cd-ink);font-size:.8rem;font-weight:600;transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:column;align-items:center;gap:.4rem;min-width:0}
+.cd-tile:hover,.cd-tile:focus-visible{transform:translateY(-2px);box-shadow:0 8px 16px rgba(16,42,80,.12);outline:none}
+.cd-tile i{font-size:1.4rem;color:var(--cd-blue-2)}
+.cd-tile.t1{background:linear-gradient(160deg,#e9f3ff,#d6e8ff)}.cd-tile.t2{background:linear-gradient(160deg,#eefbf3,#d7f4e2)}.cd-tile.t3{background:linear-gradient(160deg,#f3eeff,#e4dbff)}
+.cd-empty{color:var(--cd-mute);font-size:.9rem;margin:.3rem 0 .6rem}
+.cd-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.cd-crisis{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:linear-gradient(120deg,#fff1f1,#ffe4e4);border:1px solid #f5c2c2;border-radius:14px;padding:1.1rem 1.25rem;margin-top:1rem}
+.cd-crisis h2{margin:0 0 .3rem;color:#b42318;font-size:1.05rem;display:flex;align-items:center;gap:.5rem}
+.cd-crisis p{margin:0;color:#6b2b2b;font-size:.9rem;max-width:560px}
+.cd-crisis a{background:#d92d20;color:#fff;padding:.6rem 1.1rem;border-radius:999px;text-decoration:none;font-weight:700;white-space:nowrap}
+.cd-crisis a:focus-visible,.cd-quick a:focus-visible,.cd-row a:focus-visible,.cd-card-head a:focus-visible{outline:3px solid var(--cd-blue-2);outline-offset:2px}
+@media (max-width:1180px){.cd-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.cd-stats,.cd-grid,.cd-quick{grid-template-columns:1fr}.cd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.cd-hero{padding:1.4rem 1.2rem;min-height:0}.cd-ring-wrap{flex-direction:column;align-items:center}}
+@media (max-width:420px){.cd-stat{padding:.8rem}.cd-stat strong{font-size:1.25rem}.cd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>{% endblock %}
 {% block portal_content %}
-<div class="client-dashboard">
-  <header class="cd-hero">
+<div class="client-dashboard cd">
+  <header class="cd-hero{% if hero_image %} has-photo{% endif %}"{% if hero_image %} style="--cd-photo:url('{{ hero_image.image.url }}')"{% endif %}>
     <h1>Take care of your mind…</h1>
     <p>Welcome back, {{ request.user.first_name|default:request.user.username }}. You are not alone. We are here to support you.</p>
     <a class="cd-btn" href="{% url 'appointments' %}#new-appointment"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book an appointment</a>
   </header>
 
   <section class="cd-stats" aria-label="Your summary">
-    <a class="cd-stat" href="{% url 'appointments' %}"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><small>Upcoming appointments</small><strong>{% if latest_appointment %}1{% else %}0{% endif %}</strong><span>View details →</span></a>
-    <a class="cd-stat" href="{% url 'client_assignments' %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i><small>Pending assignments</small><strong>{{ assignments|length }}</strong><span>View tasks →</span></a>
-    <a class="cd-stat" href="{% url 'client_assessments' %}"><i class="fa-regular fa-clipboard" aria-hidden="true"></i><small>Assessments taken</small><strong>{{ assessment_count }}</strong><span>View results →</span></a>
-    <a class="cd-stat" href="{% url 'contact' %}"><i class="fa-regular fa-message" aria-hidden="true"></i><small>Unread messages</small><strong>{{ unread_messages }}</strong><span>Open inbox →</span></a>
-    <a class="cd-stat" href="{% url 'client_wellness' %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><small>Check-ins this week</small><strong>{{ wellness_checkins|length }}/7</strong><span>Open check-in →</span></a>
+    <a class="cd-stat" href="{% url 'appointments' %}"><span class="cd-ico blue"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span><div><small>Upcoming appointments</small><strong>{% if latest_appointment %}1{% else %}0{% endif %}</strong><span class="more">View details →</span></div></a>
+    <a class="cd-stat" href="{% url 'client_assignments' %}"><span class="cd-ico green"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><div><small>Pending assignments</small><strong>{{ assignments|length }}</strong><span class="more">View tasks →</span></div></a>
+    <a class="cd-stat" href="{% url 'client_assessments' %}"><span class="cd-ico violet"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i></span><div><small>Assessments taken</small><strong>{{ assessment_count }}</strong><span class="more">View results →</span></div></a>
+    <a class="cd-stat" href="{% url 'contact' %}"><span class="cd-ico teal"><i class="fa-regular fa-message" aria-hidden="true"></i></span><div><small>Unread messages</small><strong>{{ unread_messages }}</strong><span class="more">Open inbox →</span></div></a>
+    <a class="cd-stat" href="{% url 'client_wellness' %}"><span class="cd-ico amber"><i class="fa-solid fa-star" aria-hidden="true"></i></span><div><small>Wellness progress</small><strong>{{ wellness_percent }}%</strong><span class="more">Open check-in →</span></div></a>
   </section>
 
   <div class="cd-grid">
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>My next appointment</h2><a href="{% url 'appointments' %}">View all →</a></div>
+    <section class="cd-card" aria-labelledby="cd-next">
+      <div class="cd-card-head"><h2 id="cd-next"><i class="fa-regular fa-calendar" aria-hidden="true"></i> My next appointment</h2><a href="{% url 'appointments' %}">View all →</a></div>
       <div class="cd-card-body">
         {% if latest_appointment %}
-          <div class="cd-row"><div><strong>{{ latest_appointment.title }}</strong><small>{{ latest_appointment.clinician }}</small><small>{{ latest_appointment.date|date:'l, F j' }} · {{ latest_appointment.time|time:'g:i A' }}</small></div><span class="cd-pill {% if latest_appointment.status == 'confirmed' %}ok{% endif %}">{{ latest_appointment.get_status_display }}</span></div>
+          <div class="cd-appt">
+            <div class="cd-date"><b>{{ latest_appointment.date|date:'d' }}</b><span>{{ latest_appointment.date|date:'M' }}</span></div>
+            <div>
+              <strong>{{ latest_appointment.title }}</strong>
+              <small>{{ latest_appointment.clinician }}</small>
+              <small>{{ latest_appointment.date|date:'l' }} · {{ latest_appointment.time|time:'g:i A' }}</small>
+              <span class="cd-pill {% if latest_appointment.status == 'confirmed' %}ok{% else %}info{% endif %}" style="display:inline-block;margin-top:.4rem">{{ latest_appointment.get_status_display }}</span>
+            </div>
+          </div>
         {% else %}
           <p class="cd-empty">You do not have an upcoming session yet.</p>
           <a class="portal-button primary" href="{% url 'appointments' %}#new-appointment">Request an appointment</a>
@@ -65,79 +94,99 @@
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>My assignments</h2><a href="{% url 'client_assignments' %}">View all →</a></div>
+    <section class="cd-card" aria-labelledby="cd-assign">
+      <div class="cd-card-head"><h2 id="cd-assign"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> My assignments</h2><a href="{% url 'client_assignments' %}">View all →</a></div>
       <div class="cd-card-body">
         {% for assignment in assignments|slice:":4" %}
-          <div class="cd-row"><div><strong>{{ assignment.title }}</strong><small>{% if assignment.due_date %}Complete before {{ assignment.due_date|date:'M j, Y' }}{% else %}No deadline{% endif %}</small></div><a class="cd-pill" href="{% url 'client_assignment' assignment.id %}">Pending</a></div>
+          <div class="cd-row">
+            <div><strong>{{ assignment.title }}</strong><small>{% if assignment.due_date %}Complete before {{ assignment.due_date|date:'M j, Y' }}{% else %}No deadline{% endif %}</small></div>
+            <a class="cd-pill" href="{% url 'client_assignment' assignment.id %}">Pending</a>
+          </div>
         {% empty %}
           <p class="cd-empty">No assignments right now.</p>
         {% endfor %}
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>Wellness progress</h2><a href="{% url 'client_wellness' %}">Open →</a></div>
-      <div class="cd-card-body" style="text-align:center">
-        <div class="cd-ring" style="--pct:{{ wellness_percent }}%"><span>{{ wellness_percent }}%</span></div>
-        <p class="cd-empty">Check-ins this week. Each daily check-in helps you see your progress.</p>
+    <section class="cd-card" aria-labelledby="cd-wellness">
+      <div class="cd-card-head"><h2 id="cd-wellness"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Wellness progress</h2><a href="{% url 'client_wellness' %}">Open →</a></div>
+      <div class="cd-card-body">
+        <div class="cd-ring-wrap">
+          <div class="cd-ring" style="--pct:{{ wellness_percent }}"><span>{{ wellness_percent }}%</span></div>
+          <ul class="cd-check">
+            <li class="{% if today_checkin %}done{% else %}todo{% endif %}"><i class="fa-solid {% if today_checkin %}fa-circle-check{% else %}fa-circle{% endif %}" aria-hidden="true"></i> Today's mood check-in</li>
+            <li class="{% if assessment_count %}done{% else %}todo{% endif %}"><i class="fa-solid {% if assessment_count %}fa-circle-check{% else %}fa-circle{% endif %}" aria-hidden="true"></i> Assessment taken</li>
+            <li class="{% if completed_assignments %}done{% else %}todo{% endif %}"><i class="fa-solid {% if completed_assignments %}fa-circle-check{% else %}fa-circle{% endif %}" aria-hidden="true"></i> Assignment submitted</li>
+          </ul>
+        </div>
+        <p class="cd-empty" style="margin-top:.8rem">Check-ins this week: {{ wellness_checkins|length }} of 7.</p>
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>Messages</h2><a href="{% url 'contact' %}">View all →</a></div>
+    <section class="cd-card" aria-labelledby="cd-messages">
+      <div class="cd-card-head"><h2 id="cd-messages"><i class="fa-regular fa-message" aria-hidden="true"></i> Messages</h2><a href="{% url 'contact' %}">View all →</a></div>
       <div class="cd-card-body">
         {% for message in recent_messages %}
-          <div class="cd-row"><div><strong>{{ message.sender.get_full_name|default:message.sender.username }}</strong><small>{{ message.content|truncatechars:70 }}</small></div><small>{{ message.created_at|date:'M j' }}</small></div>
+          <div class="cd-row">
+            <div><strong>{{ message.sender.get_full_name|default:message.sender.username }}</strong><small>{{ message.content|truncatechars:70 }}</small></div>
+            <small>{{ message.created_at|date:'M j' }}</small>
+          </div>
         {% empty %}
           <p class="cd-empty">No messages yet. Your care team will reply here.</p>
         {% endfor %}
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>Health &amp; wellness resources</h2><a href="{% url 'resources' %}">View all →</a></div>
+    <section class="cd-card" aria-labelledby="cd-resources">
+      <div class="cd-card-head"><h2 id="cd-resources"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Health &amp; wellness resources</h2><a href="{% url 'resources' %}">View all →</a></div>
       <div class="cd-card-body">
         <div class="cd-tiles">
-          <a class="cd-tile" href="{% url 'resources' %}"><i class="fa-solid fa-brain" aria-hidden="true"></i>Mental health tips</a>
-          <a class="cd-tile" href="{% url 'resources' %}"><i class="fa-solid fa-leaf" aria-hidden="true"></i>Stress relief</a>
-          <a class="cd-tile" href="{% url 'resources' %}"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i>Healthy lifestyle</a>
+          <a class="cd-tile t1" href="{% url 'resources' %}"><i class="fa-solid fa-brain" aria-hidden="true"></i>Mental health tips</a>
+          <a class="cd-tile t2" href="{% url 'resources' %}"><i class="fa-solid fa-spa" aria-hidden="true"></i>Stress relief techniques</a>
+          <a class="cd-tile t3" href="{% url 'resources' %}"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i>Healthy lifestyle guide</a>
         </div>
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>Announcements</h2><a href="{% url 'dashboard' %}#announcements">View all →</a></div>
+    <section class="cd-card" aria-labelledby="cd-announce">
+      <div class="cd-card-head"><h2 id="cd-announce"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Announcements</h2><a href="{% url 'dashboard' %}#announcements">View all →</a></div>
       <div class="cd-card-body">
         {% for announcement in announcements %}
-          <div class="cd-row"><div><strong>{{ announcement.title }}</strong><small>{{ announcement.body|truncatechars:70 }}</small></div><small>{{ announcement.published_at|date:'M j' }}</small></div>
+          <div class="cd-row">
+            <div><strong>{{ announcement.title }}</strong><small>{{ announcement.content|truncatechars:70 }}</small></div>
+            <div style="text-align:right">
+              {% if announcement.published_at and announcement.published_at >= recent_cutoff %}<span class="cd-pill info">New</span>{% endif %}
+              <small>{{ announcement.published_at|date:'M j'|default:'' }}</small>
+            </div>
+          </div>
         {% empty %}
           <p class="cd-empty">No announcements right now.</p>
         {% endfor %}
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>My forms</h2><a href="{% url 'client_forms' %}">View all →</a></div>
+    <section class="cd-card" aria-labelledby="cd-forms">
+      <div class="cd-card-head"><h2 id="cd-forms"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> My forms</h2><a href="{% url 'client_forms' %}">View all →</a></div>
       <div class="cd-card-body">
         {% for clinic_form in assigned_forms|slice:":4" %}
-          <div class="cd-row"><div><strong>{{ clinic_form.title }}</strong><small>{{ clinic_form.get_category_display }}</small></div>{% if not clinic_form.my_responses %}<a class="cd-pill" href="{% url 'submit_clinic_form' clinic_form.id %}">Open</a>{% else %}<span class="cd-pill ok">Completed</span>{% endif %}</div>
+          <div class="cd-row">
+            <div><strong>{{ clinic_form.title }}</strong><small>{{ clinic_form.get_category_display }}</small></div>
+            {% if not clinic_form.my_responses %}<a class="cd-pill" href="{% url 'submit_clinic_form' clinic_form.id %}">Open</a>{% else %}<span class="cd-pill ok">Completed</span>{% endif %}
+          </div>
         {% empty %}
           <p class="cd-empty">No forms have been shared with you.</p>
         {% endfor %}
       </div>
     </section>
 
-    <section class="cd-card">
-      <div class="cd-card-head"><h2>Quick links</h2></div>
+    <section class="cd-card" aria-labelledby="cd-quick">
+      <div class="cd-card-head"><h2 id="cd-quick"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Quick links</h2></div>
       <div class="cd-card-body">
         <div class="cd-tiles">
-          <a class="cd-tile" href="{% url 'appointments' %}"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>Book appointment</a>
-          <a class="cd-tile" href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>View forms</a>
-          <a class="cd-tile" href="{% url 'resources' %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Browse resources</a>
-          <a class="cd-tile" href="{% url 'contact' %}"><i class="fa-regular fa-message" aria-hidden="true"></i>Message clinician</a>
-          <a class="cd-tile" href="{% url 'client_help' %}"><i class="fa-solid fa-headset" aria-hidden="true"></i>Get help</a>
-          <a class="cd-tile" href="{% url 'client_wellness' %}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>Check-in</a>
+          <a class="cd-tile t1" href="{% url 'appointments' %}"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>Book appointment</a>
+          <a class="cd-tile t2" href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>View forms</a>
+          <a class="cd-tile t3" href="{% url 'resources' %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Browse resources</a>
+          <a class="cd-tile t1" href="{% url 'contact' %}"><i class="fa-regular fa-message" aria-hidden="true"></i>Chat with clinician</a>
         </div>
       </div>
     </section>
@@ -146,10 +195,10 @@
   {% if website_settings.urgent_help_published %}
   <section class="cd-crisis" aria-labelledby="crisis-title">
     <div>
-      <h2 id="crisis-title">{{ website_settings.urgent_help_heading }}</h2>
+      <h2 id="crisis-title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ website_settings.urgent_help_heading }}</h2>
       <p>{{ website_settings.urgent_help_message }}</p>
     </div>
-    <a href="tel:{{ website_settings.urgent_help_emergency_phone }}">{{ website_settings.urgent_help_emergency_label }}</a>
+    <a href="tel:{{ website_settings.urgent_help_emergency_phone }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ website_settings.urgent_help_emergency_label }}</a>
   </section>
   {% endif %}
 </div>

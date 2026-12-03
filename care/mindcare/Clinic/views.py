@@ -595,6 +595,7 @@ def dashboard(request):
     items = (user_items | targeted_items | shared_items).distinct()
 
     # Get recent announcements for this user
+    recent_cutoff = timezone.now() - timedelta(days=3)
     user_announcements = Announcement.objects.filter(
         Q(target_users=request.user) | Q(target_users__isnull=True),
         is_active=True
@@ -750,6 +751,8 @@ def dashboard(request):
             user=request.user, day__gte=today - timedelta(days=6), day__lte=today,
         ).order_by('day')),
         'wellness_percent': round(len(list(WellnessCheckIn.objects.filter(user=request.user, day__gte=today - timedelta(days=6), day__lte=today))) * 100 / 7),
+        'recent_cutoff': recent_cutoff,
+        'hero_image': HomeImage.objects.filter(is_active=True).order_by('display_order', 'id').first(),
         'announcements': user_announcements,
         'assigned_forms': assigned_forms,
         'journey_items': journey_items,
