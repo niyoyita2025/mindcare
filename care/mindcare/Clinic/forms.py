@@ -357,6 +357,7 @@ class DashboardContentForm(forms.ModelForm):
         self.fields['user'].queryset = User.objects.filter(is_superuser=False, is_staff=False)
         self.fields['target_users'].queryset = User.objects.filter(is_superuser=False, is_staff=False, is_active=True)
         self.fields['target_users'].required = False
+        self.fields['target_users'].widget = forms.CheckboxSelectMultiple()
         self.fields['target_users'].help_text = 'Select one or more clients, or use Share with all users.'
         self.fields['user'].required = False
         self.fields['user'].help_text = 'Leave blank for shared announcements available to all users.'

@@ -3,60 +3,103 @@
 {% block title %}Client forms · {{ website_settings.clinic_name }}{% endblock %}
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'Clinic/form-builder.css' %}">
+<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
 <style>
-  .form-actions,.form-row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
-  .form-row{padding:1rem 0;border-bottom:1px solid #e7eeeb}
-  .form-row:last-child{border-bottom:0}
-  .form-row h3{margin:.2rem 0;font-size:1rem;color:#294866}
-  .form-row p{margin:.35rem 0;color:#65798c;font-size:.84rem}
-  .form-row-actions form{display:inline-flex;margin:0}
-  .form-status{display:inline-flex;padding:.25rem .55rem;border-radius:999px;background:#fff3db;color:#946117;font-size:.72rem;font-weight:700}
-  .form-status.published{background:#e5f4ef;color:#247568}
-  .danger-button{background:#a9434b!important}
-  @media(max-width:780px){.portal-grid{grid-template-columns:1fr!important}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.af-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.1rem;align-items:start}
+.af-layout>section{margin-bottom:0}
+.af-form{display:grid;gap:1rem;padding:1.2rem}
+.af-field{display:grid;gap:.4rem;min-width:0}
+.af-field>label,.af-field>.af-label{font-size:.85rem;font-weight:700;color:#0B1F4D}
+.af-field input:not([type=checkbox]):not([type=file]),.af-field select,.af-field textarea{width:100%;border:1px solid #CFDCEE;border-radius:12px;background:#fff;color:#0B1F4D;font:inherit;font-size:.92rem;padding:.65rem .9rem}
+.af-field select:not([multiple]),.af-field input:not([type=checkbox]):not([type=file]){height:46px}
+.af-field select[multiple]{padding:.4rem}
+.af-field textarea{min-height:90px;resize:vertical}
+.af-field input[type=file]{padding:.6rem .8rem;font-size:.85rem}
+.af-field input[type=checkbox]{width:auto}
+.af-field small,.af-help{color:#5A6B85;font-size:.78rem}
+.af-field .field-errors{color:#C4404A;font-weight:600}
+.af-check{display:flex;align-items:center;gap:.5rem;font-weight:500;color:#44566F;font-size:.88rem}
+.af-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.af-actions button{height:44px;padding:0 1.1rem;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer}
+.af-btn-primary{background:#1F6FE5;color:#fff;box-shadow:0 8px 18px rgba(31,111,229,.22)}
+.af-btn-light{background:#fff;color:#0E4FB8;border:1px solid #CFDCEE!important}
+.af-list{padding:1rem 1.2rem;display:grid;gap:.9rem}
+.af-card{border:1px solid #DCE6F5;border-radius:14px;padding:1rem 1.1rem;background:#fff;box-shadow:0 4px 12px rgba(11,31,77,.04)}
+.af-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;flex-wrap:wrap}
+.af-card h3{margin:0;font-size:1.02rem;font-weight:800;color:#0B1F4D}
+.af-card p{margin:.4rem 0 0;color:#44566F;font-size:.86rem;line-height:1.55}
+.af-card .af-meta{margin-top:.5rem;color:#5A6B85;font-size:.8rem}
+.af-card-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.85rem;align-items:center}
+.af-card-actions form{margin:0}
+.af-card-actions .am-btn{height:36px;padding:0 .75rem;font-size:.8rem;border-radius:10px}
+.af-card-actions .af-danger{background:#FDECEC;color:#C4404A;border:1px solid #F6CACB}
+.af-empty{text-align:center;color:#5A6B85;padding:2rem 1rem}
+@media(max-width:1000px){.af-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.af-form{padding:1rem}.af-list{padding:.8rem}}
 </style>
 {% endblock %}
 {% block portal_content %}
-<main class="portal">
-  <header class="portal-header"><div><h1>Client forms</h1><p class="text-muted">Choose specific clients for a private form, or leave the client list empty to share it with everyone. Publishing makes it available on their dashboards.</p></div></header>
-  
+<div class="am-page">
+  <header class="am-head">
+    <div><h1>Client Forms</h1><p>Create forms with questions, share them with selected clients or everyone, and review responses.</p></div>
+  </header>
+
   {% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
-  <div class="portal-grid" style="grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr)">
-    <section class="portal-section">
-      <h2>{% if editing_form %}Edit form{% else %}Create a form{% endif %}</h2>
-      <form method="post" enctype="multipart/form-data" class="clinic-form-builder" novalidate>{% csrf_token %}{% if editing_form %}<input type="hidden" name="form_id" value="{{ editing_form.id }}">{% endif %}
+
+  <div class="af-layout">
+    <section class="am-card">
+      <div class="am-banner"><h2><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> {% if editing_form %}Edit form{% else %}Create a form{% endif %}</h2></div>
+      <form method="post" enctype="multipart/form-data" class="clinic-form-builder af-form" novalidate>{% csrf_token %}
+        {% if editing_form %}<input type="hidden" name="form_id" value="{{ editing_form.id }}">{% endif %}
         {% for field in form %}{% if field.name == 'questions_json' %}{{ field }}{% else %}
-          <p>{{ field.label_tag }} {{ field }}
-            {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+          <div class="af-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
             {% for error in field.errors %}<small class="field-errors" role="alert">{{ error }}</small>{% endfor %}
-          </p>
+          </div>
         {% endif %}{% endfor %}
-        <section class="form-question-builder"><header class="form-builder-heading"><div><h3>Questions</h3><p>Choose an answer format for each question. Add choices when using dropdown or choice answers.</p></div><button class="portal-button" id="add-form-question" type="button"><i class="fa-solid fa-plus"></i> Add question</button></header><div id="form-question-list" class="form-question-list"></div>{% for error in form.questions_json.errors %}<small class="field-errors" role="alert">{{ error }}</small>{% endfor %}</section>
+
+        <section class="form-question-builder"><header class="form-builder-heading"><div><h3>Questions</h3><p>Choose an answer format for each question. Add choices when using dropdown or choice answers.</p></div><button class="af-btn-light" id="add-form-question" type="button" style="height:40px;padding:0 .9rem;border-radius:10px;font-weight:700;cursor:pointer"><i class="fa-solid fa-plus"></i> Add question</button></header><div id="form-question-list" class="form-question-list"></div>{% for error in form.questions_json.errors %}<small class="field-errors" role="alert">{{ error }}</small>{% endfor %}</section>
+
         {% for error in form.non_field_errors %}<p class="field-errors" role="alert">{{ error }}</p>{% endfor %}
-        <div class="form-actions"><button type="submit" name="action" value="publish">Publish form</button><button type="submit" name="action" value="save_draft">Save as draft</button>{% if editing_form %}<a class="button-link" href="{% url 'admin_forms' %}">Cancel</a>{% endif %}</div>
+        <div class="af-actions">
+          <button type="submit" name="action" value="publish" class="af-btn-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish form</button>
+          <button type="submit" name="action" value="save_draft" class="af-btn-light"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Save as draft</button>
+          {% if editing_form %}<a class="am-btn am-btn-light" href="{% url 'admin_forms' %}">Cancel</a>{% endif %}
+        </div>
       </form>
     </section>
-    <section class="portal-section">
-      <h2>Published forms and responses</h2>
-      {% for clinic_form in clinic_forms %}
-        <article class="form-row">
-          <h3>{{ clinic_form.title }} <span class="form-status {% if clinic_form.is_published %}published{% endif %}">{% if clinic_form.is_published %}Published{% else %}Draft{% endif %}</span> {% if clinic_form.category %}<span class="text-muted" style="font-size:.7rem;">{{ clinic_form.get_category_display }}</span>{% endif %}</h3>
-          {% if clinic_form.description %}<p>{{ clinic_form.description|linebreaksbr }}</p>{% endif %}
-          {% if clinic_form.attachment %}<p>Client file: <a href="{{ clinic_form.attachment.url }}" target="_blank" rel="noopener">{{ clinic_form.attachment.name|cut:'clinic/forms/' }}</a></p>{% endif %}
-          <p>{{ clinic_form.fields.count }} questions · {{ clinic_form.responses.count }} responses · {% if not clinic_form.is_published %}Not visible until published{% elif clinic_form.assigned_users.exists %}Shared with {{ clinic_form.assigned_users.count }} selected client{{ clinic_form.assigned_users.count|pluralize }}{% else %}Available to all active clients{% endif %}</p>
-          <div class="form-row-actions">
-            <a class="button-link" href="{% url 'admin_forms' %}?edit={{ clinic_form.id }}">Edit</a>
-            <a class="button-link" href="{% url 'admin_form_preview' clinic_form.id %}">Preview</a>
-            <a class="button-link" href="{% url 'admin_form_responses' clinic_form.id %}">Review responses ({{ clinic_form.responses.count }})</a>
-            <form method="post">{% csrf_token %}<input type="hidden" name="form_id" value="{{ clinic_form.id }}"><input type="hidden" name="action" value="{% if clinic_form.is_published %}unpublish{% else %}share{% endif %}"><button type="submit">{% if clinic_form.is_published %}Unpublish{% else %}Publish form{% endif %}</button></form>
-            <form method="post" onsubmit="return confirm('Delete this form and its submitted responses?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="form_id" value="{{ clinic_form.id }}"><button type="submit" class="danger-button">Delete</button></form>
-          </div>
-        </article>
-      {% empty %}<p class="text-muted">No forms yet. Create a form and add questions to begin.</p>{% endfor %}
+
+    <section class="am-card">
+      <div class="am-banner"><h2><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Published forms and responses</h2><span class="am-count">{{ clinic_forms|length }} form{{ clinic_forms|length|pluralize }}</span></div>
+      <div class="af-list">
+        {% for clinic_form in clinic_forms %}
+          <article class="af-card">
+            <div class="af-card-head">
+              <h3>{{ clinic_form.title }}</h3>
+              <span class="am-pill {% if clinic_form.is_published %}ok{% else %}wait{% endif %}">{% if clinic_form.is_published %}Published{% else %}Draft{% endif %}</span>
+            </div>
+            {% if clinic_form.category %}<span class="am-pill info" style="margin-top:.5rem">{{ clinic_form.get_category_display }}</span>{% endif %}
+            {% if clinic_form.description %}<p>{{ clinic_form.description|linebreaksbr }}</p>{% endif %}
+            {% if clinic_form.attachment %}<p class="af-meta">Client file: <a href="{{ clinic_form.attachment.url }}" target="_blank" rel="noopener">{{ clinic_form.attachment.name|cut:'clinic/forms/' }}</a></p>{% endif %}
+            <p class="af-meta">{{ clinic_form.fields.count }} question{{ clinic_form.fields.count|pluralize }} · {{ clinic_form.responses.count }} response{{ clinic_form.responses.count|pluralize }} · {% if not clinic_form.is_published %}Not visible until published{% elif clinic_form.assigned_users.exists %}Shared with {{ clinic_form.assigned_users.count }} selected client{{ clinic_form.assigned_users.count|pluralize }}{% else %}Available to all active clients{% endif %}</p>
+            <div class="af-card-actions">
+              <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_forms' %}?edit={{ clinic_form.id }}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit</a>
+              <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_form_preview' clinic_form.id %}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Preview</a>
+              <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_form_responses' clinic_form.id %}"><i class="fa-regular fa-rectangle-list" aria-hidden="true"></i> Responses ({{ clinic_form.responses.count }})</a>
+              <form method="post">{% csrf_token %}<input type="hidden" name="form_id" value="{{ clinic_form.id }}"><input type="hidden" name="action" value="{% if clinic_form.is_published %}unpublish{% else %}share{% endif %}"><button type="submit" class="am-btn am-btn-sm {% if clinic_form.is_published %}am-btn-light{% else %}am-btn-primary{% endif %}">{% if clinic_form.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+              <form method="post" onsubmit="return confirm('Delete this form and its submitted responses?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="form_id" value="{{ clinic_form.id }}"><button type="submit" class="am-btn am-btn-sm af-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button></form>
+            </div>
+          </article>
+        {% empty %}
+          <div class="af-empty"><p>No forms yet. Create a form and add questions to begin.</p></div>
+        {% endfor %}
+      </div>
     </section>
   </div>
-</main>
+</div>
 {% endblock %}
 
 {% block extra_js %}{{ block.super }}<script src="{% static 'Clinic/form-builder.js' %}" defer></script>{% endblock %}
-
