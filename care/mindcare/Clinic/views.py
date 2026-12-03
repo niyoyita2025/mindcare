@@ -2832,10 +2832,24 @@ def admin_messages(request):
         item for item in staff_conversation_items(request.user)
         if item['is_archived'] == archived_view
     ]
+    if request.user.is_superuser:
+        visible_messages = Message.objects.filter(
+            Q(sender__is_staff=False, recipient__is_staff=True) | Q(sender__is_staff=True, recipient__is_staff=False)
+        )
+    else:
+        visible_messages = Message.objects.filter(Q(sender=request.user) | Q(recipient=request.user))
+    total_messages = visible_messages.count()
+    message_stats = {
+        'total': total_messages,
+        'unread': unread_messages,
+        'read': max(total_messages - unread_messages, 0),
+        'conversations': len(conversation_items),
+    }
     return render(request, 'Clinic/admin_inbox_workspace.html', {
         'conversation_items': conversation_items,
         'archived_view': archived_view,
         'unread_messages': unread_messages,
+        'message_stats': message_stats,
         'portal_active': 'messages',
     })
 
