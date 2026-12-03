@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from . import views
 from . import views_mental_tests as mt
 from . import views_smart_wellness as sw
+from . import views_ai_assistant as ai
 
 urlpatterns = [
     path('', views.startpage, name='startpage'),
@@ -91,4 +92,8 @@ urlpatterns = [
     path('wellness/monitoring/', sw.smart_wellness, name='smart_wellness'),
     path('admin/iot/devices/', sw.admin_iot_devices, name='admin_iot_devices'),
     path('admin/iot/monitoring/', sw.admin_sensor_monitoring, name='admin_sensor_monitoring'),
+    # MindCare AI Assistant (rule-based guidance; no external AI service)
+    path('assistant/', ai.assistant_page, name='ai_assistant'),
+    path('assistant/action/', ai.assistant_action, name='ai_assistant_action'),
+    path('admin/ai-assistant/', ai.admin_ai_assistant, name='admin_ai_assistant'),
 ]

@@ -1,0 +1,27 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-robot" aria-hidden="true"></i> AI Assistant</span>
+  <h1>AI Assistant Management</h1>
+  <p>Conversation totals and crisis flags for human review. Message text is not shown here; open the client's own conversation only through an authorised review process.</p>
+</header>
+
+<div class="portal-grid metrics" style="margin-top:1rem">
+  <div class="portal-stat"><span class="stat-label">Conversations</span><strong>{{ conversation_total }}</strong></div>
+  <div class="portal-stat"><span class="stat-label">Messages</span><strong>{{ message_total }}</strong></div>
+  <div class="portal-stat"><span class="stat-label">Crisis flags</span><strong>{{ flags|length }}</strong><small>most recent 200</small></div>
+</div>
+
+<section class="portal-panel" style="margin-top:1rem">
+  <div class="portal-panel-head"><h2>Crisis flags for review</h2></div>
+  <div class="portal-panel-body">
+    {% if flags %}
+    <div class="portal-table-wrap">
+      <table class="portal-table">
+        <thead><tr><th>When</th><th>Client</th><th>Detail</th></tr></thead>
+        <tbody>{% for flag in flags %}<tr><td>{{ flag.created_at|date:'M j, Y H:i' }}</td><td>{{ flag.subject.username|default:"—" }}</td><td>{{ flag.detail }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="portal-empty">No crisis flags.</p>
+    {% endif %}
+  </div>
+</section>

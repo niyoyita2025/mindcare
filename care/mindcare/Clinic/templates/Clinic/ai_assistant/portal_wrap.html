@@ -1,0 +1,22 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% load static %}
+{% block title %}MindCare AI Assistant · {{ website_settings.clinic_name }}{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/mental-tests.css' %}">
+<style>
+  .ai-chat { display:flex; flex-direction:column; gap:.6rem; max-width:760px; }
+  .ai-msg { padding:.7rem .9rem; border-radius:14px; max-width:88%; line-height:1.45; font-size:.92rem; white-space:pre-wrap; }
+  .ai-msg.assistant { background:#eef5fb; color:#0b2a4a; align-self:flex-start; border:1px solid #d6e6f3; }
+  .ai-msg.client { background:#0b2a4a; color:#fff; align-self:flex-end; }
+  .ai-msg small { display:block; font-size:.72rem; opacity:.75; margin-bottom:.2rem; }
+  .ai-replies { display:flex; flex-wrap:wrap; gap:.45rem; margin:.4rem 0 .8rem; }
+  .ai-replies button, .ai-replies a { border:1px solid #9fc3e0; background:#fff; color:#0b2a4a; border-radius:999px; padding:.45rem .85rem; font:inherit; font-size:.85rem; cursor:pointer; text-decoration:none; }
+  .ai-replies button:hover, .ai-replies a:hover { background:#eef5fb; }
+  .ai-typed { display:flex; gap:.5rem; }
+  .ai-typed input { flex:1; min-height:40px; border:1px solid #c9dbe9; border-radius:8px; padding:.5rem .7rem; font:inherit; }
+</style>
+{% endblock %}
+{% block portal_content %}
+<div class="mt-page">
+  {% include body %}
+</div>
+{% endblock %}

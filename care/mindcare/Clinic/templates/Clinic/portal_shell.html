@@ -117,6 +117,7 @@
         <a class="{% if portal_active == 'mental_tests_results' %}active{% endif %}" href="{% url 'admin_mental_test_results' %}"><i class="fa-solid fa-chart-column"></i> Assessment Results</a>
         <a class="{% if portal_active == 'iot_devices' %}active{% endif %}" href="{% url 'admin_iot_devices' %}"><i class="fa-solid fa-microchip"></i> IoT Device Management</a>
         <a class="{% if portal_active == 'sensor_monitoring' %}active{% endif %}" href="{% url 'admin_sensor_monitoring' %}"><i class="fa-solid fa-wave-square"></i> Sensor Data Monitoring</a>
+        <a class="{% if portal_active == 'ai_assistant_admin' %}active{% endif %}" href="{% url 'admin_ai_assistant' %}"><i class="fa-solid fa-robot"></i> AI Assistant Management</a>
         <a class="{% if portal_active == 'assignments' %}active{% endif %}" href="{% url 'admin_assignments' %}"><i class="fa-solid fa-list-check"></i> Assignments</a>
         <a class="{% if portal_active == 'announcements' %}active{% endif %}" href="{% url 'admin_announcements' %}"><i class="fa-solid fa-bullhorn"></i> Announcements</a>
         <a class="{% if portal_active == 'legal_documents' %}active{% endif %}" href="{% url 'admin_legal_documents' %}"><i class="fa-solid fa-scale-balanced"></i> Legal documents</a>
@@ -138,6 +139,7 @@
         <a class="{% if portal_active == 'mental_tests' %}active{% endif %}" href="{% url 'mental_tests' %}"><i class="fa-solid fa-clipboard-list"></i> Mental Health Tests</a>
         <a class="{% if portal_active == 'my_test_results' %}active{% endif %}" href="{% url 'my_test_results' %}"><i class="fa-solid fa-chart-line"></i> My Test Results</a>
         <a class="{% if portal_active == 'smart_wellness' %}active{% endif %}" href="{% url 'smart_wellness' %}"><i class="fa-solid fa-wave-square"></i> Smart Wellness</a>
+        <a class="{% if portal_active == 'ai_assistant' %}active{% endif %}" href="{% url 'ai_assistant' %}"><i class="fa-solid fa-robot"></i> AI Assistant</a>
         <a class="{% if portal_active == 'messages' %}active{% endif %}" href="{% url 'contact' %}"><i class="fa-regular fa-message"></i> Messages{% if unread_messages and message_alerts_enabled %}<span class="portal-status requested">{{ unread_messages }}</span>{% endif %}</a>
         <a class="{% if portal_active == 'resources' %}active{% endif %}" href="{% url 'resources' %}"><i class="fa-regular fa-folder-open"></i> Resources</a>
         <a class="{% if portal_active == 'forms' %}active{% endif %}" href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines"></i> My forms</a>

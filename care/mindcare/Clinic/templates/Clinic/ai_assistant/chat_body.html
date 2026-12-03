@@ -1,0 +1,38 @@
+<header class="mt-head">
+  <span class="mt-eyebrow"><i class="fa-solid fa-robot" aria-hidden="true"></i> AI Assistant</span>
+  <h1>MindCare AI Assistant</h1>
+  <p>Your Mental Wellness Companion. I guide you through published assessments. I never answer for you: you pick every answer with the buttons.</p>
+</header>
+
+{% if messages %}<div class="mt-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+<div class="mt-disclaimer"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> This assistant is not a clinician and does not diagnose or prescribe. {{ disclaimer }} {{ emergency_note }}</div>
+
+<div class="ai-chat" style="margin-top:1rem" aria-live="polite">
+  {% for item in chat_messages %}
+    <div class="ai-msg {{ item.sender }}">
+      <small>{% if item.sender == 'client' %}You{% elif item.sender == 'assistant' %}MindCare AI{% else %}System{% endif %}</small>{{ item.message }}
+    </div>
+  {% endfor %}
+</div>
+
+<div class="ai-replies" style="margin-top:.8rem" aria-label="Choices">
+  {% for reply in replies %}
+    {% if reply.url %}
+      <a href="{{ reply.url }}">{{ reply.label }}</a>
+    {% else %}
+      <form method="post" action="{% url 'ai_assistant_action' %}" style="display:inline">{% csrf_token %}
+        <input type="hidden" name="action" value="{{ reply.action }}">
+        {% if reply.value %}<input type="hidden" name="value" value="{{ reply.value }}">{% endif %}
+        <input type="hidden" name="label" value="{{ reply.label }}">
+        <button type="submit">{{ reply.label }}</button>
+      </form>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<form class="ai-typed" method="post" action="{% url 'ai_assistant_action' %}">{% csrf_token %}
+  <input type="text" name="message" maxlength="500" placeholder="Ask a question or type a message" aria-label="Type a message">
+  <button class="mt-btn" type="submit">Send</button>
+</form>
+<p class="mt-empty" style="text-align:left">Typed messages are not recorded as answers. Use the buttons to answer questions.</p>
