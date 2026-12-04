@@ -143,3 +143,13 @@ class AdminResultsTableTests(TestCase):
     def test_non_admin_cannot_open_results(self):
         self.client.force_login(self.alpha)
         self.assertNotEqual(self.client.get(self.url).status_code, 200)
+
+
+class ClientSidebarTests(TestCase):
+    def test_client_sidebar_has_no_separate_assessments_item(self):
+        user = User.objects.create_user(username='side-client', email='side@example.test', password=PASSWORD)
+        self.client.force_login(user)
+        response = self.client.get(reverse('dashboard'))
+        self.assertNotContains(response, '<i class="fa-regular fa-clipboard"></i> Assessments</a>')
+        # The self-check entry point still works for clients.
+        self.assertEqual(self.client.get(reverse('assessments')).status_code, 200)

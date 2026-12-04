@@ -277,3 +277,11 @@ html.js .site-prefs-apply { display: none; }
 .site-header .site-account-panel { color: var(--ui-ink, #263a30); }
 .site-header .site-account-panel a { color: var(--ui-ink, #263a30); }
 .site-header .site-account-signout { color: #b42318 !important; }
+
+/* Login: beside the language selector on wide screens, inside the menu on phones */
+.site-header-inner > .site-nav-login-desktop { order: 3; margin-left: .25rem; white-space: nowrap; }
+.site-nav-login-menu { display: none; }
+@media (max-width: 620px) {
+  .site-nav-login-desktop { display: none !important; }
+  .site-nav-login-menu { display: block; }
+}

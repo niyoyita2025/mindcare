@@ -134,7 +134,6 @@
       {% else %}
         <a class="{% if portal_active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
         <a class="{% if portal_active == 'appointments' %}active{% endif %}" href="{% url 'appointments' %}"><i class="fa-regular fa-calendar-check"></i> Appointments{% if unread_clinic_notifications %}<span class="portal-status requested">{{ unread_clinic_notifications }}</span>{% endif %}</a>
-        <a class="{% if portal_active == 'assessments' %}active{% endif %}" href="{% url 'assessments' %}"><i class="fa-regular fa-clipboard"></i> Assessments</a>
         <a class="{% if portal_active == 'results' %}active{% endif %}" href="{% url 'client_assessments' %}"><i class="fa-solid fa-list-check"></i> My assessment results</a>
         <a class="{% if portal_active == 'mental_tests' %}active{% endif %}" href="{% url 'mental_tests' %}"><i class="fa-solid fa-clipboard-list"></i> Mental Health Tests</a>
         <a class="{% if portal_active == 'my_test_results' %}active{% endif %}" href="{% url 'my_test_results' %}"><i class="fa-solid fa-chart-line"></i> My Test Results</a>

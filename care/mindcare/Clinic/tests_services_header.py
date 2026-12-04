@@ -41,9 +41,14 @@ class HeaderNavigationTests(TestCase):
         html = self.client.get(reverse('startpage')).content.decode()
         nav = html[html.index('id="site-main-nav"'):]
         nav = nav[:nav.index('</nav>')]
-        labels = ['>Home<', '>About Us<', '>Services<', '>Mental Health Assessments<', '>Forms<', '>Resources<', '>Login<']
+        labels = ['>About Us<', '>Services<', '>Mental Health Assessments<']
         positions = [nav.index(label) for label in labels]
         self.assertEqual(positions, sorted(positions))
+        for removed in ['>Home<', '>Forms<', '>Resources<']:
+            self.assertNotIn(removed, nav)
+        # Login sits beside the language selector, outside the nav.
+        self.assertIn('class="site-nav-login', html)
+        self.assertGreater(html.index('class="site-nav-login'), html.index('site-header-nav'))
 
     def test_tagline_is_shown_in_brand(self):
         self.assertContains(self.client.get(reverse('startpage')), 'A Safe Space to Heal, Grow and Thrive.')

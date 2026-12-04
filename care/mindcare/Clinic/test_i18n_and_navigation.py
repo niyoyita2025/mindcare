@@ -7,7 +7,7 @@ User = get_user_model()
 FAST_PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 
 PUBLIC_MENU_ORDER = [
-    'Home', 'Services', 'Forms', 'Resources', 'Login',
+    'About Us', 'Services', 'Mental Health Assessments',
 ]
 
 
@@ -73,7 +73,8 @@ class PublicMenuTests(TestCase):
         self.assertIn(f'href="{reverse("public_services")}"', html)
         self.assertIn(f'href="{reverse("login")}"', html)
         self.assertIn(f'href="{reverse("register")}"', html)
-        self.assertIn('#resources"', html)
+        self.assertNotIn('>Home</a>', html.split('id="site-main-nav"')[1].split('</nav>')[0])
+        self.assertIn('>Login</a>', html)
 
     def test_mobile_menu_toggle_is_present(self):
         html = self.client.get(reverse('public_about')).content.decode('utf-8')
