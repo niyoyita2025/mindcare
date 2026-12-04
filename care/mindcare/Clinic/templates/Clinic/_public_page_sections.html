@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Homepage sections in the order of the homepage structure brief. Every section is data-driven from the admin (Public Page Management); hidden or unpublished sections are simply not shown. #}
 {% if public_forms %}
 <section class="alt" id="public-forms"><div class="w"><h2>Available forms</h2><p class="sub">Quick, secure forms shared by the clinic.</p><div class="g3">
@@ -141,7 +142,7 @@
         {% if item.description %}<p>{{ item.description }}</p>{% endif %}
         {% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}
         <div class="svc-actions">
-          {% if item.slug %}<a class="svc-learn" href="{% url 'service_detail' item.slug %}">Learn More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+          {% if item.slug %}<a class="svc-learn" href="{% url 'service_detail' item.slug %}">{% trans 'Learn More' %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
         </div>
       </div>
     </article>{% endfor %}</div>

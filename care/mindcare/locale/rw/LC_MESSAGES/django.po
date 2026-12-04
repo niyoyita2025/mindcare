@@ -310,3 +310,138 @@ msgid ""
 "delivery to your inbox, so check your spam or junk folder if it does not "
 "arrive."
 msgstr "Serivisi ya imeri yakiriye ubutumwa. Kwakirwa ntibisobanura ko bugeze mu gasanduku kawe k'ubutumwa; reba mu bubiko bwa spam cyangwa junk niba butageze."
+
+msgid "Mental Health Assessments"
+msgstr "Isuzuma ry'ubuzima bwo mu mutwe"
+
+msgid "AI, IoT and ML"
+msgstr "AI, IoT na ML"
+
+msgid "A Safe Space to Heal, Grow and Thrive."
+msgstr "Ahantu hizewe ho gukira, gukura no gutera imbere."
+
+msgid "Online"
+msgstr "Kuri murongo"
+
+msgid "Logout"
+msgstr "Sohoka"
+
+msgid "My Profile"
+msgstr "Umwirondoro wanjye"
+
+msgid "My Dashboard"
+msgstr "Ikibaho cyanjye"
+
+msgid "My Appointments"
+msgstr "Gahunda zanjye"
+
+msgid "My Assessments"
+msgstr "Isuzuma ryanjye"
+
+msgid "My Results"
+msgstr "Ibisubizo byanjye"
+
+msgid "My Messages"
+msgstr "Ubutumwa bwanjye"
+
+msgid "Admin Dashboard"
+msgstr "Ikibaho cy'umuyobozi"
+
+msgid "Services management"
+msgstr "Gucunga serivisi"
+
+msgid "Book an Appointment"
+msgstr "Saba gahunda"
+
+msgid "Learn More"
+msgstr "Menya byinshi"
+
+msgid "All services"
+msgstr "Serivisi zose"
+
+msgid "Benefits"
+msgstr "Inyungu"
+
+msgid "About this service"
+msgstr "Ibyerekeye iyi serivisi"
+
+msgid "Who can access this service"
+msgstr "Ninde ushobora kubona iyi serivisi"
+
+msgid "How it works"
+msgstr "Uko bikora"
+
+msgid "Frequently asked questions"
+msgstr "Ibibazo bikunze kubazwa"
+
+msgid "Other services"
+msgstr "Izindi serivisi"
+
+msgid "Ready to book?"
+msgstr "Witeguye gusaba?"
+
+msgid "Choose a time that suits you. Your request is sent to the clinic, which will confirm it."
+msgstr "Hitamo igihe kikubereye. Icyifuzo cyawe cyoherezwa ku ivuriro, rikagipfirizaho."
+
+msgid "You will sign in first if you do not have an active session."
+msgstr "Uzabanza kwinjira niba udafite konti ikora."
+
+msgid "Have a question before booking? Reach the clinic team."
+msgstr "Ufite ikibazo mbere yo gusaba? Vugisha itsinda ry'ivuriro."
+
+msgid "Contact the clinic"
+msgstr "Twandikire ivuriro"
+
+msgid "Visit the service page"
+msgstr "Sura urupapuro rw'iyi serivisi"
+
+msgid "Services and specialties"
+msgstr "Serivisi n'ubuhanga bwihariye"
+
+msgid "Explore online mental health services, session types, and care pathways offered through MindCare Haven."
+msgstr "Shakisha serivisi z'ubuzima bwo mu mutwe kuri murandasi, ubwoko bw'ibiganiro n'inzira z'ubuvuzi zitangwa na MindCare Haven."
+
+msgid "No published services yet"
+msgstr "Nta serivisi zisohoka none"
+
+msgid "Services created and published by the administrator will appear here automatically."
+msgstr "Serivisi zashyizweho kandi zisohorwa n'umuyobozi zizagaragara hano mu buryo bwikora."
+
+msgid "Mental Health Assessment Center"
+msgstr "Ikigo cy'isuzuma ry'ubuzima bwo mu mutwe"
+
+msgid "Screening tools can support care planning, but they are not a definitive diagnosis."
+msgstr "Ibikoresho by'isuzuma bishobora gufasha gutegura ubuvuzi, ariko ntibisobanura indwara mu buryo busesuye."
+
+msgid "Choose a Test"
+msgstr "Hitamo isuzuma"
+
+msgid "Minimal, clinically structured tools with instant scoring. Log in if you want your results saved to your progress history."
+msgstr "Ibikoresho byoroheje, bitegurwa mu buryo bw'ubuvuzi, bitanga amanota ako kanya. Injira niba ushaka ko ibisubizo byawe bibikwa mu mateka yawe."
+
+msgid "Take Test"
+msgstr "Kora isuzuma"
+
+msgid "Log in to take this test"
+msgstr "Injira kugira ngo ukore iri suzuma"
+
+msgid "No assessments are available right now. Please check back soon."
+msgstr "Nta suzuma riboneka ubu. Ongera urebe vuba."
+
+msgid "Choose a test"
+msgstr "Hitamo isuzuma"
+
+msgid "Pick the screening that matches what you want to understand."
+msgstr "Hitamo isuzuma rihuye n'ibyo ushaka gusobanukirwa."
+
+msgid "Answer each question"
+msgstr "Subiza buri kibazo"
+
+msgid "Answers are scored immediately. Nothing is shared without your choice."
+msgstr "Ibisubizo bihita bitangwa amanota. Nta na kimwe gisangizwa utabyemeye."
+
+msgid "Review your result"
+msgstr "Suzuma igisubizo cyawe"
+
+msgid "Read the interpretation and next steps. Log in to keep a progress history."
+msgstr "Soma isobanura n'intambwe zikurikiraho. Injira kugira ngo ubike amateka y'iterambere ryawe."

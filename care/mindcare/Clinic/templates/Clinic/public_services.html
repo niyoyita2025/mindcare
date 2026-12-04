@@ -1,4 +1,5 @@
 {% extends 'Clinic/base.html' %}
+{% load i18n %}
 {% block title %}Services - {{ website_settings.clinic_name }}{% endblock %}
 {% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
 {% block extra_css %}{{ block.super }}<style>
@@ -8,8 +9,8 @@
 <main class="public-page">
   <section class="service-hero">
     <div class="public-wrap">
-      <h1>{% if services_section %}{{ services_section.heading }}{% else %}Services and specialties{% endif %}</h1>
-      <p>{% if services_section and services_section.description %}{{ services_section.description }}{% else %}Explore online mental health services, session types, and care pathways offered through MindCare Haven.{% endif %}</p>
+      <h1>{% if services_section %}{{ services_section.heading }}{% else %}{% trans 'Services and specialties' %}{% endif %}</h1>
+      <p>{% if services_section and services_section.description %}{{ services_section.description }}{% else %}{% trans 'Explore online mental health services, session types, and care pathways offered through MindCare Haven.' %}{% endif %}</p>
     </div>
   </section>
   <section class="public-wrap" style="padding:2rem 0 3rem">
@@ -25,18 +26,18 @@
               {% if item.category %}<span class="service-pill">{{ item.category }}</span>{% endif %}
               {% if item.subtitle %}<span class="service-pill">{{ item.subtitle }}</span>{% endif %}
             </div>
-            {% if item.slug %}<a class="service-button" href="{% url 'service_detail' item.slug %}">Learn More</a>{% endif %}
+            {% if item.slug %}<a class="service-button" href="{% url 'service_detail' item.slug %}">{% trans 'Learn More' %}</a>{% endif %}
           </article>
         {% empty %}
-          <article class="service-card"><h2>No published services yet</h2><p>Services created and published by the administrator will appear here automatically.</p></article>
+          <article class="service-card"><h2>{% trans 'No published services yet' %}</h2><p>{% trans 'Services created and published by the administrator will appear here automatically.' %}</p></article>
         {% endfor %}
       {% else %}
-        <article class="service-card"><h2>No published services yet</h2><p>Services created and published by the administrator will appear here automatically.</p></article>
+        <article class="service-card"><h2>{% trans 'No published services yet' %}</h2><p>{% trans 'Services created and published by the administrator will appear here automatically.' %}</p></article>
       {% endif %}
     </div>
     <div class="assessment-band">
-      <h2>{% if assessment_section %}{{ assessment_section.heading }}{% else %}Mental Health Assessment Center{% endif %}</h2>
-      <p style="color:#687a6f">{% if assessment_section and assessment_section.description %}{{ assessment_section.description }}{% else %}Screening tools can support care planning, but they are not a definitive diagnosis.{% endif %}</p>
+      <h2>{% if assessment_section %}{{ assessment_section.heading }}{% else %}{% trans 'Mental Health Assessment Center' %}{% endif %}</h2>
+      <p style="color:#687a6f">{% if assessment_section and assessment_section.description %}{{ assessment_section.description }}{% else %}{% trans 'Screening tools can support care planning, but they are not a definitive diagnosis.' %}{% endif %}</p>
       <div class="assessment-list">
         {% if assessment_section %}
           {% for item in assessment_section.published_items %}

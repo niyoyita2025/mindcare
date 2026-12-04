@@ -285,3 +285,23 @@ html.js .site-prefs-apply { display: none; }
   .site-nav-login-desktop { display: none !important; }
   .site-nav-login-menu { display: block; }
 }
+
+/* Header navigation: dark navy labels on white pills; Login pill beside the language selector */
+:root { --mc-nav-ink: #0B1F4D; }
+.site-header-nav > a,
+.site-header-nav > details.site-more-menu > summary {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 40px;
+  padding: .5rem .9rem; border-radius: 999px; background: #fff; color: var(--mc-nav-ink) !important;
+  font-weight: 700; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.18); text-decoration: none;
+}
+.site-header-nav > a:hover,
+.site-header-nav > details.site-more-menu > summary:hover { background: #e6efff; color: var(--mc-nav-ink) !important; }
+.site-header-nav > a.is-active,
+.site-header-nav > details.site-more-menu.is-active > summary { background: #1F6FE5; color: #fff !important; }
+.site-header-inner > .site-nav-login-desktop {
+  display: inline-flex; align-items: center; min-height: 40px; padding: .5rem 1.1rem; border-radius: 999px;
+  background: #1F6FE5; color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none;
+  box-shadow: 0 4px 12px rgba(31,111,229,.35);
+}
+.site-header-inner > .site-nav-login-desktop:hover { background: #1459C7; color: #fff; }
+.site-header-inner > .site-nav-login-desktop.is-active { background: #0E4FB8; }

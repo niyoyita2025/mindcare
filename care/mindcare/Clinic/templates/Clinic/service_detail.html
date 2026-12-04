@@ -1,4 +1,5 @@
 {% extends 'Clinic/base.html' %}
+{% load i18n %}
 {% block title %}{{ item.title }} - {{ website_settings.clinic_name }}{% endblock %}
 {% block site_header %}{% include 'Clinic/_header.html' %}{% endblock %}
 {% block extra_css %}{{ block.super }}<style>
@@ -36,7 +37,7 @@
 <main class="sd-page">
   <section class="sd-hero">
     <div class="sd-wrap">
-      <a class="sd-back" href="{% url 'public_services' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All services</a>
+      <a class="sd-back" href="{% url 'public_services' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% trans 'All services' %}</a>
       {% if item.category %}<span class="sd-badge">{{ item.category }}</span>{% endif %}
       <h1>{{ item.title|default:item.display_name }}</h1>
       {% if item.subtitle %}<p class="sd-sub">{{ item.subtitle }}</p>{% endif %}
@@ -53,35 +54,35 @@
     <div>
       {% if item.body %}
       <section class="sd-card">
-        <h2>About this service</h2>
+        <h2>{% trans 'About this service' %}</h2>
         <p>{{ item.body|linebreaksbr }}</p>
       </section>
       {% endif %}
 
       {% if item.benefit_list %}
       <section class="sd-card">
-        <h2>Benefits</h2>
+        <h2>{% trans 'Benefits' %}</h2>
         <ul>{% for benefit in item.benefit_list %}<li>{{ benefit }}</li>{% endfor %}</ul>
       </section>
       {% endif %}
 
       {% if item.who_for %}
       <section class="sd-card">
-        <h2>Who can access this service</h2>
+        <h2>{% trans 'Who can access this service' %}</h2>
         <p>{{ item.who_for|linebreaksbr }}</p>
       </section>
       {% endif %}
 
       {% if item.how_it_works %}
       <section class="sd-card">
-        <h2>How it works</h2>
+        <h2>{% trans 'How it works' %}</h2>
         <p>{{ item.how_it_works|linebreaksbr }}</p>
       </section>
       {% endif %}
 
       {% if item.faq_list %}
       <section class="sd-card sd-faq">
-        <h2>Frequently asked questions</h2>
+        <h2>{% trans 'Frequently asked questions' %}</h2>
         {% for question, answer in item.faq_list %}
           <details><summary>{{ question }}</summary><p>{{ answer }}</p></details>
         {% endfor %}
@@ -90,10 +91,10 @@
 
       {% if related_services %}
       <section>
-        <h2>Other services</h2>
+        <h2>{% trans 'Other services' %}</h2>
         <div class="sd-related">
           {% for other in related_services %}
-            <a href="{% url 'service_detail' other.slug %}"><strong>{{ other.title|default:other.display_name }}</strong><span>Learn More</span></a>
+            <a href="{% url 'service_detail' other.slug %}"><strong>{{ other.title|default:other.display_name }}</strong><span>{% trans 'Learn More' %}</span></a>
           {% endfor %}
         </div>
       </section>
@@ -102,20 +103,20 @@
 
     <aside class="sd-book">
       <div class="sd-card">
-        <h2>Ready to book?</h2>
-        <p style="text-align:left">Choose a time that suits you. Your request is sent to the clinic, which will confirm it.</p>
-        <a class="sd-cta" href="{% url 'appointments' %}?service={{ item.slug|urlencode }}#new-appointment"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book an Appointment</a>
-        <p>You will sign in first if you do not have an active session.</p>
+        <h2>{% trans 'Ready to book?' %}</h2>
+        <p style="text-align:left">{% trans 'Choose a time that suits you. Your request is sent to the clinic, which will confirm it.' %}</p>
+        <a class="sd-cta" href="{% url 'appointments' %}?service={{ item.slug|urlencode }}#new-appointment"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> {% trans 'Book an Appointment' %}</a>
+        <p>{% trans 'You will sign in first if you do not have an active session.' %}</p>
       </div>
       <div class="sd-card">
-        <h2>Contact</h2>
+        <h2>{% trans 'Contact' %}</h2>
         {% if item.contact_info %}
           <p>{{ item.contact_info|linebreaksbr }}</p>
         {% else %}
-          <p>Have a question before booking? Reach the clinic team.</p>
+          <p>{% trans 'Have a question before booking? Reach the clinic team.' %}</p>
         {% endif %}
-        {% if item.url %}<p><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" style="color:var(--ui-primary, #1e6f5c);font-weight:700">{{ item.button_text|default:'Visit the service page' }}</a></p>{% endif %}
-        <a href="{% url 'contact' %}" style="color:var(--ui-primary, #1e6f5c);font-weight:700">Contact the clinic</a>
+        {% if item.url %}<p><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" style="color:var(--ui-primary, #1e6f5c);font-weight:700">{{ item.button_text|default:_('Visit the service page') }}</a></p>{% endif %}
+        <a href="{% url 'contact' %}" style="color:var(--ui-primary, #1e6f5c);font-weight:700">{% trans 'Contact the clinic' %}</a>
       </div>
     </aside>
   </div>
