@@ -3460,3 +3460,62 @@ def admin_wellness_checkins(request):
         'summary': summary,
         'portal_active': 'wellness_admin',
     })
+
+
+
+CALL_SIGNAL_KINDS = {'invite', 'accept', 'decline', 'busy', 'end', 'offer', 'answer', 'ice'}
+
+
+@require_POST
+@login_required
+def call_send(request):
+    """Store one call-signalling message for the other person (clinic staff <-> client only)."""
+    from .models import CallSignal
+    try:
+        data = json.loads(request.body or b'{}')
+        recipient = User.objects.filter(pk=int(data.get('to')), is_active=True).first()
+    except (ValueError, TypeError):
+        return JsonResponse({'ok': False}, status=400)
+    kind = data.get('kind')
+    payload = json.dumps(data.get('data') or {})
+    if (
+        recipient is None
+        or kind not in CALL_SIGNAL_KINDS
+        or len(payload) > 20000
+        or recipient.pk == request.user.pk
+        or bool(request.user.is_staff) == bool(recipient.is_staff)
+    ):
+        return JsonResponse({'ok': False}, status=403)
+    CallSignal.objects.create(sender=request.user, recipient=recipient, kind=kind, payload=payload)
+    return JsonResponse({'ok': True})
+
+
+@require_GET
+@login_required
+def call_poll(request):
+    """Return and clear the call-signalling messages waiting for the signed-in user."""
+    from .models import CallSignal
+    if secrets.randbelow(40) == 0:
+        CallSignal.objects.filter(created_at__lt=timezone.now() - timedelta(minutes=3)).delete()
+    signals = list(CallSignal.objects.filter(recipient=request.user).select_related('sender').order_by('id'))
+    if signals:
+        CallSignal.objects.filter(pk__in=[signal.pk for signal in signals]).delete()
+    ice_servers = [{'urls': 'stun:stun.l.google.com:19302'}]
+    turn_url = os.environ.get('TURN_URL', '').strip()
+    if turn_url:
+        ice_servers.append({
+            'urls': [url.strip() for url in turn_url.split(',') if url.strip()],
+            'username': os.environ.get('TURN_USERNAME', ''),
+            'credential': os.environ.get('TURN_CREDENTIAL', ''),
+        })
+    now = timezone.now()
+    return JsonResponse({
+        'ice': ice_servers,
+        'signals': [{
+            'from': signal.sender_id,
+            'name': signal.sender.get_full_name() or signal.sender.username,
+            'kind': signal.kind,
+            'age': (now - signal.created_at).total_seconds(),
+            'data': json.loads(signal.payload or '{}'),
+        } for signal in signals],
+    })
