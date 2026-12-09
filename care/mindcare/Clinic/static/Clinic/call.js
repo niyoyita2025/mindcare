@@ -235,6 +235,7 @@
       st.ringTimer = setTimeout(function () { if (st && !st.accepted) cleanup('Missed call from ' + sig.name); }, 45000);
       return;
     }
+    if (st && st.role === 'caller' && k === 'accept' && !st.pc) st.peer = sig.from;
     if (!st || sig.from !== st.peer) return;
     if (k === 'decline') { st.declined = true; cleanup(st.name + ' declined the call'); }
     else if (k === 'busy') cleanup(st.name + ' is on another call');
