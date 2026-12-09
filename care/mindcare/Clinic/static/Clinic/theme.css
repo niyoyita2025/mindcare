@@ -305,3 +305,7 @@ html.js .site-prefs-apply { display: none; }
 }
 .site-header-inner > .site-nav-login-desktop:hover { background: #1459C7; color: #fff; }
 .site-header-inner > .site-nav-login-desktop.is-active { background: #0E4FB8; }
+
+/* Show only one Login: the desktop button on wide screens, the menu link on phones. */
+.site-header-nav .site-nav-login-menu { display: none !important; }
+@media (max-width: 620px) { .site-header-nav .site-nav-login-menu { display: block !important; } }
