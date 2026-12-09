@@ -48,6 +48,7 @@ from .forms import (
     PasswordResetEmailForm, NewPasswordForm, WellnessCheckInForm,
     PublicPageSectionForm, PublicPageItemForm, WebsiteLogoForm, WebsiteDetailsForm,
     WelcomeAudioSettingsForm, LegalDocumentForm, LegalDocumentSectionForm, PublicInquiryForm,
+    HomeImageForm, SocialLinkForm,
 )
 from .otp import (
     OTP_LIFETIME_SECONDS, OTP_MAX_ATTEMPTS, OTP_MAX_RESENDS, OTP_MAX_ISSUES_PER_HOUR,
@@ -59,7 +60,7 @@ from .models import (
     ClientAssessmentSubmission, ClientAssessmentAnswer, ClinicNotification, Message, Announcement, DashboardContent, AccountConsent, ClinicForm,
     ClinicFormField, ClinicFormResponse, ClinicFormAnswer, WebsiteSettings, TwoFactorDevice,
     ClientProfile, ClientActivitySession, StaffMember, Assignment, PasswordResetOTP,
-    PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument, LegalDocumentSection, PublicInquiry, HomeImage,
+    PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument, LegalDocumentSection, PublicInquiry, HomeImage, SocialLink,
 )
 
 User = get_user_model()
@@ -1776,6 +1777,74 @@ def admin_public_page_preview(request, item_id):
         'portal_active': 'public_page',
         'unread_messages': Message.objects.filter(sender__is_staff=False, recipient__is_staff=True, is_read=False).count(),
     })
+
+
+def _simple_manager(request, *, model, form_class, url_name, template, portal_active, title, intro, empty_text, delete_message):
+    """Shared list + add/edit/delete screen for small website-content records."""
+    editing = None
+    edit_id = request.POST.get('item_id') if request.method == 'POST' else request.GET.get('edit')
+    if edit_id:
+        editing = get_object_or_404(model, pk=edit_id)
+    form = form_class(instance=editing)
+    if request.method == 'POST':
+        action = request.POST.get('action', 'save')
+        if action in ('delete', 'show', 'hide') and editing is None:
+            return redirect(url_name)
+        if action == 'delete':
+            old_image = getattr(editing, 'image', None)
+            editing.delete()
+            if old_image:
+                old_image.delete(save=False)
+            messages.success(request, delete_message)
+            return redirect(url_name)
+        if action in ('show', 'hide'):
+            flag = 'is_active' if hasattr(editing, 'is_active') else 'is_published'
+            setattr(editing, flag, action == 'show')
+            editing.save()
+            return redirect(url_name)
+        form = form_class(request.POST, request.FILES, instance=editing)
+        if form.is_valid():
+            previous_image = getattr(editing, 'image', None) if editing else None
+            saved = form.save()
+            new_image = getattr(saved, 'image', None)
+            if previous_image and new_image and previous_image.name != new_image.name:
+                previous_image.delete(save=False)
+            messages.success(request, 'Changes saved.' if editing else 'Added successfully.')
+            return redirect(url_name)
+    return render(request, template, {
+        'items': model.objects.all(),
+        'form': form,
+        'editing': editing,
+        'page_title': title,
+        'page_intro': intro,
+        'empty_text': empty_text,
+        'list_url': reverse(url_name),
+        'portal_active': portal_active,
+    })
+
+
+@user_passes_test(lambda user: user.is_superuser)
+def admin_home_images(request):
+    return _simple_manager(
+        request, model=HomeImage, form_class=HomeImageForm, url_name='admin_home_images',
+        template='Clinic/admin_home_images.html', portal_active='home_images',
+        title='Homepage images',
+        intro='Upload the photos shown on the public home page. Use Order to choose which one appears first.',
+        empty_text='No photos yet. Add the first one using the form.',
+        delete_message='Photo deleted.',
+    )
+
+
+@user_passes_test(lambda user: user.is_superuser)
+def admin_social_links(request):
+    return _simple_manager(
+        request, model=SocialLink, form_class=SocialLinkForm, url_name='admin_social_links',
+        template='Clinic/admin_social_links.html', portal_active='social_links',
+        title='Social media links',
+        intro='Choose a platform, paste its link, and show or hide it in the website footer.',
+        empty_text='No social links yet. Add the first one using the form.',
+        delete_message='Link deleted.',
+    )
 
 
 @user_passes_test(lambda user: user.is_superuser)
