@@ -22,17 +22,14 @@
     return true;
   }
   function send() { if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
-  function roomName() {
-    var a = new Uint8Array(9);
-    crypto.getRandomValues(a);
-    return 'MindCare-' + Array.prototype.map.call(a, function (n) { return (n % 36).toString(36); }).join('') + Date.now().toString(36);
-  }
   function call(video) {
     if (!recipientOk()) return;
-    var url = 'https://meet.jit.si/' + roomName() + (video ? '' : '#config.startWithVideoMuted=true');
-    area.value = (video ? '🎥 Video call' : '📞 Voice call') + ' — tap to join: ' + url;
-    window.open(url, '_blank', 'noopener');
-    send();
+    var field = form.querySelector('[name=recipient]');
+    var name = '';
+    if (field && field.tagName === 'SELECT') name = field.options[field.selectedIndex].text;
+    else { var h = document.querySelector('.contact-details h2'); name = h ? h.textContent.trim() : ''; }
+    if (!window.MindCareCall) { alert('Calling is not available on this page.'); return; }
+    window.MindCareCall.start(field.value, video, name);
   }
 
   /* call buttons in the header */
@@ -105,24 +102,4 @@
     sendBtn.parentNode.insertBefore(mic, sendBtn);
   }
 
-  /* turn call invitations into a join card */
-  var pattern = /https:\/\/meet\.jit\.si\/MindCare-[A-Za-z0-9]+(?:#\S*)?/;
-  document.querySelectorAll('.message-content, .client-chat-message > div:not(.client-chat-heading):not(.client-chat-actions)').forEach(function (el) {
-    var m = el.textContent.match(pattern);
-    if (!m) return;
-    var video = el.textContent.indexOf('🎥') !== -1;
-    var card = document.createElement('div');
-    card.className = 'ig-call-card';
-    var icon = document.createElement('span');
-    icon.className = 'ig-call-icon';
-    icon.innerHTML = '<i class="fa-solid ' + (video ? 'fa-video' : 'fa-phone') + '"></i>';
-    var text = document.createElement('span');
-    text.className = 'ig-call-text';
-    text.textContent = video ? 'Video call' : 'Voice call';
-    var link = document.createElement('a');
-    link.href = m[0]; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Join';
-    card.appendChild(icon); card.appendChild(text); card.appendChild(link);
-    el.textContent = '';
-    el.appendChild(card);
-  });
 })();
