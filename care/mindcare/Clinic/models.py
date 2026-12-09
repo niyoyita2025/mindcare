@@ -209,6 +209,11 @@ class Message(models.Model):
     class Meta:
         ordering = ['-created_at']
 
+    @property
+    def attachment_is_audio(self):
+        name = (self.attachment.name or '').lower() if self.attachment else ''
+        return name.endswith(('.webm', '.ogg', '.oga', '.m4a', '.mp4', '.mp3', '.wav'))
+
     def __str__(self):
         return f'From {self.sender.username} to {self.recipient.username}: {self.content[:50]}'
 
