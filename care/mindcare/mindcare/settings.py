@@ -178,6 +178,11 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 SERVE_MEDIA = os.environ.get('DJANGO_SERVE_MEDIA', 'false').lower() == 'true'
 
+# Persistent uploaded images: when CLOUDINARY_URL is set, uploads go to Cloudinary
+# (Render's disk is wiped on every deploy, so local media files would be lost).
+if os.environ.get('CLOUDINARY_URL'):
+    STORAGES['default'] = {'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage'}
+
 # Transactional email (sign-up and password-recovery codes) is sent through Brevo.
 # Option 1 (preferred): set BREVO_API_KEY. Messages go over HTTPS to Brevo's API.
 # Option 2: set EMAIL_HOST_USER (Brevo SMTP login) and EMAIL_HOST_PASSWORD (Brevo SMTP key).
