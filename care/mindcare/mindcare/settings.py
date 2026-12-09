@@ -182,6 +182,10 @@ SERVE_MEDIA = os.environ.get('DJANGO_SERVE_MEDIA', 'false').lower() == 'true'
 # (Render's disk is wiped on every deploy, so local media files would be lost).
 if os.environ.get('CLOUDINARY_URL'):
     STORAGES['default'] = {'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage'}
+elif DATABASE_URL:
+    # No Cloudinary: keep uploads in the database (Render's disk is wiped on every deploy).
+    STORAGES['default'] = {'BACKEND': 'Clinic.storage.DatabaseStorage'}
+    USE_DB_MEDIA = True
 
 # Transactional email (sign-up and password-recovery codes) is sent through Brevo.
 # Option 1 (preferred): set BREVO_API_KEY. Messages go over HTTPS to Brevo's API.
