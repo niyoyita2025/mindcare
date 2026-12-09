@@ -1,5 +1,7 @@
 /* Mental Health Tests: navy and white theme shared by client and administrator pages. */
 [hidden] { display: none !important; }
+/* Variables are also needed outside .mt-page (assessment cards on the home page). */
+.mt-card, .mt-grid { --mt-navy: #0B1F4D; --mt-navy-2: #0E4FB8; --mt-blue: #1F6FE5; --mt-soft: #EEF5FF; --mt-line: #DCE6F5; --mt-text: #44566F; --mt-muted: #5A6B85; --mt-green: #16A66A; --mt-red: #C4404A; --mt-amber: #B7791F; }
 .mt-page { --mt-navy: #0B1F4D; --mt-navy-2: #0E4FB8; --mt-blue: #1F6FE5; --mt-soft: #EEF5FF; --mt-line: #DCE6F5; --mt-text: #44566F; --mt-muted: #5A6B85; --mt-green: #16A66A; --mt-red: #C4404A; --mt-amber: #B7791F;
   display: grid; gap: 1.2rem; max-width: 1180px; margin: 0 auto; padding: 1.2rem 1rem 2.4rem; color: var(--mt-text); }
 .mt-public { padding-top: 2rem; }
