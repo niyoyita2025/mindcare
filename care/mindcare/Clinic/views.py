@@ -3509,8 +3509,11 @@ def call_poll(request):
             'credential': os.environ.get('TURN_CREDENTIAL', ''),
         })
     now = timezone.now()
+    from .models import CallRingtone
+    ringtone_id = CallRingtone.objects.order_by('-id').values_list('id', flat=True).first()
     return JsonResponse({
         'ice': ice_servers,
+        'ringtone': reverse('call_ringtone', args=[ringtone_id]) if ringtone_id else None,
         'signals': [{
             'from': signal.sender_id,
             'name': signal.sender.get_full_name() or signal.sender.username,
@@ -3519,3 +3522,114 @@ def call_poll(request):
             'data': json.loads(signal.payload or '{}'),
         } for signal in signals],
     })
+
+
+
+@require_POST
+@login_required
+def call_log(request):
+    """Add a short "call" line to the conversation once a call attempt is over (sent by the caller)."""
+    try:
+        data = json.loads(request.body or b'{}')
+        recipient = User.objects.filter(pk=int(data.get('to')), is_active=True).first()
+        seconds = max(0, min(int(data.get('seconds') or 0), 86400))
+    except (ValueError, TypeError):
+        return JsonResponse({'ok': False}, status=400)
+    outcome = data.get('outcome')
+    if (
+        recipient is None
+        or outcome not in ('completed', 'missed', 'declined')
+        or recipient.pk == request.user.pk
+        or bool(request.user.is_staff) == bool(recipient.is_staff)
+    ):
+        return JsonResponse({'ok': False}, status=403)
+    label = 'Video call' if data.get('video') else 'Voice call'
+    icon = '\U0001F4F9' if data.get('video') else '\U0001F4DE'
+    if outcome == 'completed':
+        text = f'{icon} {label} · {seconds // 60}:{seconds % 60:02d}'
+    elif outcome == 'declined':
+        text = f'{icon} {label} · Declined'
+    else:
+        text = f'{icon} Missed {label.lower()}'
+    Message.objects.create(sender=request.user, recipient=recipient, content=text)
+    return JsonResponse({'ok': True})
+
+
+RINGTONE_EXTENSIONS = {'.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.webm': 'audio/webm'}
+
+
+@login_required
+@user_passes_test(lambda user: user.is_superuser)
+def admin_call_settings(request):
+    from .models import CallRingtone
+    if request.method == 'POST':
+        if request.POST.get('action') == 'remove':
+            CallRingtone.objects.all().delete()
+            messages.success(request, 'Ringtone removed. Calls will use the default beep.')
+            return redirect('admin_call_settings')
+        upload = request.FILES.get('ringtone')
+        error = ''
+        if not upload:
+            error = 'Choose an audio file first.'
+        else:
+            name = upload.name.lower()
+            extension = f".{name.rsplit('.', 1)[-1]}" if '.' in name else ''
+            header = upload.read(12)
+            upload.seek(0)
+            looks_like_audio = (
+                header.startswith((b'ID3', b'OggS', b'\x1aE\xdf\xa3'))
+                or (len(header) > 1 and header[0] == 0xFF and header[1] & 0xE0 == 0xE0)
+                or header[4:8] == b'ftyp'
+                or (header[:4] == b'RIFF' and header[8:12] == b'WAVE')
+            )
+            if extension not in RINGTONE_EXTENSIONS:
+                error = 'Upload an MP3, WAV, OGG, M4A or WebM audio file.'
+            elif upload.size > 6 * 1024 * 1024:
+                error = 'The ringtone must be 6 MB or smaller.'
+            elif not looks_like_audio:
+                error = 'That file does not look like a valid audio file.'
+        if error:
+            messages.error(request, error)
+        else:
+            CallRingtone.objects.all().delete()
+            CallRingtone.objects.create(
+                name=upload.name[:200],
+                content_type=RINGTONE_EXTENSIONS[extension],
+                data=upload.read(),
+                uploaded_by=request.user,
+            )
+            messages.success(request, 'Ringtone saved. It will play for every incoming call.')
+        return redirect('admin_call_settings')
+    ringtone = CallRingtone.objects.order_by('-id').first()
+    return render(request, 'Clinic/admin_call_settings.html', {
+        'ringtone': ringtone,
+        'portal_active': 'call_settings',
+    })
+
+
+@login_required
+def call_ringtone(request, pk):
+    from .models import CallRingtone
+    ringtone = get_object_or_404(CallRingtone, pk=pk)
+    data = bytes(ringtone.data)
+    total = len(data)
+    start, end, status = 0, total - 1, 200
+    range_header = request.headers.get('Range', '')
+    if range_header.startswith('bytes='):
+        first, _, last = range_header[6:].partition('-')
+        try:
+            start = int(first) if first else max(total - int(last), 0)
+            end = int(last) if first and last else total - 1
+        except ValueError:
+            start, end = 0, total - 1
+        end = min(end, total - 1)
+        if start > end:
+            return HttpResponse(status=416)
+        status = 206
+    response = HttpResponse(data[start:end + 1], content_type=ringtone.content_type, status=status)
+    response['Accept-Ranges'] = 'bytes'
+    if status == 206:
+        response['Content-Range'] = f'bytes {start}-{end}/{total}'
+    response['Cache-Control'] = 'private, max-age=86400'
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
