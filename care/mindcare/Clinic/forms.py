@@ -287,7 +287,7 @@ class MessageForm(forms.ModelForm):
 class AnnouncementForm(forms.ModelForm):
     class Meta:
         model = Announcement
-        fields = ['title', 'content', 'attachment', 'target_users', 'is_active']
+        fields = ['title', 'content', 'image', 'attachment', 'target_users', 'is_active']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Announcement title'}),
             'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 6, 'placeholder': 'Announcement content'}),
@@ -305,6 +305,9 @@ class AnnouncementForm(forms.ModelForm):
         self.fields['target_users'].help_text = "Select specific users or leave empty to send to all users"
         self.fields['attachment'].required = False
         self.fields['attachment'].help_text = 'Optional: PDF, Word, OpenDocument, text, or image file (10 MB maximum).'
+        self.fields['image'].required = False
+        self.fields['image'].label = 'Picture (optional)'
+        self.fields['image'].widget.attrs['accept'] = '.png,.jpg,.jpeg,.webp'
 
     def clean_attachment(self):
         attachment = self.cleaned_data.get('attachment')
@@ -320,6 +323,13 @@ class AnnouncementForm(forms.ModelForm):
         if extension not in allowed_extensions:
             raise forms.ValidationError('Upload a PDF, Word, OpenDocument, text, PNG, JPG, or WebP file.')
         return attachment
+
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image and hasattr(image, 'size') and image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('Pictures must be 5 MB or smaller.')
+        return image
 
 
 class ContactForm(forms.Form):
