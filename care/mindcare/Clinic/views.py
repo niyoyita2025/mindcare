@@ -2036,9 +2036,12 @@ def admin_announcements(request):
             announcement = get_object_or_404(Announcement, pk=request.POST.get('announcement_id'))
             if action == 'delete':
                 attachment = announcement.attachment
+                picture = announcement.image
                 announcement.delete()
                 if attachment:
                     attachment.delete(save=False)
+                if picture:
+                    picture.delete(save=False)
                 messages.success(request, 'Announcement deleted.')
             else:
                 announcement.is_active = not announcement.is_active
@@ -2048,6 +2051,7 @@ def admin_announcements(request):
             return redirect('admin_announcements')
         editing_announcement = get_object_or_404(Announcement, pk=request.POST.get('announcement_id')) if request.POST.get('announcement_id') else None
         previous_attachment = editing_announcement.attachment if editing_announcement else None
+        previous_image = editing_announcement.image if editing_announcement else None
         form = AnnouncementForm(request.POST, request.FILES, instance=editing_announcement)
         if form.is_valid():
             announcement = form.save(commit=False)
@@ -2064,6 +2068,8 @@ def admin_announcements(request):
                 and previous_attachment.name != announcement.attachment.name
             ):
                 previous_attachment.delete(save=False)
+            if previous_image and previous_image.name != announcement.image.name:
+                previous_image.delete(save=False)
             messages.success(request, 'Announcement created successfully!')
             return redirect('admin_announcements')
     else:
