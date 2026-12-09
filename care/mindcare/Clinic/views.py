@@ -3130,10 +3130,37 @@ def message_attachment(request, message_id):
     if not message.attachment:
         return HttpResponse(status=404)
     import mimetypes
-    content_type, _ = mimetypes.guess_type(message.attachment.name)
-    if content_type not in ('image/jpeg', 'image/png', 'image/gif', 'image/webp'):
+    name = message.attachment.name.lower()
+    audio_types = {'.webm': 'audio/webm', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.m4a': 'audio/mp4', '.mp4': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav'}
+    extension = f".{name.rsplit('.', 1)[-1]}" if '.' in name else ''
+    content_type = audio_types.get(extension)
+    if not content_type:
+        content_type, _ = mimetypes.guess_type(message.attachment.name)
+    if content_type not in ('image/jpeg', 'image/png', 'image/gif', 'image/webp') and extension not in audio_types:
         return HttpResponse(status=404)
-    response = FileResponse(message.attachment.open('rb'), content_type=content_type)
+    if extension in audio_types:
+        with message.attachment.open('rb') as handle:
+            data = handle.read()
+        total = len(data)
+        start, end, status = 0, total - 1, 200
+        range_header = request.headers.get('Range', '')
+        if range_header.startswith('bytes='):
+            first, _, last = range_header[6:].partition('-')
+            try:
+                start = int(first) if first else max(total - int(last), 0)
+                end = int(last) if first and last else total - 1
+            except ValueError:
+                start, end = 0, total - 1
+            end = min(end, total - 1)
+            if start > end:
+                return HttpResponse(status=416)
+            status = 206
+        response = HttpResponse(data[start:end + 1], content_type=content_type, status=status)
+        response['Accept-Ranges'] = 'bytes'
+        if status == 206:
+            response['Content-Range'] = f'bytes {start}-{end}/{total}'
+    else:
+        response = FileResponse(message.attachment.open('rb'), content_type=content_type)
     response['Content-Disposition'] = 'inline'
     response['X-Content-Type-Options'] = 'nosniff'
     return response
