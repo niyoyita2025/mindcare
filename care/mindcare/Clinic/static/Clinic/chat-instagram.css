@@ -1,0 +1,44 @@
+/* Instagram look for the chat: colours via the shared variables, plus rounder shapes. */
+html body .portal-app .messenger,html body .portal-app .client-chat-layout{--tg-blue:#0095F6;--tg-blue-dark:#1877F2;--tg-panel:#fff;--tg-line:#DBDBDB;--tg-text:#262626;--tg-muted:#737373;--tg-in:#EFEFEF;--tg-in-text:#262626;--tg-out:linear-gradient(135deg,#6A5CFF 0%,#B13AFF 55%,#E4408E 100%);--tg-out-text:#fff;--tg-out-meta:rgba(255,255,255,.8);--tg-hover:#FAFAFA;--tg-active:#EFEFEF;--tg-active-text:#262626;--tg-header:#fff;--tg-input:#fff;--tg-wall:linear-gradient(#fff,#fff);--ig-grad:linear-gradient(45deg,#F9CE34,#EE2A7B 55%,#6228D7)}
+html body .portal-app .messenger[data-theme="dark"],html body .portal-app .client-chat-layout[data-theme="dark"]{--tg-panel:#000;--tg-line:#262626;--tg-text:#F5F5F5;--tg-muted:#A8A8A8;--tg-in:#262626;--tg-in-text:#F5F5F5;--tg-hover:#121212;--tg-active:#262626;--tg-active-text:#fff;--tg-header:#000;--tg-input:#000;--tg-wall:linear-gradient(#000,#000)}
+html body .portal-app .messenger .thread-item.active .thread-copy strong,html body .portal-app .messenger .thread-item.active .thread-copy small{color:var(--tg-text)!important}
+html body .portal-app .messenger .thread-item.active .thread-copy small{color:var(--tg-muted)!important}
+html body .portal-app .messenger .thread-avatar,html body .portal-app .messenger .contact-avatar{background:#EFEFEF!important;color:#262626!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #E4408E!important}
+html body .portal-app .messenger .thread-item:nth-child(n) .thread-avatar{background:#EFEFEF!important}
+html body .portal-app .messenger .thread-unread{background:#0095F6!important}
+html body .portal-app .messenger .chat-message,html body .portal-app .client-chat-layout .client-chat-message{border-radius:22px!important;padding:.6rem 1rem .45rem!important;box-shadow:none!important}
+html body .portal-app .messenger .chat-message.outgoing,html body .portal-app .client-chat-layout .client-chat-message.sent{border-radius:22px!important}
+html body .portal-app .messenger .chat-history,html body .portal-app .client-chat-layout .client-chat-history{background-image:none!important;background-color:var(--tg-panel)!important;gap:.35rem!important}
+html body .portal-app .messenger .day-divider span{background:transparent!important;color:var(--tg-muted)!important}
+html body .portal-app .messenger .compose-box textarea,html body .portal-app .client-chat-layout .client-message-form textarea{border:1px solid var(--tg-line)!important;border-radius:22px!important}
+html body .portal-app .messenger .send-button,html body .portal-app .client-chat-layout .client-message-form>.portal-button.primary{background:linear-gradient(135deg,#6A5CFF,#B13AFF 55%,#E4408E)!important;box-shadow:none!important}
+html body .portal-app .client-chat-layout .client-chat-actions .portal-button,html body .portal-app .messenger .text-action{color:#0095F6!important}
+html body .portal-app .client-chat-layout .client-chat-actions .portal-button.danger,html body .portal-app .messenger .danger-text{color:#ED4956!important}
+html body .portal-app .messenger .conversation-header .contact-details span,html body .portal-app .client-chat-layout .client-chat-history-panel .portal-muted{color:var(--tg-muted)!important}
+
+/* call, video and mic buttons */
+.ig-actions{display:flex;gap:.25rem;align-items:center;margin-left:auto}
+.ig-btn{width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--tg-muted,#737373);cursor:pointer;font-size:1.05rem;flex:0 0 40px}
+.ig-btn:hover{background:rgba(0,0,0,.06);color:#B13AFF}
+.ig-mic{color:#E4408E}
+html body .portal-app .client-chat-layout .client-attachment-field{display:flex!important;align-items:center;gap:.1rem}
+html body .portal-app .client-chat-layout .client-chat-history-panel .portal-panel-head{display:flex!important;align-items:center}
+.voice-note{display:block;width:250px;max-width:100%;height:38px;margin:.2rem 0}
+.ig-call-card{display:flex;align-items:center;gap:.7rem;min-width:200px}
+.ig-call-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.28);color:inherit}
+.chat-message:not(.outgoing) .ig-call-icon,.client-chat-message:not(.sent) .ig-call-icon{background:#fff;color:#B13AFF}
+.ig-call-text{font-weight:700;flex:1}
+.ig-call-card a{padding:.35rem .9rem;border-radius:999px;background:#fff;color:#B13AFF;font-weight:700;text-decoration:none;font-size:.85rem}
+.chat-message:not(.outgoing) .ig-call-card a,.client-chat-message:not(.sent) .ig-call-card a{background:#0095F6;color:#fff}
+
+/* voice recorder bar */
+.ig-rec{display:none;align-items:center;gap:.6rem;padding:.35rem .5rem;border:1px solid var(--tg-line,#DBDBDB);border-radius:26px;grid-column:1/-1;margin-top:.2rem}
+.is-recording .ig-rec{display:flex}
+html body .portal-app .is-recording .compose-box,html body .portal-app .client-chat-layout .portal-panel-body .client-message-form.is-recording .client-field,html body .portal-app .client-chat-layout .portal-panel-body .client-message-form.is-recording>.portal-button.primary,html body .portal-app .client-chat-layout .portal-panel-body .client-message-form.is-recording .client-attachment-field{display:none!important}
+.ig-dot{width:10px;height:10px;border-radius:50%;background:#ED4956;animation:ig-pulse 1s infinite}
+@keyframes ig-pulse{50%{opacity:.25}}
+.ig-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tg-text,#262626)}
+.ig-rec-label{flex:1;color:var(--tg-muted,#737373);font-size:.85rem}
+.ig-rec-send{background:linear-gradient(135deg,#6A5CFF,#B13AFF 55%,#E4408E);color:#fff}
+.ig-rec-send:hover{color:#fff}
+html body .portal-app .client-chat-layout .client-chat-message.sent .client-chat-state{color:rgba(255,255,255,.8)!important}
