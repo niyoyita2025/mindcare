@@ -78,6 +78,8 @@ urlpatterns = [
     # AJAX endpoints
     path('api/mark-messages-read/', views.mark_messages_read, name='mark_messages_read'),
     path('activity/heartbeat/', views.activity_heartbeat, name='activity_heartbeat'),
+    path('api/call/send/', views.call_send, name='call_send'),
+    path('api/call/poll/', views.call_poll, name='call_poll'),
     path('api/welcome-audio-settings/', views.welcome_audio_settings, name='welcome_audio_settings'),
     # Mental Health Tests (client)
     path('tests/', mt.mental_tests_list, name='mental_tests'),
