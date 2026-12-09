@@ -87,7 +87,7 @@
   @media(max-width:360px) { .portal-grid.metrics { grid-template-columns:minmax(0,1fr); } .portal-top-actions { gap:.35rem; } }
 </style>
 <link rel="stylesheet" href="{% static 'Clinic/admin-sidebar.css' %}">
-<link rel="stylesheet" href="{% static 'Clinic/admin-forms.css' %}">
+<link rel="stylesheet" href="{% static 'Clinic/admin-forms.css' %}">{% if request.user.is_authenticated %}<script src="{% static 'Clinic/call.js' %}" defer></script>{% endif %}
 {% endblock %}
 {% block site_header %}{% endblock %}
 {% block site_footer %}{% endblock %}
