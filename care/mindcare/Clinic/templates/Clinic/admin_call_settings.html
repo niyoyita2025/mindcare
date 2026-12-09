@@ -1,0 +1,44 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% load static %}
+{% block title %}Call ringtone · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<div class="am-page rt-page">
+  <header class="am-head">
+    <div><h1>Call ringtone</h1><p>Upload the sound that plays on a person's screen when someone calls them.</p></div>
+  </header>
+  <section class="rt-card">
+    <h3>Current ringtone</h3>
+    {% if ringtone %}
+      <p class="rt-name"><i class="fa-solid fa-music" aria-hidden="true"></i> {{ ringtone.name }} <small>· uploaded {{ ringtone.uploaded_at|date:'M j, Y g:i A' }}</small></p>
+      <audio controls preload="none" src="{% url 'call_ringtone' ringtone.id %}"></audio>
+      <form method="post" onsubmit="return confirm('Remove this ringtone?')">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="am-btn am-btn-danger" type="submit"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remove ringtone</button></form>
+    {% else %}
+      <p class="rt-empty">No ringtone uploaded yet. Calls use a simple beep.</p>
+    {% endif %}
+  </section>
+  <section class="rt-card">
+    <h3>{% if ringtone %}Replace the ringtone{% else %}Upload a ringtone{% endif %}</h3>
+    <form method="post" enctype="multipart/form-data" class="rt-form">
+      {% csrf_token %}
+      <label for="ringtone">Audio file</label>
+      <input id="ringtone" type="file" name="ringtone" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm,.mp3,.wav,.ogg,.m4a,.webm" required>
+      <small>MP3, WAV, OGG, M4A or WebM · up to 6 MB. Use a sound you have the right to use. It loops while the phone is ringing and is saved automatically for everyone.</small>
+      <button class="am-btn am-btn-primary" type="submit"><i class="fa-solid fa-upload" aria-hidden="true"></i> Save ringtone</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
+<style>
+.rt-page{max-width:760px}
+.rt-card{margin-top:1rem;padding:1.3rem 1.4rem;background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 8px 24px rgba(20,40,80,.06)}
+.rt-card h3{margin:0 0 .8rem;font-size:1.05rem}
+.rt-name{margin:.2rem 0 .7rem;font-weight:700}.rt-name small{font-weight:400;color:#6b7c93}
+.rt-card audio{width:100%;margin:.2rem 0 .9rem}
+.rt-empty{color:#6b7c93;margin:0}
+.rt-form{display:grid;gap:.6rem}
+.rt-form small{color:#6b7c93}
+.rt-form input[type=file]{padding:.9rem;border:2px dashed #c9d6e6;border-radius:14px;background:#f8fbff}
+.rt-messages p{margin:.6rem 0 0;padding:.7rem 1rem;border-radius:12px;background:#e8f7ee;color:#17603a}
+.rt-messages p.error{background:#fdecec;color:#a02424}
+</style>{% endblock %}
