@@ -1187,3 +1187,13 @@ class CallSignal(models.Model):
     class Meta:
         ordering = ['id']
         indexes = [models.Index(fields=['recipient', 'id'], name='clinic_call_recipient_idx')]
+
+
+
+class CallRingtone(models.Model):
+    """Ringtone played when someone receives an in-app call. Stored in the database so it survives redeploys."""
+    name = models.CharField(max_length=200)
+    content_type = models.CharField(max_length=60)
+    data = models.BinaryField()
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
