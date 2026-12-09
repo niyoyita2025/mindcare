@@ -8,6 +8,10 @@
   var st = null;          /* the current call, or null */
   var ui = null;
   var tone = null;
+  var ringtoneUrl = null;
+  var ringAudio = null;
+  var baseTitle = document.title;
+  var flash = null;
 
   function post(kind, to, data) {
     return fetch('/api/call/send/', {
@@ -15,6 +19,10 @@
       headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfInput.value },
       body: JSON.stringify({ kind: kind, to: to, data: data || {} })
     }).catch(function () {});
+  }
+
+  function post2(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfInput.value }, body: JSON.stringify(body) }).catch(function () {});
   }
 
   /* ---------- interface ---------- */
@@ -28,6 +36,7 @@
       '.mc-local{position:absolute;right:16px;bottom:130px;width:120px;height:160px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.7);background:#222;transform:scaleX(-1)}' +
       '.mc-info{position:relative;text-align:center;padding:1rem;text-shadow:0 1px 6px rgba(0,0,0,.6)}' +
       '.mc-avatar{width:110px;height:110px;margin:0 auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:2.8rem;font-weight:800;background:linear-gradient(135deg,#6A5CFF,#B13AFF 55%,#E4408E)}' +
+      '.mc-call.ringing .mc-avatar{animation:mc-pulse 1.1s infinite}@keyframes mc-pulse{0%{box-shadow:0 0 0 0 rgba(177,58,255,.7)}100%{box-shadow:0 0 0 38px rgba(177,58,255,0)}}' +
       '.mc-name{font-size:1.5rem;font-weight:700}.mc-status{margin-top:.3rem;opacity:.85}' +
       '.mc-actions{position:absolute;bottom:36px;left:0;right:0;display:flex;justify-content:center;gap:1.2rem}' +
       '.mc-btn{width:62px;height:62px;border:0;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;color:#fff;background:rgba(255,255,255,.2);cursor:pointer}' +
@@ -82,12 +91,11 @@
   }
 
   /* ---------- ringing ---------- */
-  function ring(on) {
-    clearInterval(tone);
-    if (!on) return;
+  function beepLoop() {
     var beep = function () {
       try {
         var ctx = ring.ctx || (ring.ctx = new (window.AudioContext || window.webkitAudioContext)());
+        if (ctx.state === 'suspended') ctx.resume();
         [0, 0.35].forEach(function (d) {
           var o = ctx.createOscillator(), g = ctx.createGain();
           o.frequency.value = 520; g.gain.value = 0.08;
@@ -99,6 +107,43 @@
     beep();
     tone = setInterval(beep, 1800);
   }
+  function ring(on, name) {
+    clearInterval(tone); clearInterval(flash);
+    if (ringAudio) { try { ringAudio.pause(); ringAudio.currentTime = 0; } catch (e) {} }
+    document.title = baseTitle;
+    if (ui) ui.box.classList.toggle('ringing', !!on);
+    if (!on) { if (navigator.vibrate) navigator.vibrate(0); return; }
+    var on1 = false;
+    flash = setInterval(function () { document.title = (on1 = !on1) ? '📞 ' + (name || 'Incoming call') : baseTitle; }, 800);
+    if (navigator.vibrate) navigator.vibrate([400, 250, 400, 250, 400]);
+    try {
+      if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('Incoming call', { body: (name || 'Someone') + ' is calling you', tag: 'mindcare-call' });
+    } catch (e) {}
+    if (ringtoneUrl) {
+      if (!ringAudio || ringAudio.dataset.src !== ringtoneUrl) { ringAudio = new Audio(ringtoneUrl); ringAudio.dataset.src = ringtoneUrl; ringAudio.loop = true; }
+      var p = ringAudio.play();
+      if (p && p.catch) p.catch(beepLoop);
+    } else {
+      beepLoop();
+    }
+  }
+  /* browsers only allow sound after the person has touched the page once, so unlock it early */
+  function unlock() {
+    document.removeEventListener('pointerdown', unlock, true);
+    document.removeEventListener('keydown', unlock, true);
+    try {
+      var ctx = ring.ctx || (ring.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+    if (ringtoneUrl) {
+      ringAudio = new Audio(ringtoneUrl); ringAudio.dataset.src = ringtoneUrl; ringAudio.loop = true; ringAudio.muted = true;
+      var p = ringAudio.play();
+      if (p && p.then) p.then(function () { ringAudio.pause(); ringAudio.currentTime = 0; ringAudio.muted = false; }).catch(function () { ringAudio.muted = false; });
+    }
+    try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('keydown', unlock, true);
 
   /* ---------- WebRTC ---------- */
   function media(video) {
@@ -140,6 +185,9 @@
     clearTimeout(s.ringTimer); clearTimeout(s.dropTimer); clearInterval(s.clock);
     if (s.pc) { try { s.pc.close(); } catch (e) {} }
     if (s.local) s.local.getTracks().forEach(function (t) { t.stop(); });
+    if (s.role === 'caller') {
+      post2('/api/call/log/', { to: s.peer, video: s.video, outcome: s.connected ? 'completed' : (s.declined ? 'declined' : 'missed'), seconds: s.since ? Math.round((Date.now() - s.since) / 1000) : 0 });
+    }
     if (ui) { ui.box.classList.remove('on'); ui.remote.srcObject = null; ui.local.srcObject = null; ui.mute.classList.remove('off'); ui.cam.classList.remove('off'); }
     if (message) toast(message);
   }
@@ -183,12 +231,12 @@
       if (st) { post('busy', sig.from, {}); return; }
       st = { peer: sig.from, name: sig.name, video: !!sig.data.video, role: 'callee' };
       show('Incoming ' + (st.video ? 'video' : 'voice') + ' call', true);
-      ring(true);
+      ring(true, sig.name);
       st.ringTimer = setTimeout(function () { if (st && !st.accepted) cleanup('Missed call from ' + sig.name); }, 45000);
       return;
     }
     if (!st || sig.from !== st.peer) return;
-    if (k === 'decline') cleanup(st.name + ' declined the call');
+    if (k === 'decline') { st.declined = true; cleanup(st.name + ' declined the call'); }
     else if (k === 'busy') cleanup(st.name + ' is on another call');
     else if (k === 'end') cleanup(st.accepted || st.connected ? 'Call ended' : 'Missed call from ' + st.name);
     else if (k === 'accept' && st.role === 'caller') {
@@ -224,6 +272,7 @@
       if (r.ok) {
         var data = await r.json();
         if (data.ice && data.ice.length) iceServers = data.ice;
+        ringtoneUrl = data.ringtone || null;
         for (var i = 0; i < data.signals.length; i++) await handle(data.signals[i]);
       }
     } catch (e) { if (window.console) console.error('call poll', e); }
