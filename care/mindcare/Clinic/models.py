@@ -273,6 +273,11 @@ class Announcement(models.Model):
         upload_to='clinic/announcements/',
         blank=True,
     )
+    image = models.ImageField(
+        upload_to='clinic/announcement-images/',
+        blank=True,
+        help_text='Optional picture shown next to the announcement. JPG, PNG or WebP, 5 MB or smaller.',
+    )
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     published_at = models.DateTimeField(blank=True, null=True)
