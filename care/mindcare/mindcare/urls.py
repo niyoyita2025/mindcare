@@ -29,7 +29,10 @@ urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
 ]
 
-if settings.DEBUG:
+if getattr(settings, 'USE_DB_MEDIA', False):
+    from Clinic.storage import stored_media
+    urlpatterns.insert(0, re_path(r'^media/(?P<path>.+)$', stored_media))
+elif settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 elif settings.SERVE_MEDIA:
     # Hosts without a separate media server (e.g. Render) serve public uploads here.
