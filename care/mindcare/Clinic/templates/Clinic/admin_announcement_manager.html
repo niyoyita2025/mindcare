@@ -18,6 +18,7 @@
         {% if editing_announcement.attachment %}
           <p class="an-current-file"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> Current file: <a href="{% url 'download_announcement_attachment' editing_announcement.id %}">Download attachment</a></p>
         {% endif %}
+        {% if editing_announcement.image %}<p class="an-current-file"><i class="fa-regular fa-image" aria-hidden="true"></i> Current picture: <img class="an-current-img" src="{{ editing_announcement.image.url }}" alt=""></p>{% endif %}
         {% for error in form.non_field_errors %}<p class="an-error" role="alert">{{ error }}</p>{% endfor %}
         {% for field in form %}
           <div class="an-field{% if field.field.widget.input_type == 'checkbox' %} an-check{% endif %}">
@@ -39,7 +40,8 @@
       <div class="an-search"><label class="am-input-wrap"><span class="sr-only">Search announcements</span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="announcement-search" type="search" placeholder="Search announcements..."></label></div>
       <div class="an-items">
         {% for announcement in announcements %}
-          <article class="an-item" data-search="{{ announcement.title|lower }} {{ announcement.content|lower|truncatechars:200 }}">
+          <article class="an-item{% if announcement.image %} has-pic{% endif %}" data-search="{{ announcement.title|lower }} {{ announcement.content|lower|truncatechars:200 }}">
+            {% if announcement.image %}<img class="an-thumb" src="{{ announcement.image.url }}" alt="" loading="lazy">{% endif %}
             <div class="an-copy">
               <h3>{{ announcement.title }}</h3>
               <p>{{ announcement.content|truncatechars:140 }}</p>
@@ -92,6 +94,9 @@
 .an-search .am-input-wrap input{border:0;outline:0;width:100%;background:transparent;font:inherit;color:#0B1F4D}
 .an-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem 1.2rem;border-bottom:1px solid #EEF3FA}
 .an-item:last-child{border-bottom:0}
+.an-item.has-pic{grid-template-columns:auto minmax(0,1fr) auto}
+.an-thumb{width:112px;height:76px;object-fit:cover;border-radius:12px;border:1px solid #DCE6F5}
+.an-current-img{width:72px;height:48px;object-fit:cover;border-radius:8px;margin-left:.4rem}
 .an-copy{min-width:0}
 .an-copy h3{margin:0 0 .3rem;font-size:1rem;font-weight:800;color:#0E4FB8}
 .an-copy p{margin:0;color:#44566F;font-size:.87rem;line-height:1.5}
@@ -100,7 +105,7 @@
 .an-buttons{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
 .an-buttons form{margin:0}
 @media(max-width:1000px){.an-layout{grid-template-columns:1fr}}
-@media(max-width:600px){.an-item{grid-template-columns:1fr}.an-side{justify-items:start}.an-buttons{justify-content:flex-start}}
+@media(max-width:600px){.an-item,.an-item.has-pic{grid-template-columns:1fr}.an-thumb{width:100%;height:150px}.an-side{justify-items:start}.an-buttons{justify-content:flex-start}}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const search=document.getElementById('announcement-search');if(!search)return;search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let visible=0;document.querySelectorAll('.an-item').forEach(item=>{const match=item.dataset.search.includes(q);item.hidden=!match;if(match)visible+=1});const none=document.querySelector('.an-no-results');if(none)none.hidden=visible!==0||!document.querySelector('.an-item')})});
