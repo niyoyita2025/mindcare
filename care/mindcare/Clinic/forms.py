@@ -239,6 +239,33 @@ class ClientAssessmentBuilderForm(forms.ModelForm):
             question['correct_answers'] = correct_answers
         return questions
 
+MESSAGE_AUDIO_EXTENSIONS = ('.webm', '.ogg', '.oga', '.m4a', '.mp4', '.mp3', '.wav')
+MESSAGE_ATTACHMENT_ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,audio/webm,audio/ogg,audio/mp4,audio/mpeg,audio/wav,.webm,.ogg,.m4a,.mp3,.wav'
+
+
+def validate_message_attachment(attachment):
+    """Accept chat images and voice notes only, checking size, extension and file signature."""
+    if not attachment:
+        return attachment
+    if attachment.size > 8 * 1024 * 1024:
+        raise forms.ValidationError('Files must be 8 MB or smaller.')
+    header = attachment.read(12)
+    attachment.seek(0)
+    name = (attachment.name or '').lower()
+    extension = f".{name.rsplit('.', 1)[-1]}" if '.' in name else ''
+    is_image = (
+        header.startswith((b'\xff\xd8\xff', b'\x89PNG\r\n\x1a\n', b'GIF87a', b'GIF89a'))
+        or (header[:4] == b'RIFF' and header[8:12] == b'WEBP')
+    )
+    is_audio = extension in MESSAGE_AUDIO_EXTENSIONS and (
+        header.startswith((b'\x1aE\xdf\xa3', b'OggS', b'ID3', b'\xff\xfb', b'\xff\xf3'))
+        or header[4:8] == b'ftyp'
+        or (header[:4] == b'RIFF' and header[8:12] == b'WAVE')
+    )
+    if not is_image and not is_audio:
+        raise forms.ValidationError('Choose a valid image (JPEG, PNG, GIF, WebP) or a voice note.')
+    return attachment
+
 
 class MessageForm(forms.ModelForm):
     class Meta:
@@ -247,13 +274,11 @@ class MessageForm(forms.ModelForm):
         widgets = {
             'recipient': forms.Select(attrs={'class': 'form-control'}),
             'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Type your message here...'}),
-            'attachment': forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png,image/gif,image/webp'}),
+            'attachment': forms.ClearableFileInput(attrs={'accept': MESSAGE_ATTACHMENT_ACCEPT}),
         }
 
     def clean_attachment(self):
-        attachment = self.cleaned_data.get('attachment')
-        if not attachment:
-            return attachment
+        return validate_message_attachment(self.cleaned_data.get('attachment'))
         if attachment.size > 8 * 1024 * 1024:
             raise forms.ValidationError('Images must be 8 MB or smaller.')
         signatures = (
@@ -339,7 +364,7 @@ class ContactForm(forms.Form):
     )
     attachment = forms.FileField(
         required=False,
-        widget=forms.ClearableFileInput(attrs={'accept': 'image/jpeg,image/png,image/gif,image/webp'}),
+        widget=forms.ClearableFileInput(attrs={'accept': MESSAGE_ATTACHMENT_ACCEPT}),
     )
 
     def __init__(self, *args, **kwargs):
@@ -349,9 +374,7 @@ class ContactForm(forms.Form):
             self.fields['recipient'].queryset = User.objects.filter(is_staff=True, is_active=True)
 
     def clean_attachment(self):
-        attachment = self.cleaned_data.get('attachment')
-        if not attachment:
-            return attachment
+        return validate_message_attachment(self.cleaned_data.get('attachment'))
         if attachment.size > 8 * 1024 * 1024:
             raise forms.ValidationError('Images must be 8 MB or smaller.')
         header = attachment.read(12)
