@@ -1,0 +1,85 @@
+/* Consistent, modern form controls for every administrator screen. */
+.portal-app:has(.admin-sidebar) .portal-content{
+  --af-line:#CFDCEE;--af-ink:#0B1F4D;--af-muted:#5A6B85;--af-blue:#1F6FE5;--af-red:#C4404A;
+}
+/* Labels */
+.portal-app:has(.admin-sidebar) .portal-content form label{
+  font-size:.84rem;font-weight:700;color:var(--af-ink);letter-spacing:.005em;
+}
+.portal-app:has(.admin-sidebar) .portal-content form p>label:first-child,
+.portal-app:has(.admin-sidebar) .portal-content form div>label:first-child:not(:has(input)){
+  display:block;margin-bottom:.35rem;
+}
+/* Text-like controls */
+.portal-app:has(.admin-sidebar) .portal-content form input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([type=range]):not([type=color]):not([type=search]),
+.portal-app:has(.admin-sidebar) .portal-content form select,
+.portal-app:has(.admin-sidebar) .portal-content form textarea{
+  width:100%;max-width:none;box-sizing:border-box;min-height:46px;padding:.65rem .95rem;
+  border:1px solid var(--af-line);border-radius:12px;background:#fff;color:var(--af-ink);
+  font:inherit;font-size:.92rem;line-height:1.45;
+  box-shadow:0 1px 2px rgba(11,31,77,.04);
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.portal-app:has(.admin-sidebar) .portal-content form textarea{min-height:110px;line-height:1.6;resize:vertical}
+.portal-app:has(.admin-sidebar) .portal-content form select{
+  appearance:none;-webkit-appearance:none;padding-right:2.4rem;cursor:pointer;
+  background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A6B85' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right .9rem center;
+}
+.portal-app:has(.admin-sidebar) .portal-content form select[multiple]{background-image:none;padding-right:.95rem;min-height:130px}
+.portal-app:has(.admin-sidebar) .portal-content form input::placeholder,
+.portal-app:has(.admin-sidebar) .portal-content form textarea::placeholder{color:#8A9BB5}
+.portal-app:has(.admin-sidebar) .portal-content form input:hover:not(:disabled),
+.portal-app:has(.admin-sidebar) .portal-content form select:hover:not(:disabled),
+.portal-app:has(.admin-sidebar) .portal-content form textarea:hover:not(:disabled){border-color:#A9C0E6}
+.portal-app:has(.admin-sidebar) .portal-content form input:focus,
+.portal-app:has(.admin-sidebar) .portal-content form select:focus,
+.portal-app:has(.admin-sidebar) .portal-content form textarea:focus{
+  outline:none;border-color:var(--af-blue);box-shadow:0 0 0 4px rgba(31,111,229,.15);
+}
+.portal-app:has(.admin-sidebar) .portal-content form :disabled,
+.portal-app:has(.admin-sidebar) .portal-content form [readonly]{background:#F3F6FB;color:#7A8BA6;cursor:not-allowed}
+/* Checkboxes and radios */
+.portal-app:has(.admin-sidebar) .portal-content form input[type=checkbox],
+.portal-app:has(.admin-sidebar) .portal-content form input[type=radio]{
+  width:18px;height:18px;min-height:0;margin:0 .45rem 0 0;accent-color:var(--af-blue);vertical-align:middle;flex:none;cursor:pointer;
+}
+.portal-app:has(.admin-sidebar) .portal-content form label:has(>input[type=checkbox]),
+.portal-app:has(.admin-sidebar) .portal-content form label:has(>input[type=radio]){
+  display:inline-flex;align-items:center;gap:.1rem;font-weight:600;cursor:pointer;
+}
+/* Yes/no fields: checkbox first, label beside it, help text underneath */
+.portal-app:has(.admin-sidebar) .portal-content form p:has(>input[type=checkbox]),
+.portal-app:has(.admin-sidebar) .portal-content form .lg-field:has(>input[type=checkbox]),
+.portal-app:has(.admin-sidebar) .portal-content form div:has(>input[type=checkbox]:first-child:last-of-type){
+  display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem;align-self:start;min-height:0;
+}
+.portal-app:has(.admin-sidebar) .portal-content form p:has(>input[type=checkbox])>input[type=checkbox],
+.portal-app:has(.admin-sidebar) .portal-content form .lg-field:has(>input[type=checkbox])>input[type=checkbox]{order:-1;margin:0}
+.portal-app:has(.admin-sidebar) .portal-content form p:has(>input[type=checkbox])>label,
+.portal-app:has(.admin-sidebar) .portal-content form .lg-field:has(>input[type=checkbox])>label{margin:0;display:inline}
+.portal-app:has(.admin-sidebar) .portal-content form p:has(>input[type=checkbox])>:is(small,.helptext,.errorlist),
+.portal-app:has(.admin-sidebar) .portal-content form .lg-field:has(>input[type=checkbox])>:is(small,.helptext,.errorlist){flex-basis:100%}
+/* File uploads */
+.portal-app:has(.admin-sidebar) .portal-content form input[type=file]{
+  width:100%;box-sizing:border-box;padding:.6rem .8rem;border:1.5px dashed #9DB8E5;border-radius:12px;
+  background:#F7FAFF;color:var(--af-muted);font:inherit;font-size:.85rem;cursor:pointer;
+}
+.portal-app:has(.admin-sidebar) .portal-content form input[type=file]:hover{border-color:var(--af-blue);background:#EEF5FF}
+.portal-app:has(.admin-sidebar) .portal-content form input[type=file]::file-selector-button{
+  margin-right:.8rem;padding:.5rem 1rem;border:0;border-radius:999px;background:var(--af-blue);color:#fff;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;
+}
+/* Help and errors */
+.portal-app:has(.admin-sidebar) .portal-content form .helptext,
+.portal-app:has(.admin-sidebar) .portal-content form small{color:var(--af-muted);font-size:.78rem;line-height:1.5}
+.portal-app:has(.admin-sidebar) .portal-content form .errorlist{
+  list-style:none;margin:.35rem 0;padding:.5rem .75rem;border-radius:10px;background:#FDECEE;color:var(--af-red);font-size:.82rem;font-weight:600;
+}
+.portal-app:has(.admin-sidebar) .portal-content form .errorlist li{margin:0}
+.portal-app:has(.admin-sidebar) .portal-content form input[aria-invalid=true],
+.portal-app:has(.admin-sidebar) .portal-content form .is-invalid{border-color:var(--af-red)}
+/* Mobile: keep fields comfortably tappable and stop iOS zoom */
+@media(max-width:620px){
+  .portal-app:has(.admin-sidebar) .portal-content form input:not([type=checkbox]):not([type=radio]):not([type=file]),
+  .portal-app:has(.admin-sidebar) .portal-content form select,
+  .portal-app:has(.admin-sidebar) .portal-content form textarea{font-size:16px;min-height:48px}
+}
