@@ -1173,3 +1173,17 @@ class WellnessAuditLog(models.Model):
 
     class Meta:
         ordering = ['-created_at', '-id']
+
+
+
+class CallSignal(models.Model):
+    """Short-lived signalling message used to set up in-app audio/video calls."""
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='call_signals_sent')
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='call_signals_received')
+    kind = models.CharField(max_length=16)
+    payload = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['id']
+        indexes = [models.Index(fields=['recipient', 'id'], name='clinic_call_recipient_idx')]
