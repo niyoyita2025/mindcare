@@ -3486,7 +3486,19 @@ def call_send(request):
         or bool(request.user.is_staff) == bool(recipient.is_staff)
     ):
         return JsonResponse({'ok': False}, status=403)
-    CallSignal.objects.create(sender=request.user, recipient=recipient, kind=kind, payload=payload)
+    targets = [recipient]
+    if kind == 'invite' and not request.user.is_staff:
+        # A client's call rings every active staff member; the first to answer takes it.
+        targets = list(User.objects.filter(is_staff=True, is_active=True))
+    CallSignal.objects.bulk_create([
+        CallSignal(sender=request.user, recipient=target, kind=kind, payload=payload) for target in targets
+    ])
+    if kind == 'accept' and request.user.is_staff:
+        # Stop the call from ringing for the other staff members.
+        CallSignal.objects.bulk_create([
+            CallSignal(sender=recipient, recipient=other, kind='end', payload='{}')
+            for other in User.objects.filter(is_staff=True, is_active=True).exclude(pk=request.user.pk)
+        ])
     return JsonResponse({'ok': True})
 
 
