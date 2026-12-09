@@ -80,6 +80,9 @@ urlpatterns = [
     path('activity/heartbeat/', views.activity_heartbeat, name='activity_heartbeat'),
     path('api/call/send/', views.call_send, name='call_send'),
     path('api/call/poll/', views.call_poll, name='call_poll'),
+    path('api/call/log/', views.call_log, name='call_log'),
+    path('call/ringtone/<int:pk>/', views.call_ringtone, name='call_ringtone'),
+    path('admin/call-settings/', views.admin_call_settings, name='admin_call_settings'),
     path('api/welcome-audio-settings/', views.welcome_audio_settings, name='welcome_audio_settings'),
     # Mental Health Tests (client)
     path('tests/', mt.mental_tests_list, name='mental_tests'),
