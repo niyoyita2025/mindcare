@@ -1,0 +1,77 @@
+{% extends 'Clinic/portal_shell.html' %}
+{% load static %}
+{% block title %}Homepage images · {{ website_settings.clinic_name }}{% endblock %}
+{% block portal_content %}
+<div class="am-page lg-page">
+  <header class="am-head">
+    <div><h1>{{ page_title }}</h1><p>{{ page_intro }}</p></div>
+    <a class="am-btn am-btn-light" href="{% url 'startpage' %}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View home page</a>
+  </header>
+  {% if messages %}<div class="lg-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  <div class="lg-builder" id="manager">
+    <section class="lg-panel">
+      <header class="lg-panel-head"><div><h3>Photos on the home page</h3><p>{{ items|length }} item{{ items|length|pluralize }}</p></div></header>
+      {% for item in items %}
+        <article class="lg-section">
+          <div class="lg-row{% if not item.is_active %} lg-off{% endif %}">{% if item.image %}<img class="lg-thumb" src="{{ item.image.url }}" alt="">{% endif %}<div><strong>{{ item.title|default:"Untitled photo" }}</strong><p>Order {{ item.display_order }} · {% if item.is_active %}Visible{% else %}Hidden{% endif %}{% if item.caption %} · {{ item.caption }}{% endif %}</p></div></div>
+          <div class="lg-section-actions">
+            <a class="am-btn am-btn-sm am-btn-light" href="?edit={{ item.id }}#editor" title="Edit"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+            <form method="post">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><button class="am-btn am-btn-sm am-btn-light" type="submit" name="action" value="{% if item.is_active %}hide{% else %}show{% endif %}" title="Show / hide"><i class="fa-solid {% if item.is_active %}fa-eye-slash{% else %}fa-eye{% endif %}" aria-hidden="true"></i></button></form>
+            <form method="post" onsubmit="return confirm('Delete this item?')">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><button class="am-btn am-btn-sm am-btn-danger" type="submit" name="action" value="delete" title="Delete"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></form>
+          </div>
+        </article>
+      {% empty %}
+        <div class="am-empty lg-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><p>{{ empty_text }}</p></div>
+      {% endfor %}
+    </section>
+    <section class="lg-panel" id="editor">
+      <header class="lg-panel-head"><div><h3>{% if editing %}Edit{% else %}Add new{% endif %}</h3></div></header>
+      <form method="post" enctype="multipart/form-data" class="lg-form lg-add">
+        {% csrf_token %}{% if editing %}<input type="hidden" name="item_id" value="{{ editing.id }}">{% endif %}
+        {% for field in form %}
+          <div class="lg-field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small class="lg-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="lg-error">{{ error }}</small>{% endfor %}</div>
+        {% endfor %}
+        {% if editing and editing.image %}<div class="lg-field"><span>Current photo</span><img class="lg-current-image" src="{{ editing.image.url }}" alt=""></div>{% endif %}
+        <div class="lg-actions">
+          <button class="am-btn am-btn-primary" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {% if editing %}Save changes{% else %}Add{% endif %}</button>
+          {% if editing %}<a class="am-btn am-btn-light" href="{{ list_url }}">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
+<style>
+.lg-page{max-width:1200px}
+.lg-messages{display:grid;gap:.5rem;margin-bottom:1rem}
+.lg-messages p{margin:0;padding:.7rem .9rem;border-radius:12px;background:#EEF5FF;color:#0E4FB8;font-size:.87rem;font-weight:600;border-left:3px solid #1F6FE5}
+.lg-builder{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1.1rem;align-items:start}
+.lg-panel{border:1px solid #DCE6F5;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 8px 22px rgba(11,31,77,.05)}
+.lg-panel-head{padding:1rem 1.2rem;background:#F7FAFF;border-bottom:1px solid #E5EDF7}
+.lg-panel-head h3{margin:0;font-size:1rem;font-weight:800;color:#0B1F4D}
+.lg-panel-head p{margin:.25rem 0 0;color:#5A6B85;font-size:.8rem}
+.lg-section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.85rem;align-items:center;padding:.95rem 1.2rem;border-bottom:1px solid #EEF3FA}
+.lg-section:last-child{border-bottom:0}
+.lg-row{display:flex;gap:.85rem;align-items:center;min-width:0}
+.lg-thumb{width:96px;height:60px;object-fit:cover;border-radius:10px;border:1px solid #DCE6F5;flex:none}
+.lg-row strong{display:block;color:#0B1F4D;font-size:.92rem}
+.lg-row p{margin:.2rem 0 0;color:#5A6B85;font-size:.8rem;overflow-wrap:anywhere}
+.lg-off{opacity:.55}
+.lg-section-actions{display:flex;gap:.35rem}
+.lg-section-actions form{margin:0}
+.lg-form.lg-add{display:grid;gap:.95rem;padding:1.1rem}
+.lg-field{display:grid;gap:.4rem;min-width:0}
+.lg-field>label{font-size:.85rem;font-weight:700;color:#0B1F4D}
+.lg-field input:not([type=checkbox]):not([type=file]),.lg-field select{width:100%;min-height:46px;border:1px solid #CFDCEE;border-radius:12px;padding:.6rem .9rem;background:#fff;color:#0B1F4D;font:inherit;font-size:.92rem;box-sizing:border-box}
+.lg-field input[type=file]{width:100%;border:1px dashed #9DB8E5;border-radius:12px;padding:.6rem .8rem;background:#F7FAFF;font-size:.85rem}
+.lg-field input[type=checkbox]{width:18px;height:18px;accent-color:#1F6FE5}
+.lg-help{color:#5A6B85;font-size:.78rem;line-height:1.5}
+.lg-error{color:#C4404A;font-size:.8rem;font-weight:600}
+.lg-current-image{max-width:100%;max-height:190px;object-fit:cover;border-radius:12px;border:1px solid #DCE6F5}
+.lg-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.lg-empty{padding:2rem 1.2rem}
+.lg-empty i{font-size:1.6rem;color:#9DB8E5}
+@media(max-width:1000px){.lg-builder{grid-template-columns:1fr}}
+</style>
+{% endblock %}
