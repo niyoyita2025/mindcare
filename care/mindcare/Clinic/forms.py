@@ -12,7 +12,7 @@ from .models import (
     Appointment, Assessment, Message, Announcement, DashboardContent, ClinicForm,
     ClinicFormField, WebsiteSettings, ClientProfile, StaffMember, Assignment,
     ClientAssessment, PublicPageSection, PublicPageItem, WellnessCheckIn, LegalDocument,
-    LegalDocumentSection, PublicInquiry, MentalHealthTest, TestQuestion,
+    LegalDocumentSection, PublicInquiry, MentalHealthTest, TestQuestion, HomeImage, SocialLink,
 )
 from .mental_tests import bands_text, parse_bands
 
@@ -1327,3 +1327,40 @@ class TestQuestionForm(forms.ModelForm):
         if not options:
             raise forms.ValidationError('Add at least one answer option.')
         return options
+
+
+class HomeImageForm(forms.ModelForm):
+    """Upload or replace a photo shown on the public home page."""
+
+    class Meta:
+        model = HomeImage
+        fields = ['image', 'title', 'caption', 'alt_text', 'display_order', 'is_active']
+        labels = {
+            'image': 'Photo',
+            'title': 'Title',
+            'caption': 'Short caption',
+            'alt_text': 'Picture description (for screen readers)',
+            'display_order': 'Order',
+            'is_active': 'Show on the home page',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields['image'].required = False
+            self.fields['image'].help_text = 'Leave empty to keep the current photo. JPG, PNG or WebP, 5 MB or smaller.'
+
+
+class SocialLinkForm(forms.ModelForm):
+    """Add or edit a social-media link shown in the website footer."""
+
+    class Meta:
+        model = SocialLink
+        fields = ['platform', 'label', 'url', 'display_order', 'is_published']
+        labels = {
+            'platform': 'Platform',
+            'label': 'Text next to the icon (optional)',
+            'url': 'Link (https://...)',
+            'display_order': 'Order',
+            'is_published': 'Show in the footer',
+        }
