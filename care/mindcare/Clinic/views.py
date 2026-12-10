@@ -3507,6 +3507,13 @@ def call_send(request):
 def call_poll(request):
     """Return and clear the call-signalling messages waiting for the signed-in user."""
     from .models import CallSignal
+    from .models import UserPresence
+    _now = timezone.now()
+    _presence = UserPresence.objects.filter(user=request.user).first()
+    if _presence is None:
+        UserPresence.objects.get_or_create(user=request.user)
+    elif (_now - _presence.last_seen).total_seconds() > 15:
+        UserPresence.objects.filter(pk=_presence.pk).update(last_seen=_now)
     if secrets.randbelow(40) == 0:
         CallSignal.objects.filter(created_at__lt=timezone.now() - timedelta(minutes=3)).delete()
     signals = list(CallSignal.objects.filter(recipient=request.user).select_related('sender').order_by('id'))
@@ -3645,3 +3652,26 @@ def call_ringtone(request, pk):
     response['Cache-Control'] = 'private, max-age=86400'
     response['X-Content-Type-Options'] = 'nosniff'
     return response
+
+
+
+@require_GET
+@login_required
+def presence_status(request):
+    """Online / last-seen information for the people the signed-in user can chat with."""
+    from .models import UserPresence
+    try:
+        ids = [int(part) for part in request.GET.get('ids', '').split(',') if part.strip()][:100]
+    except ValueError:
+        return JsonResponse({'ok': False}, status=400)
+    people = User.objects.filter(pk__in=ids, is_active=True, is_staff=not request.user.is_staff)
+    seen = {row.user_id: row.last_seen for row in UserPresence.objects.filter(user__in=people)}
+    now = timezone.now()
+    result = {}
+    for person in people:
+        last = seen.get(person.pk) or person.last_login
+        result[str(person.pk)] = {
+            'online': bool(last and (now - last).total_seconds() < 90),
+            'last_seen': last.isoformat() if last else None,
+        }
+    return JsonResponse({'ok': True, 'people': result})
