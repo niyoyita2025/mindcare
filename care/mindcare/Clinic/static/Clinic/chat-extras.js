@@ -102,4 +102,30 @@
     sendBtn.parentNode.insertBefore(mic, sendBtn);
   }
 
+  /* conversations list (client page): choose who to write to or call */
+  (function rail() {
+    var sel = form.querySelector('select[name=recipient]');
+    var items = document.querySelectorAll('.cm-contact');
+    if (!sel || !items.length) return;
+    var title = document.querySelector('.client-chat-history-panel .portal-panel-head h2');
+    function mark() {
+      items.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-uid') === String(sel.value)); });
+      var on = document.querySelector('.cm-contact.active');
+      if (title && on) title.textContent = on.getAttribute('data-name');
+    }
+    items.forEach(function (b) {
+      b.addEventListener('click', function () {
+        sel.value = b.getAttribute('data-uid');
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        mark();
+      });
+    });
+    sel.addEventListener('change', mark);
+    var search = document.getElementById('cm-rail-search');
+    if (search) search.addEventListener('input', function () {
+      var q = search.value.trim().toLowerCase();
+      items.forEach(function (b) { b.style.display = (!q || b.getAttribute('data-name').toLowerCase().indexOf(q) >= 0) ? '' : 'none'; });
+    });
+    mark();
+  })();
 })();
