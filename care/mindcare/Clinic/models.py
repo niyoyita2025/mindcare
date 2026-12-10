@@ -17,6 +17,33 @@ class PrivateAssignmentStorage(FileSystemStorage):
     def __init__(self):
         super().__init__(location=settings.BASE_DIR / 'private_media')
 
+    def _db(self):
+        # On Render the disk is wiped on every deploy, so private files live in the database there.
+        if getattr(settings, 'USE_DB_MEDIA', False):
+            from .storage import DatabaseStorage
+            return DatabaseStorage(prefix='private/')
+        return None
+
+    def _open(self, name, mode='rb'):
+        db = self._db()
+        return db._open(name, mode) if db else super()._open(name, mode)
+
+    def _save(self, name, content):
+        db = self._db()
+        return db._save(name, content) if db else super()._save(name, content)
+
+    def exists(self, name):
+        db = self._db()
+        return db.exists(name) if db else super().exists(name)
+
+    def delete(self, name):
+        db = self._db()
+        return db.delete(name) if db else super().delete(name)
+
+    def size(self, name):
+        db = self._db()
+        return db.size(name) if db else super().size(name)
+
 
 class DashboardContent(models.Model):
     RESOURCE_CATEGORIES = [
