@@ -37,3 +37,24 @@ html body .portal-app{background:#EEF3FA}
 @media (max-width:640px){.pg-hero{padding:1.1rem}.pg-hero>i{width:56px;height:56px;font-size:1.6rem}}
 html body .portal-content .portal-status.completed,html body .portal-content .portal-status.confirmed,html body .portal-content .portal-status.submitted{background:#DDF6E6;color:#16794A}
 html body .portal-content .portal-status.pending,html body .portal-content .portal-status.requested{background:#FFE9D0;color:#B35A06}
+/* admin pages: coloured stat cards, visible icons, softer tables (mockup look) */
+.am-page .am-stat .am-stat-ico{display:grid;margin:0;width:58px;height:58px;flex:0 0 58px;place-items:center;font-size:1.5rem;color:#fff}
+.am-page .am-stat .am-stat-ico i{display:block;color:#fff;line-height:1}
+.am-page .am-stat{border:0;border-radius:18px;box-shadow:0 8px 20px rgba(11,31,77,.08);background:linear-gradient(135deg,#E3EEFF,#F4F8FF)}
+.am-page .am-stat:nth-child(2){background:linear-gradient(135deg,#DDF5E8,#F3FBF7)}
+.am-page .am-stat:nth-child(3){background:linear-gradient(135deg,#FFF0DA,#FFF9EF)}
+.am-page .am-stat:nth-child(4){background:linear-gradient(135deg,#EDE6FF,#F8F5FF)}
+.am-page .am-stat:nth-child(5){background:linear-gradient(135deg,#FFE4E8,#FFF4F6)}
+.am-page .am-stat strong{font-size:1.9rem}
+.am-page .am-card{border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(11,31,77,.08)}
+.am-page .am-table th{background:#E8F0FD;text-transform:none}
+.am-page .am-table tbody tr:nth-child(even){background:#FAFCFF}
+.am-page .am-actions .am-btn-sm{width:36px;padding:0;justify-content:center;border-radius:10px}
+.am-page .am-btn-primary.am-btn-sm{background:#1F6FE5;color:#fff}
+.am-page .am-btn-danger.am-btn-sm{background:#F0556A;color:#fff;border-color:#F0556A}
+html body .portal-content .ad2-stat{border-radius:18px;background:linear-gradient(135deg,#E3EEFF,#F4F8FF);border:0;box-shadow:0 8px 20px rgba(11,31,77,.08)}
+html body .portal-content .ad2-card{border-radius:18px;box-shadow:0 8px 22px rgba(11,31,77,.08)}
+html body .portal-content .ad2-head{background:linear-gradient(110deg,#0A2A6B,#0F4FBF)!important;color:#fff}
+html body .portal-content .ad2-head *{color:#fff}
+html body .portal-content .ad2-tag.ok{background:#DDF5E8;color:#14894F}
+html body .portal-content .ad2-tag.warn{background:#FFF0DA;color:#B35A06}
