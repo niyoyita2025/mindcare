@@ -286,5 +286,75 @@
   })();
   window.addEventListener('beforeunload', function () { if (st) post('end', st.peer, {}); });
 
+  /* ---------- online dot / last seen ---------- */
+  (function presence() {
+    var chatForm = document.querySelector('.compose-form') || document.querySelector('.client-message-form');
+    var threads = document.querySelectorAll('.thread-item[href]');
+    if (!chatForm && !threads.length) return;
+    var css = document.createElement('style');
+    css.textContent =
+      '.pres-line{display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;opacity:.85}' +
+      '.pres-dot{width:9px;height:9px;border-radius:50%;background:#9aa0a6;display:inline-block;flex:0 0 9px}' +
+      '.pres-line.on{color:#1f9d55;opacity:1;font-weight:600}.pres-line.on .pres-dot{background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.25)}' +
+      '.thread-item .thread-avatar{position:relative}' +
+      '.thread-item.is-online .thread-avatar::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#2ECC71;border:2px solid #fff}';
+    document.head.appendChild(css);
+    var line = document.createElement('span');
+    line.className = 'pres-line';
+    line.innerHTML = '<i class="pres-dot"></i><span class="pres-text"></span>';
+    var host = document.querySelector('.contact-details') || document.querySelector('.client-chat-history-panel .portal-panel-head > div');
+    if (host && chatForm) {
+      var old = host.querySelector('span'); /* "Client conversation" caption */
+      if (old && host.classList.contains('contact-details')) old.style.display = 'none';
+      host.appendChild(line);
+      line.style.display = 'flex';
+    }
+    var data = {};
+    function ago(iso) {
+      if (!iso) return 'Last seen a while ago';
+      var d = new Date(iso), diff = (Date.now() - d.getTime()) / 1000;
+      if (diff < 60) return 'Last seen just now';
+      if (diff < 3600) return 'Last seen ' + Math.floor(diff / 60) + ' min ago';
+      var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      if (d >= today) return 'Last seen today at ' + hm;
+      var yest = new Date(today.getTime() - 86400000);
+      if (d >= yest) return 'Last seen yesterday at ' + hm;
+      return 'Last seen ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' at ' + hm;
+    }
+    function currentId() {
+      var f = chatForm && chatForm.querySelector('[name=recipient]');
+      return f ? String(f.value || '') : '';
+    }
+    function paint() {
+      var id = currentId(), p = data[id];
+      if (host && chatForm) {
+        line.classList.toggle('on', !!(p && p.online));
+        line.querySelector('.pres-text').textContent = !id ? '' : (p ? (p.online ? 'Online' : ago(p.last_seen)) : '');
+      }
+      threads.forEach(function (a) {
+        var m = a.getAttribute('href').match(/(\d+)\/?$/);
+        var q = m && data[m[1]];
+        a.classList.toggle('is-online', !!(q && q.online));
+      });
+    }
+    function refresh() {
+      var ids = [];
+      var cid = currentId();
+      if (cid) ids.push(cid);
+      threads.forEach(function (a) { var m = a.getAttribute('href').match(/(\d+)\/?$/); if (m) ids.push(m[1]); });
+      if (!ids.length) return;
+      fetch('/api/presence/?ids=' + ids.join(','), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.people) { data = j.people; paint(); } })
+        .catch(function () {});
+    }
+    var sel = chatForm && chatForm.querySelector('select[name=recipient]');
+    if (sel) sel.addEventListener('change', function () { refresh(); });
+    refresh();
+    setInterval(function () { if (!document.hidden) refresh(); }, 20000);
+    setInterval(paint, 30000);
+  })();
+
   window.MindCareCall = { start: start, active: function () { return !!st; } };
 })();
