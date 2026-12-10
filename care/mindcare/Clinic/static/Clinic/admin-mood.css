@@ -1,0 +1,39 @@
+/* Mood check-in dashboard (admin) */
+.mood-page .mood-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.mood-title{display:flex;align-items:center;gap:1rem}
+.mood-face{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#1F6FE5;color:#fff;font-size:2rem;flex:0 0 64px}
+.mood-range{background:#fff;border:1px solid #D7E3F5;border-radius:12px;padding:.55rem .9rem;color:#0A2A6B!important;font-weight:700}
+.mood-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin-bottom:1.1rem}
+.mood-stat{display:flex;align-items:center;gap:.9rem;padding:1.1rem 1.2rem;border-radius:18px;box-shadow:0 8px 20px rgba(11,31,77,.08)}
+.mood-stat strong{display:block;font-size:2rem;line-height:1.05;font-weight:800;color:#0A2A6B}
+.mood-stat span{color:#33445F}
+.mood-stat small{display:block;margin-top:.15rem;color:#14894F;font-weight:700;font-size:.8rem}
+.mood-ico{display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border-radius:50%;font-size:1.7rem;color:#fff}
+.mood-stat.blue{background:linear-gradient(135deg,#E3EEFF,#F4F8FF)}.mood-stat.blue .mood-ico{background:#1F6FE5}
+.mood-stat.green{background:linear-gradient(135deg,#DDF5E8,#F3FBF7)}.mood-stat.green .mood-ico{background:#16A34A}
+.mood-stat.amber{background:linear-gradient(135deg,#FFF0DA,#FFF9EF)}.mood-stat.amber .mood-ico{background:#F59E0B}
+.mood-stat.red{background:linear-gradient(135deg,#FFE4E8,#FFF4F6)}.mood-stat.red .mood-ico{background:#EF4A5B}
+.mood-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;margin-bottom:1rem}
+.mood-card{background:#fff;margin-bottom:1rem}
+.mood-grid .mood-card{margin-bottom:0}
+.mood-card-head{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.2rem;background:linear-gradient(110deg,#0A2A6B,#0F4FBF);color:#fff;font-weight:800;font-size:1.05rem}
+.mood-sub{margin-left:auto;font-size:.82rem;font-weight:600;color:#DCE9FF}
+.mood-chart{padding:.8rem 1rem 1rem}
+.mood-chart svg{width:100%;height:auto;display:block}
+.mood-legend{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;color:#33445F;font-size:.88rem}
+.mood-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.4rem}
+.mood-insights{display:grid;gap:.7rem;padding:1rem}
+.mood-insight{display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 1rem;border-radius:14px}
+.mood-insight i{font-size:1.5rem;margin-top:.15rem}
+.mood-insight strong{display:block;font-size:1rem}
+.mood-insight p{margin:.15rem 0 0;font-size:.88rem;color:#44566F}
+.mood-insight.good{background:#DDF5E8}.mood-insight.good i,.mood-insight.good strong{color:#14894F}
+.mood-insight.info{background:#E4EEFD}.mood-insight.info i,.mood-insight.info strong{color:#1F6FE5}
+.mood-insight.warn{background:#FFF0DA}.mood-insight.warn i,.mood-insight.warn strong{color:#B35A06}
+.mood-insight.top{background:#EDE6FF}.mood-insight.top i,.mood-insight.top strong{color:#6D45D6}
+.mood-chip{display:inline-block;padding:.25rem .75rem;border-radius:999px;font-size:.82rem;font-weight:700}
+.mood-chip.happy{background:#DDF5E8;color:#14894F}
+.mood-chip.neutral{background:#E4EEFD;color:#1F6FE5}
+.mood-chip.low{background:#FFE4E8;color:#C4404A}
+@media (max-width:1000px){.mood-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mood-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.mood-stats{grid-template-columns:1fr}}
