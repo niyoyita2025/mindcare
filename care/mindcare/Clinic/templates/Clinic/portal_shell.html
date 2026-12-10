@@ -87,14 +87,14 @@
   @media(max-width:360px) { .portal-grid.metrics { grid-template-columns:minmax(0,1fr); } .portal-top-actions { gap:.35rem; } }
 </style>
 <link rel="stylesheet" href="{% static 'Clinic/admin-sidebar.css' %}">
-<link rel="stylesheet" href="{% static 'Clinic/admin-forms.css' %}">{% if request.user.is_authenticated %}<script src="{% static 'Clinic/call.js' %}" defer></script>{% endif %}
+<link rel="stylesheet" href="{% static 'Clinic/admin-forms.css' %}"><link rel="stylesheet" href="{% static 'Clinic/portal-theme.css' %}">{% if request.user.is_authenticated %}<script src="{% static 'Clinic/call.js' %}" defer></script>{% endif %}
 {% endblock %}
 {% block site_header %}{% endblock %}
 {% block site_footer %}{% endblock %}
 {% block content %}
 <form id="activity-tracker-csrf" hidden data-activity-url="{% url 'activity_heartbeat' %}">{% csrf_token %}</form>
 <div class="portal-app">
-  <aside class="portal-sidebar{% if request.user.is_superuser %} admin-sidebar{% endif %}">
+  <aside class="portal-sidebar admin-sidebar">
     <a class="portal-brand" href="{% if request.user.is_superuser %}{% url 'admin_dashboard' %}{% elif request.user.is_staff %}{% url 'admin_messages' %}{% else %}{% url 'dashboard' %}{% endif %}">
       {% if website_settings.logo %}<img src="{{ website_settings.logo.url }}" alt="{{ website_settings.website_name|default:website_settings.clinic_name }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="portal-brand-mark" hidden aria-hidden="true"><i class="fa-solid fa-brain"></i></span>{% else %}<span class="portal-brand-mark" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>{% endif %}<span>{{ website_settings.website_name|default:website_settings.clinic_name }}</span>
     </a>
@@ -146,8 +146,10 @@
         <a class="{% if portal_active == 'resources' %}active{% endif %}" href="{% url 'resources' %}"><i class="fa-regular fa-folder-open"></i> Resources</a>
         <a class="{% if portal_active == 'forms' %}active{% endif %}" href="{% url 'client_forms' %}"><i class="fa-regular fa-file-lines"></i> My forms</a>
         <a class="{% if portal_active == 'settings' %}active{% endif %}" href="{% url 'profile' %}"><i class="fa-regular fa-user"></i> Profile &amp; Settings</a>
+        <a class="side-emergency" href="tel:112"><i class="fa-solid fa-phone"></i> Emergency Help</a>
       {% endif %}
     </nav>
+    {% if not request.user.is_staff %}<div class="side-card"><i class="fa-solid fa-spa" aria-hidden="true"></i><strong>Your Mental Health<br>Our Priority</strong><a href="tel:112">Need Help? Call 112</a></div>{% endif %}
     <div class="portal-side-bottom"><div class="portal-person">{% if client_profile and client_profile.image %}<img class="portal-avatar-photo" src="{{ client_profile.image.url }}" alt="">{% else %}<span class="portal-avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>{% endif %}<span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>{% if request.user.is_superuser %}Clinic administrator{% elif request.user.is_staff %}Authorized staff{% else %}Client account{% endif %}</small></span></div></div>
   </aside>
   <div class="portal-workspace">
