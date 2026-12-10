@@ -616,6 +616,7 @@ class Assignment(models.Model):
     document = models.FileField(storage=PrivateAssignmentStorage(), upload_to='clinic/assignments/', blank=True)
     status = models.CharField(max_length=12, choices=STATUSES, default='pending')
     is_published = models.BooleanField(default=False)
+    shared_with_all = models.BooleanField(default=False)
     started_at = models.DateTimeField(blank=True, null=True)
     submitted_at = models.DateTimeField(blank=True, null=True)
     submitted_content = models.TextField(blank=True)
