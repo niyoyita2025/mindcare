@@ -23,6 +23,7 @@ class ClinicConfig(AppConfig):
     name = 'Clinic'
 
     def ready(self):
+        from . import signals  # noqa: F401
         host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
         if host and 'gunicorn' in os.path.basename(sys.argv[0]) and os.environ.get('KEEP_AWAKE', 'true').lower() != 'false':
             threading.Thread(target=_keep_awake, args=(f'https://{host}/',), daemon=True, name='keep-awake').start()
