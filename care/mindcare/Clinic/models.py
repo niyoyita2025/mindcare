@@ -1208,3 +1208,9 @@ class StoredFile(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class UserPresence(models.Model):
+    """When a signed-in person was last seen with the portal open (drives the green "online" dot)."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='presence')
+    last_seen = models.DateTimeField(default=timezone.now)
