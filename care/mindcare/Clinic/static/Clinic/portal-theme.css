@@ -62,3 +62,4 @@ html body .portal-content .ad2-tag.warn{background:#FFF0DA;color:#B35A06}
 @media (min-width:760px){.am-page .am-table{display:table!important;width:100%!important}.am-page .am-table thead{display:table-header-group!important}.am-page .am-table tbody{display:table-row-group!important}.am-page .am-table tr{display:table-row!important}.am-page .am-table th,.am-page .am-table td{display:table-cell!important}}
 html body .portal-content .ad2-ico,html body .portal-content .ad2-ico i{color:#fff!important}
 html body .portal-content .ad2-ico i{font-size:1.25rem}
+html body .am-page .am-table tr[hidden]{display:none!important}
