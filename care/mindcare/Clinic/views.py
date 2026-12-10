@@ -1330,8 +1330,16 @@ def admin_users(request):
             else f'{hours:02}:{minutes:02}'
         )
         account.last_activity = summary.get('last_active')
+    month_start = timezone.localdate().replace(day=1)
+    reg_stats = {
+        'total': len(users),
+        'active': sum(1 for account in users if account.is_active),
+        'verified': sum(1 for account in users if getattr(getattr(account, 'clinic_profile', None), 'email_verified_at', None)),
+        'this_month': sum(1 for account in users if account.date_joined.date() >= month_start),
+    }
     return render(request, 'Clinic/admin_account_manager.html', {
         'users': users,
+        'reg_stats': reg_stats,
         'form': form,
         'editing_user': editing_user,
         'portal_active': 'clients',
@@ -3460,12 +3468,64 @@ def admin_wellness_checkins(request):
         'week_count': len(last_week),
         'week_avg_mood': round(sum(c.mood for c in last_week) / len(last_week), 1) if last_week else None,
     }
+
+    def share(rows, test):
+        return round(100 * sum(1 for c in rows if test(c.mood)) / len(rows)) if rows else 0
+
+    month = list(checkins.filter(day__gte=today - timedelta(days=29)))
+    previous = list(checkins.filter(day__gte=today - timedelta(days=59), day__lt=today - timedelta(days=29)))
+    positive = share(month, lambda m: m >= 4)
+    neutral = share(month, lambda m: m == 3)
+    low = share(month, lambda m: m <= 2)
+    positive_before = share(previous, lambda m: m >= 4)
+    mood_stats = {
+        'total': len(month), 'positive': positive, 'neutral': neutral, 'low': low,
+        'positive_change': positive - positive_before if previous else None,
+    }
+
+    # Trend of the last 7 days as an inline SVG chart (width 640, height 220).
+    days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+    chart = {'labels': [], 'lines': []}
+    series = {'happy': [], 'neutral': [], 'low': []}
+    for index, day in enumerate(days):
+        rows = [c for c in last_week if c.day == day]
+        x = 50 + index * (560 / 6)
+        chart['labels'].append({'x': round(x, 1), 'text': day.strftime('%b %d')})
+        if rows:
+            for key, test in (('happy', lambda m: m >= 4), ('neutral', lambda m: m == 3), ('low', lambda m: m <= 2)):
+                value = share(rows, test)
+                series[key].append((round(x, 1), round(190 - value * 1.7, 1)))
+    for key, color, name in (('happy', '#16A34A', 'Happy'), ('neutral', '#2563EB', 'Neutral'), ('low', '#EF4A5B', 'Sad / stress')):
+        points = series[key]
+        chart['lines'].append({
+            'name': name, 'color': color,
+            'points': ' '.join(f'{x},{y}' for x, y in points),
+            'dots': [{'x': x, 'y': y} for x, y in points],
+        })
+    chart['grid'] = [{'y': round(190 - value * 1.7, 1), 'text': value} for value in (0, 20, 40, 60, 80, 100)]
+
+    insights = []
+    if month:
+        if mood_stats['positive_change'] is not None and mood_stats['positive_change'] > 0:
+            insights.append({'kind': 'good', 'icon': 'fa-arrow-trend-up', 'title': 'Mood is improving!', 'text': f"Positive mood increased by {mood_stats['positive_change']}% compared to last period."})
+        elif mood_stats['positive_change'] is not None and mood_stats['positive_change'] < 0:
+            insights.append({'kind': 'warn', 'icon': 'fa-arrow-trend-down', 'title': 'Mood is dipping', 'text': f"Positive mood decreased by {abs(mood_stats['positive_change'])}% compared to last period."})
+        else:
+            insights.append({'kind': 'good', 'icon': 'fa-chart-line', 'title': 'Steady mood', 'text': f"{positive}% of check-ins this month were positive."})
+        insights.append({'kind': 'info', 'icon': 'fa-circle-info', 'title': 'Watch for stress', 'text': f'{low}% of check-ins reported low mood. Consider reaching out.'})
+        top = max((('Happy', positive), ('Neutral', neutral), ('Stressed / low', low)), key=lambda item: item[1])
+        insights.append({'kind': 'top', 'icon': 'fa-lightbulb', 'title': 'Top mood', 'text': f'{top[0]} is the most common mood ({top[1]}%).'})
+    else:
+        insights.append({'kind': 'info', 'icon': 'fa-circle-info', 'title': 'No data yet', 'text': 'Insights appear once clients save mood check-ins.'})
+
     return render(request, 'Clinic/admin_wellness_checkins.html', {
         'checkins': checkins[:200],
         'summary': summary,
+        'mood_stats': mood_stats,
+        'chart': chart,
+        'insights': insights,
         'portal_active': 'wellness_admin',
     })
-
 
 
 CALL_SIGNAL_KINDS = {'invite', 'accept', 'decline', 'busy', 'end', 'offer', 'answer', 'ice'}
