@@ -61,6 +61,28 @@ class DatabaseStorage(Storage):
         return name
 
 
+def _find_bundled(path):
+    """Photos that ship with the code (media/ in the repo) survive every deploy.
+    Try the exact path first, then the same file name anywhere under media/."""
+    import os
+    from django.conf import settings
+    from django.utils._os import safe_join
+    root = str(settings.MEDIA_ROOT)
+    try:
+        exact = safe_join(root, path)
+    except Exception:
+        return None
+    if os.path.isfile(exact):
+        return exact
+    wanted = os.path.basename(path)
+    if not wanted:
+        return None
+    for folder, _dirs, files in os.walk(root):
+        if wanted in files:
+            return os.path.join(folder, wanted)
+    return None
+
+
 @require_GET
 def stored_media(request, path):
     from .models import StoredFile
@@ -68,7 +90,16 @@ def stored_media(request, path):
         raise Http404
     row = StoredFile.objects.filter(name=path).first()
     if row is None:
-        raise Http404
+        found = _find_bundled(path)
+        if found is None:
+            raise Http404
+        import mimetypes
+        with open(found, 'rb') as handle:
+            data = handle.read()
+        response = HttpResponse(data, content_type=mimetypes.guess_type(found)[0] or 'application/octet-stream')
+        response['Cache-Control'] = 'public, max-age=3600'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
     response = HttpResponse(bytes(row.data), content_type=row.content_type or 'application/octet-stream')
     response['Cache-Control'] = 'public, max-age=86400'
     response['X-Content-Type-Options'] = 'nosniff'
