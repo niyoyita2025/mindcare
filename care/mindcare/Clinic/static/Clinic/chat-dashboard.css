@@ -75,7 +75,7 @@ html body .portal-app .cm-copy small{color:#5B6B82;font-size:.78rem}
 html body .portal-app .cm-contact.is-online .cm-copy small{color:#1f9d55;font-weight:600}
 
 @media (min-width:901px){
-  html body .portal-app .client-chat-layout{grid-template-columns:340px minmax(0,1fr)!important;align-items:stretch!important}
+  html body .portal-app .client-chat-layout{display:grid!important;grid-template-columns:340px minmax(0,1fr)!important;align-items:stretch!important;grid-template-rows:auto auto 1fr!important}
   html body .portal-app .client-chat-layout .cm-rail{grid-column:1;grid-row:1 / span 3}
   html body .portal-app .client-chat-layout .client-chat-history-panel{grid-column:2;grid-row:1;border-radius:16px 16px 0 0!important;min-height:480px}
   html body .portal-app .client-chat-layout .client-compose-panel{grid-column:2;grid-row:2;border-radius:0 0 16px 16px!important;border-top:0!important}
