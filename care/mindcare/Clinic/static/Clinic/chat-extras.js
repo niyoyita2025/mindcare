@@ -39,7 +39,7 @@
     wrap.className = 'ig-actions';
     wrap.appendChild(make('ig-call', 'fa-phone', 'Start a voice call', function () { call(false); }));
     wrap.appendChild(make('ig-video', 'fa-video', 'Start a video call', function () { call(true); }));
-    tools.insertBefore(wrap, tools.firstChild);
+    if (isClient) tools.appendChild(wrap); else tools.insertBefore(wrap, tools.firstChild);
   }
 
   /* voice notes */
@@ -126,6 +126,7 @@
       var q = search.value.trim().toLowerCase();
       items.forEach(function (b) { b.style.display = (!q || b.getAttribute('data-name').toLowerCase().indexOf(q) >= 0) ? '' : 'none'; });
     });
+    if (!sel.value) { sel.value = items[0].getAttribute('data-uid'); sel.dispatchEvent(new Event('change', { bubbles: true })); }
     mark();
   })();
 })();
