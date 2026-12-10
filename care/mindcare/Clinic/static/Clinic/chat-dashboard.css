@@ -1,0 +1,103 @@
+/* Messages dashboard look (admin + client): navy header cards, blue bubbles, rounded white panels. */
+html body .portal-app .messenger,html body .portal-app .client-chat-layout{
+  --tg-blue:#1565E8;--tg-blue-dark:#0F4FBF;--tg-panel:#fff;--tg-line:#DCE6F2;--tg-text:#142B49;--tg-muted:#5B6B82;
+  --tg-in:#E8EDF8;--tg-in-text:#142B49;--tg-out:#D9E6FB;--tg-out-text:#142B49;--tg-out-meta:#5B6B82;
+  --tg-hover:#F1F6FF;--tg-active:#DCE9FB;--tg-active-text:#142B49;--tg-header:#fff;--tg-input:#fff;
+}
+html body .portal-app .messenger{border-radius:16px!important;overflow:hidden!important;border:1px solid #DCE6F2!important;box-shadow:0 6px 22px rgba(10,42,107,.08)!important;background:#fff!important}
+
+/* ---- conversations rail ---- */
+html body .portal-app .messenger .messenger-rail{background:#fff!important;border-right:1px solid #DCE6F2!important}
+html body .portal-app .messenger .rail-heading{background:linear-gradient(110deg,#0A2A6B,#0F4FBF)!important;color:#fff!important;border:0!important;padding:.85rem 1rem!important}
+html body .portal-app .messenger .rail-heading h2,html body .portal-app .messenger .rail-heading .rail-back{color:#fff!important;font-size:1.05rem!important}
+html body .portal-app .messenger .rail-heading .chat-eyebrow{display:none!important}
+html body .portal-app .messenger .thread-search{margin:.7rem!important;border-radius:999px!important;background:#fff!important;border:1px solid #DCE6F2!important}
+html body .portal-app .messenger .thread-item{border-radius:12px!important;margin:.15rem .55rem!important;border-left:3px solid transparent!important}
+html body .portal-app .messenger .thread-item.active{background:#DCE9FB!important;border-left-color:#1565E8!important}
+html body .portal-app .messenger .thread-copy strong{color:#142B49!important;font-weight:700!important}
+html body .portal-app .messenger .thread-avatar,html body .portal-app .messenger .contact-avatar{box-shadow:none!important;background:#DCE9FB!important;color:#0A2A6B!important;font-weight:700!important}
+html body .portal-app .messenger .thread-unread{background:#1565E8!important;color:#fff!important}
+
+/* ---- chat panel ---- */
+html body .portal-app .messenger .conversation-header,html body .portal-app .client-chat-layout .client-chat-history-panel .portal-panel-head{background:#fff!important;border-bottom:1px solid #DCE6F2!important}
+html body .portal-app .messenger .contact-details h2,html body .portal-app .client-chat-layout .client-chat-history-panel .portal-panel-head h2{font-size:1.2rem!important;font-weight:800!important;color:#0A2A6B!important}
+html body .portal-app .messenger .chat-history,html body .portal-app .client-chat-layout .client-chat-history{background:#fff!important;padding:1.1rem 1.2rem!important}
+html body .portal-app .messenger .chat-message,html body .portal-app .client-chat-layout .client-chat-message{background:#E8EDF8!important;color:#142B49!important;border:0!important;border-radius:18px!important;max-width:min(72%,560px)!important}
+html body .portal-app .messenger .chat-message.outgoing,html body .portal-app .client-chat-layout .client-chat-message.sent{background:#D9E6FB!important;color:#142B49!important}
+html body .portal-app .messenger .chat-message *,html body .portal-app .client-chat-layout .client-chat-message *{color:inherit}
+html body .portal-app .messenger .chat-message time,html body .portal-app .client-chat-layout .client-chat-message time,html body .portal-app .client-chat-layout .client-chat-state{color:#5B6B82!important}
+
+/* call / video / menu buttons in the header */
+html body .portal-app .ig-btn{background:#EAF2FF!important;color:#1565E8!important;width:42px!important;height:42px!important;flex:0 0 42px!important}
+html body .portal-app .ig-btn:hover{background:#DCE9FB!important;color:#0F4FBF!important}
+html body .portal-app .ig-mic{background:transparent!important;color:#1565E8!important}
+html body .portal-app .messenger .icon-button{background:#EAF2FF!important;color:#1565E8!important;border-radius:50%!important}
+
+/* composer */
+html body .portal-app .messenger .compose-form{border-top:1px solid #DCE6F2!important;background:#fff!important}
+html body .portal-app .messenger .compose-box textarea,html body .portal-app .client-chat-layout .client-message-form textarea{border:1px solid #DCE6F2!important;border-radius:14px!important;background:#fff!important;color:#142B49!important}
+html body .portal-app .messenger .send-button,html body .portal-app .client-chat-layout .client-message-form>.portal-button.primary{width:auto!important;min-width:104px;padding:0 1.3rem!important;height:46px!important;border-radius:12px!important;background:#1565E8!important;color:#fff!important;font-weight:700!important;display:inline-flex!important;align-items:center;justify-content:center;gap:.5rem;box-shadow:0 6px 14px rgba(21,101,232,.28)!important}
+html body .portal-app .messenger .send-button::after{content:"Send";font-size:.95rem}
+html body .portal-app .messenger .attach-button{color:#1565E8!important}
+
+/* ---- stat cards ---- */
+html body .portal-app .cm-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin:0 0 1rem}
+html body .portal-app .cm-stat{background:#fff;border:1px solid #DCE6F2;border-radius:14px;box-shadow:0 4px 14px rgba(10,42,107,.06)}
+html body .portal-app .cm-stat:nth-child(2){background:#EAF2FF}
+html body .portal-app .cm-stat:nth-child(3){background:#E6F8EE}
+html body .portal-app .cm-stat:nth-child(4){background:#F1ECFF}
+html body .portal-app .cm-stat .cm-ico{border-radius:50%}
+@media (max-width:900px){html body .portal-app .cm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- page heading (client) ---- */
+html body .portal-app .client-chat-page-heading{background:transparent!important;color:#0A2A6B!important;padding:.2rem 0 .8rem!important;border-radius:0!important}
+html body .portal-app .client-chat-page-heading h1{color:#0A2A6B!important;font-size:1.7rem!important}
+html body .portal-app .client-chat-page-heading p{display:block!important;color:#5B6B82!important}
+
+/* ---- client layout: conversations at the left, chat + composer at the right ---- */
+html body .portal-app .client-chat-layout .cm-rail{display:block}
+html body .portal-app .cm-rail{border:1px solid #DCE6F2;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 22px rgba(10,42,107,.08)}
+html body .portal-app .cm-rail-head{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;background:linear-gradient(110deg,#0A2A6B,#0F4FBF);color:#fff}
+html body .portal-app .cm-rail-head h2{margin:0;font-size:1.05rem;color:#fff;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+html body .portal-app .cm-rail-search{position:relative;flex:1;min-width:0}
+html body .portal-app .cm-rail-search input{width:100%;box-sizing:border-box;border:0;border-radius:999px;padding:.5rem 2rem .5rem .9rem;font:inherit;font-size:.85rem;background:#fff;color:#142B49}
+html body .portal-app .cm-rail-search i{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);color:#1565E8;font-size:.8rem}
+html body .portal-app .cm-rail-list{display:grid;max-height:68vh;overflow:auto;padding:.4rem 0}
+html body .portal-app .cm-contact{display:flex;align-items:center;gap:.75rem;width:calc(100% - 1rem);margin:.1rem .5rem;padding:.65rem .7rem;border:0;border-left:3px solid transparent;border-radius:12px;background:transparent;cursor:pointer;text-align:left;font:inherit;color:#142B49}
+html body .portal-app .cm-contact:hover{background:#F1F6FF}
+html body .portal-app .cm-contact.active{background:#DCE9FB;border-left-color:#1565E8}
+html body .portal-app .cm-av{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#DCE9FB;color:#0A2A6B;font-weight:800}
+html body .portal-app .cm-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+html body .portal-app .cm-contact.is-online .cm-av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#2ECC71;border:2px solid #fff}
+html body .portal-app .cm-copy{min-width:0;display:grid}
+html body .portal-app .cm-copy strong{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .portal-app .cm-copy small{color:#5B6B82;font-size:.78rem}
+html body .portal-app .cm-contact.is-online .cm-copy small{color:#1f9d55;font-weight:600}
+
+@media (min-width:901px){
+  html body .portal-app .client-chat-layout{grid-template-columns:340px minmax(0,1fr)!important;align-items:stretch!important}
+  html body .portal-app .client-chat-layout .cm-rail{grid-column:1;grid-row:1 / span 3}
+  html body .portal-app .client-chat-layout .client-chat-history-panel{grid-column:2;grid-row:1;border-radius:16px 16px 0 0!important;min-height:480px}
+  html body .portal-app .client-chat-layout .client-compose-panel{grid-column:2;grid-row:2;border-radius:0 0 16px 16px!important;border-top:0!important}
+  html body .portal-app .client-chat-layout .client-settings-panel{grid-column:2;grid-row:3}
+}
+html body .portal-app .client-chat-layout .client-compose-panel .portal-panel-head,html body .portal-app .client-chat-layout .client-privacy-hint{display:none!important}
+html body .portal-app .client-chat-layout .client-compose-panel .portal-panel-body{padding:.8rem 1rem!important}
+html body .portal-app .client-chat-layout .client-message-form{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:.6rem!important}
+html body .portal-app .client-chat-layout .client-message-form>.client-field:first-of-type,html body .portal-app .client-chat-layout .client-message-form .client-field label[for=id_message],html body .portal-app .client-chat-layout .client-attachment-field small{display:none!important}
+html body .portal-app .client-chat-layout .client-message-form .client-attachment-field{grid-column:1;grid-row:1;margin:0!important}
+html body .portal-app .client-chat-layout .client-message-form .client-attachment-field label{margin:0!important;display:inline-grid!important;place-items:center;width:42px;height:42px;border-radius:50%;background:#EAF2FF;color:#1565E8!important;cursor:pointer;font-size:0!important}
+html body .portal-app .client-chat-layout .client-message-form .client-attachment-field label i{font-size:1.05rem}
+html body .portal-app .client-chat-layout .client-message-form .client-attachment-field input[type=file]{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;min-height:0!important;padding:0!important;border:0!important}
+html body .portal-app .client-chat-layout .client-message-form>.client-field:nth-of-type(2){grid-column:2;grid-row:1;margin:0!important}
+html body .portal-app .client-chat-layout .client-message-form textarea{min-height:46px!important;height:46px;resize:none!important;padding:.7rem 1rem!important}
+html body .portal-app .client-chat-layout .client-message-form>.portal-button.primary{grid-column:3;grid-row:1}
+html body .portal-app .client-chat-layout .client-message-form>[role=alert]{grid-column:1/-1}
+@media (max-width:900px){html body .portal-app .client-chat-layout{grid-template-columns:1fr!important}html body .portal-app .cm-rail-list{max-height:220px}}
+
+/* base stat card (used on the admin chat page too) */
+html body .portal-app .cm-stat{display:flex;align-items:center;gap:.8rem;padding:1rem;min-width:0;color:#142B49}
+html body .portal-app .cm-ico{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;color:#fff;font-size:1.1rem}
+html body .portal-app .cm-stat small{display:block;color:#5B6B82;font-size:.82rem}
+html body .portal-app .cm-stat strong{display:block;font-size:1.6rem;color:#142B49}
+html body .portal-app .client-chat-layout .client-chat-history-panel .portal-panel-head .portal-muted{display:none!important}
