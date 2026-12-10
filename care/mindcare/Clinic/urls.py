@@ -78,6 +78,7 @@ urlpatterns = [
     # AJAX endpoints
     path('api/mark-messages-read/', views.mark_messages_read, name='mark_messages_read'),
     path('activity/heartbeat/', views.activity_heartbeat, name='activity_heartbeat'),
+    path('api/presence/', views.presence_status, name='presence_status'),
     path('api/call/send/', views.call_send, name='call_send'),
     path('api/call/poll/', views.call_poll, name='call_poll'),
     path('api/call/log/', views.call_log, name='call_log'),
