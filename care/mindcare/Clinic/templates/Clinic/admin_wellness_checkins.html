@@ -2,27 +2,51 @@
 {% load static %}
 {% block title %}Mood check-ins · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
-<div class="am-page">
-  <header class="am-head">
-    <div><h1>Mood Check-ins</h1><p>Mood and stress results from clients. Private written reflections are not shown here.</p></div>
+<div class="am-page mood-page">
+  <header class="am-head mood-head">
+    <div class="mood-title"><span class="mood-face"><i class="fa-regular fa-face-smile" aria-hidden="true"></i></span><div><h1>Mood Check-In Dashboard</h1><p>Track how our users are feeling, and get insights for better support. Private written reflections are not shown here.</p></div></div>
+    <span class="am-count mood-range"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Last 30 days</span>
   </header>
 
-  <section class="am-stats mc-stats" aria-label="Mood summary">
-    <div class="am-stat"><span class="am-stat-ico b"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span><div><strong>{{ summary.today_count }}</strong><span>Today · Check-ins saved today</span></div></div>
-    <div class="am-stat"><span class="am-stat-ico o"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><div><strong>{{ summary.week_count }}</strong><span>Last 7 days · {% if summary.week_avg_mood %}Average mood {{ summary.week_avg_mood }} of 5{% else %}No check-ins yet{% endif %}</span></div></div>
+  <section class="mood-stats" aria-label="Mood summary">
+    <div class="mood-stat blue"><span class="mood-ico"><i class="fa-solid fa-users" aria-hidden="true"></i></span><div><strong>{{ mood_stats.total }}</strong><span>Total check-ins</span><small>Today: {{ summary.today_count }} &middot; 7 days: {{ summary.week_count }}</small></div></div>
+    <div class="mood-stat green"><span class="mood-ico"><i class="fa-regular fa-face-smile" aria-hidden="true"></i></span><div><strong>{{ mood_stats.positive }}%</strong><span>Positive mood</span>{% if mood_stats.positive_change != None %}<small>{% if mood_stats.positive_change >= 0 %}&uarr; +{{ mood_stats.positive_change }}%{% else %}&darr; {{ mood_stats.positive_change }}%{% endif %}</small>{% endif %}</div></div>
+    <div class="mood-stat amber"><span class="mood-ico"><i class="fa-regular fa-face-meh" aria-hidden="true"></i></span><div><strong>{{ mood_stats.neutral }}%</strong><span>Neutral mood</span></div></div>
+    <div class="mood-stat red"><span class="mood-ico"><i class="fa-regular fa-face-frown" aria-hidden="true"></i></span><div><strong>{{ mood_stats.low }}%</strong><span>Stressed / low mood</span></div></div>
   </section>
 
-  <section class="am-card">
-    <div class="am-banner"><h2><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Latest check-ins</h2><span class="am-count">Newest first, up to 200</span></div>
+  <div class="mood-grid">
+    <section class="am-card mood-card">
+      <div class="mood-card-head"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Mood Trend Over Time</div>
+      <div class="mood-chart">
+        <svg viewBox="0 0 660 250" role="img" aria-label="Mood trend over the last 7 days">
+          {% for g in chart.grid %}<line x1="50" x2="610" y1="{{ g.y|stringformat:".1f" }}" y2="{{ g.y|stringformat:".1f" }}" stroke="#E3EAF5"/><text x="40" y="{{ g.y|stringformat:".1f" }}" text-anchor="end" dy="4" font-size="11" fill="#5B6B85">{{ g.text }}</text>{% endfor %}
+          {% for l in chart.labels %}<text x="{{ l.x|stringformat:".1f" }}" y="215" text-anchor="middle" font-size="11" fill="#5B6B85">{{ l.text }}</text>{% endfor %}
+          {% for line in chart.lines %}{% if line.points %}<polyline points="{{ line.points }}" fill="none" stroke="{{ line.color }}" stroke-width="2.5" stroke-linejoin="round"/>{% for d in line.dots %}<circle cx="{{ d.x|stringformat:".1f" }}" cy="{{ d.y|stringformat:".1f" }}" r="4" fill="{{ line.color }}"/>{% endfor %}{% endif %}{% endfor %}
+        </svg>
+        <div class="mood-legend">{% for line in chart.lines %}<span><i style="background:{{ line.color }}"></i>{{ line.name }}</span>{% endfor %}</div>
+      </div>
+    </section>
+
+    <section class="am-card mood-card">
+      <div class="mood-card-head"><i class="fa-solid fa-star" aria-hidden="true"></i> Insights</div>
+      <div class="mood-insights">
+        {% for item in insights %}<div class="mood-insight {{ item.kind }}"><i class="fa-solid {{ item.icon }}" aria-hidden="true"></i><div><strong>{{ item.title }}</strong><p>{{ item.text }}</p></div></div>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="am-card mood-card">
+    <div class="mood-card-head"><i class="fa-regular fa-clock" aria-hidden="true"></i> Recent Mood Check-Ins <span class="mood-sub">Newest first, up to 200</span></div>
     <div class="am-table-wrap">
       <table class="am-table">
-        <thead><tr><th>Date</th><th>Client</th><th>Mood</th><th>Stress</th></tr></thead>
+        <thead><tr><th>Date</th><th>User</th><th>Mood</th><th>Stress</th></tr></thead>
         <tbody>
           {% for checkin in checkins %}
           <tr>
             <td>{{ checkin.day|date:'M j, Y' }}</td>
             <td><div class="am-person"><span class="am-avatar">{{ checkin.user.first_name|default:checkin.user.username|slice:":1"|upper }}</span><strong>{{ checkin.user.get_full_name|default:checkin.user.username }}</strong></div></td>
-            <td>{{ checkin.get_mood_display }}</td>
+            <td><span class="mood-chip {% if checkin.mood >= 4 %}happy{% elif checkin.mood == 3 %}neutral{% else %}low{% endif %}">{{ checkin.get_mood_display }}</span></td>
             <td>{{ checkin.get_stress_display }}</td>
           </tr>
           {% empty %}
@@ -34,5 +58,4 @@
   </section>
 </div>
 {% endblock %}
-{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
-<style>.mc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.mc-stats{grid-template-columns:1fr}}</style>{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}"><link rel="stylesheet" href="{% static 'Clinic/admin-mood.css' %}"><style>.mood-stat .mood-ico,.mood-stat .mood-ico i{color:#fff}.mood-stat div span{color:#33445F}</style>{% endblock %}
