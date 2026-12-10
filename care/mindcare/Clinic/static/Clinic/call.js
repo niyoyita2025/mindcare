@@ -290,6 +290,7 @@
   (function presence() {
     var chatForm = document.querySelector('.compose-form') || document.querySelector('.client-message-form');
     var threads = document.querySelectorAll('.thread-item[href]');
+    var contacts = document.querySelectorAll('.cm-contact[data-uid]');
     if (!chatForm && !threads.length) return;
     var css = document.createElement('style');
     css.textContent =
@@ -337,12 +338,24 @@
         var q = m && data[m[1]];
         a.classList.toggle('is-online', !!(q && q.online));
       });
+      var online = 0;
+      contacts.forEach(function (c) {
+        var q = data[c.getAttribute('data-uid')], on = !!(q && q.online);
+        c.classList.toggle('is-online', on);
+        var sm = c.querySelector('small');
+        if (sm) sm.textContent = on ? 'Online' : (q ? ago(q.last_seen).replace('Last seen ', 'Seen ') : 'Clinic professional');
+        if (on) online++;
+      });
+      threads.forEach(function (a) { if (a.classList.contains('is-online')) online++; });
+      var box = document.getElementById('cm-online');
+      if (box) box.textContent = online;
     }
     function refresh() {
       var ids = [];
       var cid = currentId();
       if (cid) ids.push(cid);
       threads.forEach(function (a) { var m = a.getAttribute('href').match(/(\d+)\/?$/); if (m) ids.push(m[1]); });
+      contacts.forEach(function (c) { ids.push(c.getAttribute('data-uid')); });
       if (!ids.length) return;
       fetch('/api/presence/?ids=' + ids.join(','), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
