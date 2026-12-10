@@ -3129,6 +3129,11 @@ def message_attachment(request, message_id):
         return HttpResponseForbidden()
     if not message.attachment:
         return HttpResponse(status=404)
+    try:
+        if not message.attachment.storage.exists(message.attachment.name):
+            return HttpResponse(status=404)
+    except Exception:
+        return HttpResponse(status=404)
     import mimetypes
     name = message.attachment.name.lower()
     audio_types = {'.webm': 'audio/webm', '.ogg': 'audio/ogg', '.oga': 'audio/ogg', '.m4a': 'audio/mp4', '.mp4': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav'}
