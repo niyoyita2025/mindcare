@@ -3,13 +3,29 @@
 {% block title %}Accounts · {{ website_settings.clinic_name }}{% endblock %}
 {% block portal_content %}
 <div class="am-page">
-  <header class="am-head">
-    <div><h1>Client Management</h1><p>Create and manage client accounts in the system.</p></div>
+  <header class="am-head reg-head">
+    <div class="reg-title"><span class="reg-ico"><i class="fa-solid fa-users" aria-hidden="true"></i></span><div><h1>Registration Dashboard</h1><p>Manage all registered clients and their accounts.</p></div></div>
   </header>
+
+  <section class="reg-stats" aria-label="Registration summary">
+    <div class="reg-stat blue"><span class="reg-sico"><i class="fa-solid fa-users" aria-hidden="true"></i></span><div><strong>{{ reg_stats.total }}</strong><span>Total registrations</span></div></div>
+    <div class="reg-stat green"><span class="reg-sico"><i class="fa-solid fa-check" aria-hidden="true"></i></span><div><strong>{{ reg_stats.active }}</strong><span>Active accounts</span></div></div>
+    <div class="reg-stat amber"><span class="reg-sico"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span><div><strong>{{ reg_stats.verified }}</strong><span>Email verified</span></div></div>
+    <div class="reg-stat purple"><span class="reg-sico"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span><div><strong>{{ reg_stats.this_month }}</strong><span>This month</span></div></div>
+  </section>
+
+  <section class="reg-filters" aria-label="Filter registrations">
+    <label class="reg-search"><span class="sr-only">Search clients</span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="account-search" type="search" placeholder="Search by name or email..."></label>
+    <select id="account-status" aria-label="Status"><option value="">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+    <select id="account-verified" aria-label="Verification"><option value="">All Verification</option><option value="yes">Verified</option><option value="no">Not Verified</option></select>
+    <button type="button" class="am-btn am-btn-primary" id="account-apply"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+  </section>
 
   {% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
 
   <div class="cmg-layout">
+    <details class="cmg-create"{% if editing_user or form.errors %} open{% endif %}>
+    <summary><i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% if editing_user %}Edit client account{% else %}Create client account{% endif %}</summary>
     <section class="am-card cmg-form-card">
       <div class="am-banner"><h2><i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% if editing_user %}Edit client account{% else %}Create client account{% endif %}</h2></div>
       <form method="post" class="am-body cmg-form">{% csrf_token %}
@@ -29,31 +45,34 @@
         </div>
       </form>
     </section>
+    </details>
 
     <section class="am-card cmg-list-card">
       <div class="am-banner">
         <h2><i class="fa-solid fa-users" aria-hidden="true"></i> Accounts</h2>
-        <label class="cmg-search"><span class="sr-only">Search clients</span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="account-search" type="search" placeholder="Search clients..."></label>
       </div>
       <div class="am-table-wrap">
         <table class="am-table">
-          <thead><tr><th>Name</th><th>Email</th><th>Email Verification</th><th>Last Active</th><th>Actions</th></tr></thead>
+          <thead><tr><th>#</th><th>Full Name</th><th>Email Address</th><th>Registered On</th><th>Status</th><th>Verified</th><th>Last Active</th><th>Actions</th></tr></thead>
           <tbody>
             {% for account in users %}
-            <tr class="account-row" data-search="{{ account.get_full_name|lower }} {{ account.username|lower }} {{ account.email|lower }}">
+            <tr class="account-row" data-search="{{ account.get_full_name|lower }} {{ account.username|lower }} {{ account.email|lower }}" data-status="{% if account.is_active %}active{% else %}inactive{% endif %}" data-verified="{% if account.clinic_profile.email_verified_at %}yes{% else %}no{% endif %}">
+              <td>{{ forloop.counter }}</td>
               <td>
                 <div class="am-person">
                   <span class="am-avatar">{{ account.first_name|default:account.username|slice:":1"|upper }}</span>
-                  <div><strong>{{ account.get_full_name|default:account.username }}</strong><small>{% if account.is_staff %}Authorized staff{% else %}Client{% endif %}{% if not account.is_active %} · Inactive{% endif %}</small></div>
+                  <div><strong>{{ account.get_full_name|default:account.username }}</strong><small>{% if account.is_staff %}Authorized staff{% else %}Client{% endif %}</small></div>
                 </div>
               </td>
               <td>{{ account.email }}</td>
+              <td>{{ account.date_joined|date:'M j, Y' }}<small>{{ account.date_joined|date:'H:i' }}</small></td>
+              <td>{% if account.is_active %}<span class="am-pill ok">Active</span>{% else %}<span class="am-pill off">Inactive</span>{% endif %}</td>
               <td>
                 {% if account.clinic_profile.email_verified_at %}
                   <span class="am-pill ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verified</span>
                   <small>{{ account.clinic_profile.email_verified_at|date:'M j, Y H:i' }}</small>
                 {% else %}
-                  <span class="am-pill off">Not recorded</span>
+                  <span class="am-pill off">Not Verified</span>
                 {% endif %}
                 <small>Privacy: {% with consent=account.account_consents.all.0 %}{% if consent %}accepted {{ consent.accepted_at|date:'M j, Y' }}{% else %}not recorded{% endif %}{% endwith %}</small>
               </td>
@@ -67,13 +86,13 @@
               </td>
             </tr>
             {% empty %}
-            <tr><td colspan="5" class="am-empty">No accounts yet.</td></tr>
+            <tr><td colspan="8" class="am-empty">No accounts yet.</td></tr>
             {% endfor %}
-            <tr id="account-no-results" hidden><td colspan="5" class="am-empty">No clients match that search.</td></tr>
+            <tr id="account-no-results" hidden><td colspan="8" class="am-empty">No clients match that search.</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="am-pager"><span>Showing {{ users|length }} account{{ users|length|pluralize }}</span></div>
+      <div class="am-pager"><span id="account-count">Showing {{ users|length }} of {{ users|length }} registration{{ users|length|pluralize }}</span></div>
     </section>
   </div>
 </div>
@@ -81,7 +100,28 @@
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'Clinic/admin-mockup.css' %}">
 <style>
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.cmg-layout{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.4fr);gap:1.1rem;align-items:start}
+.cmg-layout{display:grid;grid-template-columns:1fr;gap:1.1rem;align-items:start}
+.reg-head .reg-title{display:flex;align-items:center;gap:1rem}
+.reg-ico{display:grid;place-items:center;width:60px;height:60px;border-radius:16px;background:#E3EEFF;color:#1F6FE5;font-size:1.9rem}
+.reg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin-bottom:1rem}
+.reg-stat{display:flex;align-items:center;gap:.9rem;padding:1.1rem 1.2rem;border-radius:18px;box-shadow:0 8px 20px rgba(11,31,77,.08)}
+.reg-stat strong{display:block;font-size:2rem;line-height:1.05;font-weight:800;color:#0A2A6B}
+.reg-stat div span{color:#33445F}
+.reg-sico{display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border-radius:50%;font-size:1.6rem;color:#fff}
+.reg-stat.blue{background:linear-gradient(135deg,#E3EEFF,#F4F8FF)}.reg-stat.blue .reg-sico{background:#1F6FE5}
+.reg-stat.green{background:linear-gradient(135deg,#DDF5E8,#F3FBF7)}.reg-stat.green .reg-sico{background:#16A34A}
+.reg-stat.amber{background:linear-gradient(135deg,#FFF0DA,#FFF9EF)}.reg-stat.amber .reg-sico{background:#F59E0B}
+.reg-stat.purple{background:linear-gradient(135deg,#EDE6FF,#F8F5FF)}.reg-stat.purple .reg-sico{background:#7C5CE0}
+.reg-filters{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}
+.reg-search{position:relative;flex:1 1 260px;display:flex;align-items:center}
+.reg-search i{position:absolute;left:.9rem;color:#7A8BA6}
+.reg-search input{width:100%;height:46px;padding:0 1rem 0 2.5rem;border:1px solid #CFDCEE;border-radius:12px;background:#fff;font:inherit;color:#0B1F4D}
+.reg-filters select{height:46px;padding:0 .9rem;border:1px solid #CFDCEE;border-radius:12px;background:#fff;font:inherit;color:#0B1F4D;min-width:150px}
+.cmg-create{margin-bottom:1rem}
+.cmg-create>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem;border-radius:12px;background:#1F6FE5;color:#fff;font-weight:700;margin-bottom:.8rem}
+.cmg-create>summary::-webkit-details-marker{display:none}
+@media(max-width:1000px){.reg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.reg-stats{grid-template-columns:1fr}}
 .cmg-form-card,.cmg-list-card{margin-bottom:0}
 .cmg-form{display:grid;gap:.95rem}
 .cmg-field{display:grid;gap:.35rem}
@@ -102,6 +142,6 @@
 @media(max-width:600px){.cmg-search{width:100%}}
 </style>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{const search=document.getElementById('account-search');if(!search)return;search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let visible=0;document.querySelectorAll('.account-row').forEach(row=>{const match=row.dataset.search.includes(q);row.hidden=!match;if(match)visible+=1});const none=document.getElementById('account-no-results');if(none)none.hidden=visible!==0})});
+document.addEventListener('DOMContentLoaded',()=>{const search=document.getElementById('account-search');if(!search)return;const st=document.getElementById('account-status'),vr=document.getElementById('account-verified'),btn=document.getElementById('account-apply');const apply=()=>{const q=search.value.trim().toLowerCase();let visible=0;const rows=document.querySelectorAll('.account-row');rows.forEach(row=>{const match=row.dataset.search.includes(q)&&(!st.value||row.dataset.status===st.value)&&(!vr.value||row.dataset.verified===vr.value);row.hidden=!match;if(match)visible+=1});const none=document.getElementById('account-no-results');if(none)none.hidden=visible!==0;const c=document.getElementById('account-count');if(c)c.textContent='Showing '+visible+' of '+rows.length+' registrations'};['input','change'].forEach(e=>{search.addEventListener(e,apply);st.addEventListener(e,apply);vr.addEventListener(e,apply)});if(btn)btn.addEventListener('click',apply)});
 </script>
 {% endblock %}
