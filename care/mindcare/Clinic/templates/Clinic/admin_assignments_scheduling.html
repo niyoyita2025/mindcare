@@ -49,6 +49,7 @@
             <div class="am-actions as-actions">
               <a class="am-btn am-btn-sm am-btn-light" href="{% url 'admin_assignments' %}?edit={{ assignment.id }}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit schedule</a>
               <form method="post">{% csrf_token %}<input type="hidden" name="action" value="{% if assignment.is_published %}unpublish{% else %}publish{% endif %}"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button class="am-btn am-btn-sm am-btn-light" type="submit">{% if assignment.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+              {% if assignment.shared_with_all %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="{% if assignment.is_published %}unpublish_all{% else %}publish_all{% endif %}"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button class="am-btn am-btn-sm am-btn-primary" type="submit" title="Applies to every client who has this assignment">{% if assignment.is_published %}Hide from all{% else %}Open for all{% endif %}</button></form>{% endif %}
               <form method="post" onsubmit="return confirm('Delete this assignment?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="assignment_id" value="{{ assignment.id }}"><button type="submit" class="am-btn am-btn-sm am-btn-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button></form>
             </div>
           </article>
