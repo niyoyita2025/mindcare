@@ -27,3 +27,13 @@ html body .portal-app{background:#EEF3FA}
 .cd-pill{background:#FFE3E3;color:#C0262D}
 .cd-crisis{background:linear-gradient(120deg,#FFF1F4,#FFDDE6);border-color:#F8C3D0;border-radius:16px}
 .cd-crisis a{background:#E5252A}
+
+/* page hero banners (client pages) + shared card polish */
+.pg-hero{display:flex;align-items:center;gap:1.4rem;margin-bottom:1.1rem;padding:1.6rem 1.8rem;min-height:130px;border-radius:18px;color:#fff;background:linear-gradient(110deg,#0A2A6B 0%,#1555C9 60%,#2E86F0 100%);box-shadow:0 10px 26px rgba(10,42,107,.18);position:relative;overflow:hidden}
+.pg-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%)}
+.pg-hero>i{flex:0 0 auto;display:grid;place-items:center;width:84px;height:84px;border-radius:20px;background:rgba(255,255,255,.16);font-size:2.4rem;color:#fff}
+.pg-hero h1{margin:0 0 .3rem;font-size:clamp(1.5rem,2.6vw,2.1rem);color:#fff}
+.pg-hero p{margin:0;max-width:34rem;color:#E1ECFF;font-size:1rem}
+@media (max-width:640px){.pg-hero{padding:1.1rem}.pg-hero>i{width:56px;height:56px;font-size:1.6rem}}
+html body .portal-content .portal-status.completed,html body .portal-content .portal-status.confirmed,html body .portal-content .portal-status.submitted{background:#DDF6E6;color:#16794A}
+html body .portal-content .portal-status.pending,html body .portal-content .portal-status.requested{background:#FFE9D0;color:#B35A06}
