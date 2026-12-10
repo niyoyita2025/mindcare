@@ -1554,6 +1554,30 @@ def admin_assignments(request):
                 )
             messages.success(request, 'Assignment published to its client.' if assignment.is_published else 'Assignment unpublished.')
             return redirect('admin_assignments')
+        if action in ('publish_all', 'unpublish_all'):
+            source = get_object_or_404(managed_assignments, pk=request.POST.get('assignment_id'))
+            group = managed_assignments.filter(
+                shared_with_all=True, created_by=source.created_by, title=source.title,
+                due_date=source.due_date, start_date=source.start_date,
+            )
+            opening = action == 'publish_all'
+            changed = 0
+            for item in group:
+                if item.is_published == opening:
+                    continue
+                if not opening and (item.started_at or item.submitted_at):
+                    continue
+                item.is_published = opening
+                item.save(update_fields=['is_published', 'updated_at'])
+                changed += 1
+                if opening:
+                    ClinicNotification.objects.create(
+                        user=item.client,
+                        title='New assignment available',
+                        message=f'{item.title} is now available in your dashboard.',
+                    )
+            messages.success(request, f'{source.title} is now open for {changed} client(s).' if opening else f'{source.title} was hidden from {changed} client(s).')
+            return redirect('admin_assignments')
         if action == 'delete':
             assignment = get_object_or_404(managed_assignments, pk=request.POST.get('assignment_id'))
             document = assignment.document
@@ -1631,6 +1655,7 @@ def admin_assignments(request):
                     assignment.pk = None
                     assignment.client = client
                     assignment.created_by = request.user
+                    assignment.shared_with_all = bool(form.cleaned_data['all_clients'])
                     if uploaded_document:
                         uploaded_document.seek(0)
                         assignment.document.save(uploaded_document.name, ContentFile(uploaded_document.read()), save=False)
